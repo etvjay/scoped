@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice financing | Sepolia reference receipt</title>
+<style>
+body{font:1rem/1.55 system-ui,sans-serif;max-width:46rem;margin:3rem auto;padding:0 1.25rem;color:#122c30;background:#f7faf9}
+li{margin:1rem 0} a{color:#075d62} code,dd{overflow-wrap:anywhere} dd{margin:0 0 .75rem}
+</style>
+<main>
+<p>Ethereum Sepolia · Chain 11155111 · Historical reference run</p>
+<h1>Replace the agent, keep the deal</h1>
+<p>The delegate changed. The lender quote and Groth16 proof did not. This is not a fresh-tenant payout.</p>
+<ol>
+<li><strong>Delegate replaced</strong> · block 12281468
+<p><a href="https://sepolia.etherscan.io/address/0x7C974d428B2D9542c74FF01dcb7750592eaD35E3">0x7C974d428B2D9542c74FF01dcb7750592eaD35E3</a> → <a href="https://sepolia.etherscan.io/address/0x5A723382165850a981FAd4dC48f8Ff8Bb3aa4C34">0x5A723382165850a981FAd4dC48f8Ff8Bb3aa4C34</a></p><a href="https://sepolia.etherscan.io/tx/0xe4a56c745421f3e3cd93609feda77c80ff3b960a3ce9bb506a9a407d9b767e54">Verify rotation</a></li>
+<li><strong>Old acceptance denied</strong> · block 12281469
+<p>Bloxchain internal transaction 4, status 6. No exporter payout.</p><a href="https://sepolia.etherscan.io/tx/0x2345a43e6931a865c41ab389bf7a06930a41fd8bd8738467d30f9a3857784a22">Verify denial</a></li>
+<li><strong>Replacement settled · 1 USDC</strong> · block 12281470
+<p>Bloxchain internal transaction 5, status 5. The exporter received the signed advance.</p><a href="https://sepolia.etherscan.io/tx/0x315ed634740a63e11dd2f7ed39ce3eb54e600e90c5326fc7cc21d6a36a401c22">Verify close and payout</a></li>
+</ol>
+<h2>Deal evidence</h2>
+<dl><dt>Quote digest</dt><dd><code>0xbce933cd3ba5636bbec42cbb8dfccd9fd6eb3f6e3d6ac8694b6e4eb91bdaec9c</code></dd>
+<dt>Proof digest (ABI-encoded Groth16 proof and public signals)</dt><dd><code>0xfd8d8f653438e2447cc36b4d13241715143f8f74d93aa483835a24497bbb59e4</code></dd>
+<dt>Settlement</dt><dd><a href="https://sepolia.etherscan.io/address/0x7668F5048DEdBd9f60922f3c542939D76CAF4539">0x7668F5048DEdBd9f60922f3c542939D76CAF4539</a></dd>
+<dt>Governed lender account</dt><dd><a href="https://sepolia.etherscan.io/address/0x897fd9DE50d26810109B993024a6443Cf5D4A86C">0x897fd9DE50d26810109B993024a6443Cf5D4A86C</a></dd>
+<dt>Uniswap v3 pool</dt><dd><a href="https://sepolia.etherscan.io/address/0x3289680dD4d6C10bb19b899729cda5eEF58AEfF1">0x3289680dD4d6C10bb19b899729cda5eEF58AEfF1</a></dd>
+<dt>Swap</dt><dd>0.0001 WETH → 4.667678 USDC (3.667678 USDC surplus)</dd></dl>
+</main></html>
