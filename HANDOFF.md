@@ -37,9 +37,12 @@ The browser exports a minimal agent handoff after proof attachment.
 The operator preview now rejects consumed quotes and proof tags at its
 pinned authority block, while historical quote/proof reads remain
 available. The quickstart documents exact-hash operator approval.
-The fresh read-only participant probe passed on PublicNode. A separate
-governed-mint preview did not complete on either tested provider; resolve
-that before presenting a fresh executable release bundle.
+The fresh read-only participant probe passed on PublicNode. A pinned
+cross-provider mint simulation has now passed at the exact 100M gas
+limit, and six fresh initial provisioning steps simulated. The four
+initial signers are unfunded, so no stage was broadcast. See the
+[fresh unsigned staging evidence](evidence/public-invoice-fresh-bundle.md)
+for the 0.014160776 Sepolia ETH initial maximum and remaining gates.
 No live transaction was sent.
 See the [local browser and fork verification](evidence/public-invoice-self-serve-browser.md).
 The Railway MCP was not changed; it still returns `Quote expired` for

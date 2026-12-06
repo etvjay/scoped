@@ -7,6 +7,7 @@ const {ROOT,planExporterNamespace}=require('./namespace.cjs');
 const {planGovernedMint,readGovernedPair}=require('./governed-provision.cjs');
 const {planSettlement,readSettlementDeployment}=require('./settlement-plan.cjs');
 const {reviewWalletStep}=require('./wallet-provision.cjs');
+const {simulateGovernedMint}=require('./governed-provision.cjs');
 
 const roleKeys=['lenderOwner','lenderAgent','broadcaster','recovery'];
 
@@ -48,10 +49,13 @@ function openPairingStore(file){
   };
 }
 
-function createPairingWorkflow({client,store,artifact,issuer,registrar,authenticate,limits,sandbox,
+function createPairingWorkflow({client,store,artifact,issuer,registrar,authenticate,limits,sandbox,simulationClient,
   readExporter=input=>planExporterNamespace(client,{...input,registrar}),
   readGoverned=readGovernedPair,readSettlement=readSettlementDeployment,
-  review=step=>reviewWalletStep(client,{step,signer:step.from,limits})}){
+  review=(step,blockNumber)=>reviewWalletStep(client,step.stage==='mint_governed'?{
+    step,signer:step.from,limits:{maxFeePerGas:20000000n,maxPriorityFeePerGas:1000000n,maxCost:2000000000000000n},
+    simulate:()=>simulateGovernedMint(client,{step,blockNumber,simulationClient})
+  }:{step,signer:step.from,limits})}){
   async function context(input){
     const claim=await authenticate(input.authorization);
     if(!claim)throw Error('Expected authenticated exporter');
@@ -73,7 +77,7 @@ function createPairingWorkflow({client,store,artifact,issuer,registrar,authentic
     const governed=await readGoverned(client,roles,blockNumber);
     if(governed.state==='mint_required'){
       if(existing)return {state:'blocked',pairingId};
-      return {state:'wallet_review',pairingId,step:await review(governed.step)};
+      return {state:'wallet_review',pairingId,step:await review(governed.step,blockNumber)};
     }
     if(governed.state!=='minted'||governed.pairingId!==pairingId)throw Error('Unexpected governed pairing');
     const deployment={namespace:{rootLabel:ROOT.label,rootOwner:ROOT.owner,appRegistry:ROOT.registry,

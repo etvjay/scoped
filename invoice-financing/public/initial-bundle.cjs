@@ -3,7 +3,7 @@ const {readFileSync}=require('node:fs');
 const {isAbsolute}=require('node:path');
 const {createSepoliaReader}=require('./chain.cjs');
 const {ROOT,planExporterNamespace}=require('./namespace.cjs');
-const {readGovernedPair}=require('./governed-provision.cjs');
+const {readGovernedPair,simulateGovernedMint}=require('./governed-provision.cjs');
 const {registrationDigest:writeEnvelopeDigest}=require('./registrar-worker.cjs');
 
 const roles=['exporter','lenderOwner','lenderAgent','broadcaster','recovery'];
@@ -65,8 +65,9 @@ async function planInitialBundle(client,{registrar,paths},{
     // inconsistently. Some also cap heavy executions, so a separate Sepolia
     // simulation reader is allowed; a failed simulation still blocks staging.
     const simulatedVia=simClient?'separate':'primary';
-    const {data}=await (simClient??client).call(request);
-    const [observed]=v.decodeAbiParameters(dataAddress,data);
+    const observed=step.stage==='mint_governed'
+      ?await simulateGovernedMint(client,{step,blockNumber,simulationClient:simClient})
+      :v.decodeAbiParameters(dataAddress,(await (simClient??client).call(request)).data)[0];
     if(!v.isAddressEqual(observed,step.expected.governed??step.expected.address))throw Error('Deploy simulation prediction mismatch');
     owner.maxCostWei+=reviewed.maxCost;
     steps.push({mode,...reviewed,calldataDigest:v.keccak256(step.data),digest:writeEnvelopeDigest(reviewed),simulatedVia});

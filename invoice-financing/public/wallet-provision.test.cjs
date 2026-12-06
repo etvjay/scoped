@@ -70,3 +70,17 @@ test('wallet preview simulates the exact SDK mint gas envelope before returning 
   // on several providers even when the mined send is fine.
   assert.deepEqual(simulated,{account:exporter,to:factory,data:step.data,value:0n});
 });
+
+test('mint wallet review uses the pinned simulator instead of the default unbounded call',async()=>{
+  const [original]=planExporterProxies(input);
+  const step={...original,stage:'mint_governed',gasFloor:100000000n};
+  const client={getChainId:async()=>11155111,getTransactionCount:async()=>0,
+    getBlock:async()=>({baseFeePerGas:100n}),call:async()=>{throw Error('Wrong simulation provider');}};
+  let verified=false;
+  const preview=await reviewWalletStep(client,{step,signer:exporter,
+    limits:{maxFeePerGas:20000000n,maxPriorityFeePerGas:1000000n,maxCost:2000000000000000n},
+    simulate:async candidate=>{assert.equal(candidate,step);verified=true;}});
+  assert.equal(verified,true);
+  assert.equal(preview.gas,100000000n);
+  assert.equal(preview.maxCost,2000000000000000n);
+});

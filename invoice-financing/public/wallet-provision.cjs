@@ -34,7 +34,7 @@ function planExporterProxies({chainId,exporter,namespace,exporterLabel}){
 }
 
 // Reprice and review one step at a time, after any dependency is mined.
-async function reviewWalletStep(client,{step,signer,limits}){
+async function reviewWalletStep(client,{step,signer,limits,simulate}){
   if(step.chainId!==11155111||await client.getChainId()!==11155111)throw Error('Expected Sepolia');
   const account=v.getAddress(signer);
   if(account===v.zeroAddress||!v.isAddressEqual(account,step.from))throw Error('Wrong wallet signer');
@@ -60,7 +60,8 @@ async function reviewWalletStep(client,{step,signer,limits}){
   }
   const maxCost=step.value+gas*maxFeePerGas;
   if(maxCost>cap)throw Error('Wallet cost exceeds approved limit');
-  if(step.gasFloor!==undefined)await client.call(request);
+  if(simulate)await simulate(step);
+  else if(step.gasFloor!==undefined)await client.call(request);
   return {...step,nonce,gas,maxFeePerGas,maxPriorityFeePerGas,maxCost};
 }
 

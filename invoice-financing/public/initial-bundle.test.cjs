@@ -16,8 +16,8 @@ test('initial bundle pins nonces across exporter and lender roles and lists any 
     getTransactionCount:async({address:a,blockTag})=>a===exporter?3:pendingMismatch&&blockTag==='pending'?1:0,
     getBalance:async({address})=>address===exporter?50000000000000000n:0n,
     estimateGas:async()=>100000n,
-    call:async req=>{assert.ok(!('gas' in req)&&!('maxFeePerGas' in req)&&!('stateOverride' in req),
-      'Deploy previews must use plain calls: providers enforce fee balance inconsistently');
+    call:async req=>{assert.ok(!('maxFeePerGas' in req)&&!('stateOverride' in req),
+      'Deploy previews must not override balances or enforce fee fields');
       return {data:toHex(41,{size:32})};}};
   const opts={readExporter:async(_,{exporter})=>({state:'proxy_setup',steps:[step('deploy_exporter_registry',exporter),
     step('deploy_exporter_resolver',exporter)]}),
@@ -54,9 +54,14 @@ test('deploy previews may run on a separate simulation reader and always fail cl
     readGoverned:async()=>({state:'mint_required',
       step:{...step('mint_governed',address(60)),gasFloor:100000000n,expected:{governed:address(41)}}})};
   await assert.rejects(planInitialBundle(strict,config,opts),/Execution reverted/);
-  const simClient={getChainId:async()=>11155111,call:async()=>({data:toHex(41,{size:32})})};
+  let mintCalls=0;
+  const simClient={getChainId:async()=>11155111,getBlock:base.getBlock,call:async request=>{
+    if(request.gas===100000000n){assert.equal(request.blockNumber,99n);mintCalls++;}
+    return {data:toHex(41,{size:32})};
+  }};
   const bundle=await planInitialBundle(strict,config,{...opts,simClient});
   assert.equal(bundle.steps.length,6);
+  assert.equal(mintCalls,2);
   assert.deepEqual(bundle.steps.map(x=>x.simulatedVia),
     ['separate','separate','separate','separate','separate','separate']);
 });

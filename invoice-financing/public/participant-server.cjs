@@ -81,12 +81,12 @@ function participantAction(req){
   return req.method==='POST'?req.url?.match(/^\/participant\/(pair|settlement|appointment|issue|quote|attach|close-preview|close-result|funding)$/)?.[1]:undefined;
 }
 
-function createParticipantHandler({client,onboarding,pairs,issuer,registrar,artifact,deals,limits,sandbox,lookupPairing,
+function createParticipantHandler({client,onboarding,pairs,issuer,registrar,artifact,deals,limits,sandbox,lookupPairing,simulationClient,
   budget,sandboxCap,closeViews={}}){
   const lookup=lookupPairing??createPairingLookup({client,registrar,artifact,getRecord:id=>pairs.getRecord(id)});
   // The claim is constructed here after wallet recovery. Never accept a claim supplied by the caller.
   const pairing=createPairingWorkflow({client,store:pairs,artifact,issuer:issuer.publicKey,registrar,
-    authenticate:claim=>claim,limits,sandbox});
+    authenticate:claim=>claim,limits,sandbox,simulationClient});
   const intake=createDealIntake({client,authenticate:claim=>claim.exporter,issuer,store:deals,lookupPairing:lookup});
   const verifiedFunding=closeViews.verifiedFunding??createVerifiedParticipantFunding({client,lookupPairing:lookup,budget});
   async function closeView(path,{authorization:{exporter,label},dealId}){
@@ -160,6 +160,9 @@ function createParticipantServer(options){
 
 async function openParticipantHandler({client,onboarding,registrar,env=process.env}){
   const {INVOICE_PAIR_DB,INVOICE_DEAL_DB,INVOICE_DEMO_ISSUER_KEY,INVOICE_CLOSE_DB}=env;
+  const simUrl=env.SEPOLIA_SIM_RPC_URL;
+  if(simUrl&&new URL(simUrl).protocol!=='https:')throw Error('Expected HTTPS simulation RPC');
+  const simulationClient=simUrl?createSepoliaReader(simUrl):undefined;
   if(!string(INVOICE_DEMO_ISSUER_KEY,/^[0-9a-fA-F]{64}$/))throw Error('Invalid demo issuer configuration');
   const artifact=require('../../out/TenantClose.sol/TenantClose.json');
   const issuer=await createDemoIssuer(Buffer.from(INVOICE_DEMO_ISSUER_KEY,'hex'));
@@ -185,7 +188,7 @@ async function openParticipantHandler({client,onboarding,registrar,env=process.e
       const journal=openCloseJournal(INVOICE_CLOSE_DB);resources.push(journal);
       closeViews={readResult:deal=>reconcileClose({client,journal,deal})};
     }
-    return {close,handler:createParticipantHandler({client,onboarding,pairs,issuer,registrar,artifact,deals,sandbox,budget,sandboxCap,
+    return {close,handler:createParticipantHandler({client,onboarding,pairs,issuer,registrar,artifact,deals,sandbox,budget,sandboxCap,simulationClient,
       limits:{maxFeePerGas:100000000n,maxPriorityFeePerGas:1000000n,maxCost:10000000000000000n},closeViews})};
   }catch(error){close();throw error;}
 }

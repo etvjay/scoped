@@ -48,4 +48,22 @@ async function readGovernedPair(client,input,blockNumber){
   return {state:'minted',governed,pairingId,step:null};
 }
 
-module.exports={planGovernedMint,readGovernedPair};
+async function simulateGovernedMint(client,{step,blockNumber,simulationClient=client}){
+  if(step.stage!=='mint_governed'||step.chainId!==11155111||step.value!==0n||
+    typeof blockNumber!=='bigint'||blockNumber<0n||typeof step.gasFloor!=='bigint'||step.gasFloor<=0n||
+    await client.getChainId()!==11155111)throw Error('Expected pinned Sepolia mint');
+  if(simulationClient!==client){
+    if(await simulationClient.getChainId()!==11155111)throw Error('Expected Sepolia simulation reader');
+    const [reference,candidate]=await Promise.all([client,simulationClient].map(rpc=>rpc.getBlock({blockNumber})));
+    if(reference.number!==blockNumber||candidate.number!==blockNumber||!v.isHash(reference.hash)||reference.hash!==candidate.hash){
+      throw Error('Mint simulation did not match the canonical block');
+    }
+  }
+  const {data}=await simulationClient.call({account:step.from,to:step.to,data:step.data,
+    value:step.value,gas:step.gasFloor,blockNumber});
+  const [result]=v.decodeAbiParameters([{type:'address'}],data);
+  if(!v.isAddressEqual(result,step.expected.governed))throw Error('Mint simulation did not match the governed prediction');
+  return v.getAddress(result);
+}
+
+module.exports={planGovernedMint,readGovernedPair,simulateGovernedMint};

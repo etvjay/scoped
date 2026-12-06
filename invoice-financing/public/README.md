@@ -70,6 +70,10 @@ Alternatively, set both `INVOICE_ONBOARDING_WEB=1` and
 configuration. It serves these same POST routes on the browser origin
 without a separate process. Neither flag enables sandbox custody.
 
+Set `SEPOLIA_SIM_RPC_URL` to a second HTTPS Sepolia reader if the primary
+RPC cannot simulate governed mints at the SDK gas limit. Mint review
+checks the second reader's chain and pinned block hash before simulating.
+
 Each JSON POST includes `authorization: {request, signature}` from the
 onboarding signature above. Treat it as private until its deadline.
 
@@ -195,3 +199,7 @@ without signing or broadcasting:
 SEPOLIA_RPC_URL=https://sepolia.gateway.tenderly.co \
   node invoice-financing/public/check-provision-previews.cjs
 ```
+
+For a split-reader check, set `SEPOLIA_RPC_URL` to PublicNode and
+`SEPOLIA_SIM_RPC_URL` to Tenderly. Only the governed mint uses the
+secondary reader in this probe.
