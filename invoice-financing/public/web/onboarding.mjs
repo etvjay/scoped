@@ -6,11 +6,11 @@ const registry='0x31Afe028210b32cc40E3cd77E252bd345d0b1864';
 const domain={name:'Invoice Financing Exporter Onboarding',version:'1',chainId:11155111,verifyingContract:registry};
 const fields=entries=>entries.map(([name,type])=>({name,type}));
 
-async function postJson(path,body){
+export async function postJson(path,body){
   const response=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},
     credentials:'same-origin',redirect:'error',cache:'no-store',body:JSON.stringify(body)});
   const data=await response.json();
-  if(!response.ok)throw Error(data.error??'Onboarding unavailable');
+  if(!response.ok)throw Error(data.error??'Service unavailable');
   return data.result;
 }
 

@@ -41,3 +41,33 @@ test('the opt-in preview serves only the browser files and existing onboarding r
   assert.equal((await fetch(url+'/README.md')).status,404);
   assert.equal((await fetch(url+'/onboarding/next')).status,404);
 });
+
+test('the loopback entry point only forwards participant paths when explicitly configured',async t=>{
+  const forwarded=[];
+  const server=createOnboardingServer({}, {serveWeb:true,participant:(req,res)=>{
+    forwarded.push(req.url);res.writeHead(204);res.end();
+  }});
+  server.listen(0,'127.0.0.1');await once(server,'listening');
+  t.after(()=>new Promise(resolve=>server.close(resolve)));
+  const base=`http://127.0.0.1:${server.address().port}`;
+  const post=path=>fetch(base+path,{method:'POST'});
+  assert.equal((await post('/participant/pair')).status,204);
+  assert.equal((await post('/participant/unknown')).status,404);
+  assert.equal((await fetch(base+'/participant/pair')).status,404);
+  assert.deepEqual(forwarded,['/participant/pair']);
+});
+
+test('pairing uses fixed sandbox roles, includes BYO addresses only in BYO, and preserves the original settlement hash',async()=>{
+  const {createParticipantFlow}=await import('./web/participant.mjs');
+  const calls=[],flow=createParticipantFlow({post:async(...args)=>{calls.push(args);return {state:'paired'};}});
+  const authorization={request:{exporter:'0x'+'01'.repeat(20)}};
+  const roles=Object.fromEntries(['lenderOwner','lenderAgent','broadcaster','recovery'].map((name,i)=>[name,'0x'+`0${i+1}`.repeat(20)]));
+  await flow.pair(authorization,'sandbox',roles);
+  await flow.pair(authorization,'byo',roles);
+  const hash='0x'+'ab'.repeat(32);
+  await flow.settlement(authorization,'byo',roles,hash);
+  assert.deepEqual(calls,[['/participant/pair',{authorization,mode:'sandbox'}],['/participant/pair',{authorization,mode:'byo',...roles}],
+    ['/participant/settlement',{authorization,mode:'byo',...roles,hash}]]);
+  await assert.rejects(flow.pair(authorization,'byo',{}),/address/);
+  await assert.rejects(flow.settlement(authorization,'sandbox',{},'0x0'),/hash/);
+});

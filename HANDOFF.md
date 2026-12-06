@@ -8,8 +8,11 @@ also signs exporter onboarding requests and offers explicit wallet
 submission for exact exporter proxy steps. Chromium exercised a fixture
 submission, pending receipt, and reload recovery using the original hash.
 The loopback service can recheck completed receipts if the reply was lost.
-No live transaction was sent.
-It does not finish provisioning, issue invoices, reserve funds, or close deals.
+After exporter registration, the page now reviews a BYO pairing and
+checks the original settlement deployment hash. Chromium exercised
+sandbox-disabled fallback and pending BYO settlement recovery on the
+loopback fixture. No live transaction was sent. Browser pairing writes,
+invoice issuance, sandbox funding and close are not wired into the page.
 The Railway MCP was not changed; it still returns `Quote expired` for
 `sep-byo-12282750`. Neither mined rehearsal deal may be reused as an
 open offer. A fresh catalog entry and independent live close remain open.

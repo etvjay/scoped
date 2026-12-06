@@ -6,13 +6,14 @@ const {createSepoliaReader}=require('./chain.cjs');
 const {ROOT}=require('./namespace.cjs');
 const {openOnboardingStore,createOnboardingWorkflow}=require('./onboarding.cjs');
 const {createApprovedRegistrar}=require('./registrar-worker.cjs');
+const {participantAction,openParticipantHandler}=require('./participant-server.cjs');
 
 const fields=(obj,keys)=>obj&&typeof obj==='object'&&!Array.isArray(obj)&&
   Object.keys(obj).length===keys.length&&keys.every(key=>Object.hasOwn(obj,key));
 
 const assets=new Map([['/',['index.html','text/html']],['/style.css',['style.css','text/css']],
-  ...['app','wallet','onboarding','submission'].map(name=>[`/${name}.mjs`,[`${name}.mjs`,'text/javascript']])]);
-function createOnboardingServer(workflow,{serveWeb=false}={}){
+  ...['app','wallet','onboarding','submission','participant'].map(name=>[`/${name}.mjs`,[`${name}.mjs`,'text/javascript']])]);
+function createOnboardingServer(workflow,{serveWeb=false,participant}={}){
   return createServer({requestTimeout:20000,headersTimeout:10000},async(req,res)=>{
     function send(status,payload){
       res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});
@@ -29,6 +30,7 @@ function createOnboardingServer(workflow,{serveWeb=false}={}){
         return res.end(content);
       }catch{return send(503,{error:'Browser preview unavailable'});}
     }
+    if(participant&&participantAction(req))return participant(req,res);
     const receipt=req.url==='/onboarding/receipt';
     if(req.method!=='POST'||(!receipt&&req.url!=='/onboarding/next'))return send(404,{error:'Not found'});
     if(req.headers['content-type']?.split(';')[0]!=='application/json')return send(415,{error:'Expected JSON'});
@@ -81,19 +83,25 @@ async function main(){
   const client=createSepoliaReader(SEPOLIA_RPC_URL);
   if(await client.getChainId()!==11155111)throw Error('Expected Sepolia');
   const store=openOnboardingStore(INVOICE_ONBOARDING_DB);
-  let executeRegistrar;
+  const serveWeb=process.env.INVOICE_ONBOARDING_WEB==='1';
+  let executeRegistrar,participant;
   try{
     if(INVOICE_REGISTRAR_KEY!==undefined||INVOICE_REGISTRAR_APPROVED_DIGESTS!==undefined){
       executeRegistrar=createApprovedRegistrar({client,store,key:INVOICE_REGISTRAR_KEY,
         registrar:INVOICE_REGISTRAR_ADDRESS,approved:INVOICE_REGISTRAR_APPROVED_DIGESTS?.split(',')});
     }
+    if(process.env.INVOICE_ONBOARDING_PARTICIPANT==='1'){
+      if(!serveWeb)throw Error('Participant browser API requires the web preview');
+      participant=await openParticipantHandler({client,onboarding:store,registrar:INVOICE_REGISTRAR_ADDRESS});
+    }
   }catch(error){store.close();throw error;}
   const server=createOnboardingServer(createOnboardingWorkflow({client,store,expiresAt,
     registrar:INVOICE_REGISTRAR_ADDRESS,executeRegistrar,
     limits:{maxFeePerGas:100000000n,maxPriorityFeePerGas:1000000n,maxCost:200000000000000n}}),
-    {serveWeb:process.env.INVOICE_ONBOARDING_WEB==='1'});
-  server.once('close',()=>store.close());
-  server.once('error',()=>{store.close();console.error('Unable to listen on the onboarding port');process.exitCode=1;});
+    {serveWeb,participant:participant?.handler});
+  const close=()=>{participant?.close();store.close();};
+  server.once('close',close);
+  server.once('error',()=>{close();console.error('Unable to listen on the onboarding port');process.exitCode=1;});
   server.listen(port,'127.0.0.1',()=>console.log(`${executeRegistrar?'Approval-gated':'Unsigned'} exporter onboarding listening on 127.0.0.1:${port}`));
 }
 

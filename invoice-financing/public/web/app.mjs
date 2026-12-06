@@ -1,6 +1,7 @@
 import {createWalletFlow} from './wallet.mjs';
 import {createOnboardingFlow} from './onboarding.mjs';
 import {createSubmission} from './submission.mjs';
+import {createParticipantFlow} from './participant.mjs';
 
 const provider=window.ethereum, wallet=provider&&createWalletFlow(provider);
 const byId=id=>document.getElementById(id);
@@ -13,19 +14,32 @@ const controls=byId('onboarding-controls'), status=byId('onboarding-status'), st
 const labelInput=byId('exporter-label'), form=byId('onboarding');
 const submitStep=byId('submit-step');
 const submission=provider&&navigator.locks&&createSubmission({wallet:provider,storage:localStorage,locks:navigator.locks});
+const participant=createParticipantFlow(), pairingPanel=byId('pairing'), pairingForm=byId('pairing-form');
+const pairingControls=byId('pairing-controls'), roles=byId('byo-roles');
+const pairingStatus=byId('pairing-status'), pairingStep=byId('pairing-step'), settlementHash=byId('settlement-hash');
+let pairingSession=0, pairingBusy=false, registered=false;
 let review;
 const resetReview=()=>{review=undefined;submitStep.hidden=true;};
+function resetPairing(){
+  pairingSession++;
+  pairingStep.hidden=true;pairingStep.textContent='';settlementHash.value='';
+  pairingStatus.textContent='';
+}
 const clearOnboarding=()=>{
   session++;authorization=undefined;resetReview();stepView.hidden=true;stepView.textContent='';
+  registered=false;pairingPanel.hidden=true;pairingForm.reset();resetPairing();
   byId('resume-id').value='';byId('resume-hash').value='';
   status.textContent='Choose a funding mode to continue.';
 };
 function updateControls(){
   controls.disabled=onboardingBusy||accountView?.state!=='ready'||!accountView.mode;
+  pairingControls.disabled=controls.disabled||!registered||pairingBusy;
+  roles.disabled=roles.hidden=accountView?.mode!=='byo';
 }
 
 function render({state,account,mode}){
   if(accountView?.account!==account||accountView?.state!==state)clearOnboarding();
+  else if(accountView.mode!==mode)resetPairing();
   accountView={state,account,mode};
   updateControls();
   switchChain.hidden=state!=='wrong_network';
@@ -57,6 +71,7 @@ async function reviewOnboarding(resume){
   if(controls.disabled)return;
   const id=session, label=labelInput.value.trim(), account=accountView.account;
   onboardingBusy=true;updateControls();status.textContent='Checking onboarding…';
+  registered=false;pairingPanel.hidden=true;resetPairing();
   resetReview();
   stepView.hidden=true;stepView.textContent='';
   try{
@@ -81,6 +96,7 @@ async function reviewOnboarding(resume){
     const result=resume?await onboarding.record(auth,resumeId.value.trim(),submittedHash):await onboarding.next(auth);
     if(id!==session)return;
     const {state,step,hash,previewId,digest}=result;
+    registered=state==='registered';pairingPanel.hidden=!registered;
     status.textContent=state==='registered'?'Exporter name registered.':
       state==='success'?'Transaction verified. Review the next step.':
       state==='wallet_review'?'Review the exact unsigned step. No transaction was sent.':
@@ -118,6 +134,40 @@ submitStep.addEventListener('click',async()=>{
 form.addEventListener('submit',event=>{event.preventDefault();void reviewOnboarding(false);});
 byId('resume').addEventListener('click',()=>{if(form.reportValidity())void reviewOnboarding(true);});
 labelInput.addEventListener('input',()=>{clearOnboarding();});
+
+async function reviewPairing(action){
+  if(pairingControls.disabled)return;
+  const id=pairingSession, {mode,account}=accountView, label=labelInput.value.trim();
+  const selected=Object.fromEntries([...roles.querySelectorAll('input')].map(input=>[input.name,input.value.trim()]));
+  const original=settlementHash.value.trim();
+  pairingBusy=true;updateControls();
+  pairingStep.hidden=true;pairingStep.textContent='';pairingStatus.textContent='Checking pairing…';
+  try{
+    const auth=Number(authorization?.request.deadline)>Date.now()/1000+10
+      ?authorization:await onboarding.authorize(account,label);
+    if(id!==pairingSession)return;
+    authorization=auth;
+    const result=await participant[action](auth,mode,selected,original);
+    if(id!==pairingSession)return;
+    const {state,step,hash,pairingId,settlement}=result;
+    pairingStatus.textContent=state==='wallet_review'?'Review the exact unsigned pairing step. No transaction was sent.':
+      state==='paired'?'Settlement verified. No funds have been reserved.':
+      state==='onboarding_required'?'Verify exporter onboarding again.':
+      `Pairing status: ${state}. ${hash?'Keep this original hash; do not resend.':''}`;
+    if(state==='onboarding_required'){registered=false;return;}
+    if(step||hash||settlement){
+      pairingStep.textContent=JSON.stringify({pairingId,step,hash,settlement},null,2);pairingStep.hidden=false;
+    }
+    if(hash)settlementHash.value=hash;
+  }catch(error){
+    if(id!==pairingSession)return;
+    pairingStatus.textContent=mode==='sandbox'&&error.message==='Sandbox pairing is disabled'
+      ?'Sandbox is unavailable. Choose Bring your own to continue.':error.message||'Pairing is unavailable.';
+  }finally{pairingBusy=false;updateControls();}
+}
+pairingForm.addEventListener('submit',event=>{event.preventDefault();void reviewPairing('pair');});
+byId('check-settlement').addEventListener('click',()=>{if(pairingForm.reportValidity())void reviewPairing('settlement');});
+roles.addEventListener('input',resetPairing);
 
 if(!wallet){
   connect.disabled=true;

@@ -57,7 +57,18 @@ across reload, and no repeat submission. Run
 in an isolated development environment. The fixture executes no live
 transactions.
 
-Next: connect pairing and funding
-(including sandbox exhaustion and BYO fallback), issue and print
-the synthetic invoice, generate the proof locally, and connect authority
-and close status. See the [release plan](../../../docs/superpowers/plans/2026-12-06-public-invoice-financing.md).
+For pairing review, also set `INVOICE_ONBOARDING_PARTICIPANT=1` and the
+[participant API configuration](../README.md#loopback-participant-api).
+Both APIs use the same onboarding store. After the exporter name is
+registered, review pairing with the four BYO role addresses. This view
+does not submit governed mint or settlement transactions. If you
+submitted a reviewed settlement separately, enter its original hash to
+check it without resending. The launcher has no sandbox custody; use the
+BYO option if sandbox is unavailable.
+
+The Chromium fixture (December 6, 2026, Chromium 158) also observed
+sandbox-disabled fallback, unsigned BYO review, and a pending settlement
+receipt checked with the original hash. It did not use a live wallet or
+verify a mined settlement. Next: connect funding, invoice/print, local
+proof generation, authority and close status. See the
+[release plan](../../../docs/superpowers/plans/2026-12-06-public-invoice-financing.md).

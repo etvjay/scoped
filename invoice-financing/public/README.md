@@ -65,6 +65,11 @@ hex key without `0x`. Keep that key stable for the lifetime of the pairing.
 The service defaults to `127.0.0.1:8789`. Do not expose this development
 launcher publicly or reuse a wallet signing key as the demo issuer key.
 
+Alternatively, set both `INVOICE_ONBOARDING_WEB=1` and
+`INVOICE_ONBOARDING_PARTICIPANT=1` on `onboarding-http.cjs` with the same
+configuration. It serves these same POST routes on the browser origin
+without a separate process. Neither flag enables sandbox custody.
+
 Each JSON POST includes `authorization: {request, signature}` from the
 onboarding signature above. Treat it as private until its deadline.
 

@@ -30,7 +30,27 @@ async function main(){
       calls.push('receipt');
       return {state:settled?'success':'pending',hash};
     }
-  },{serveWeb:true});
+  },{serveWeb:true,participant:async(req,res)=>{
+    const chunks=[];
+    for await(const chunk of req)chunks.push(chunk);
+    const {authorization,mode,hash:original,...roles}=JSON.parse(Buffer.concat(chunks));
+    await verify({...authorization,request:{...authorization.request,deadline:BigInt(authorization.request.deadline)}});
+    if(mode==='sandbox'){
+      assert.deepEqual(roles,{});
+      res.writeHead(409,{'Content-Type':'application/json'});
+      return res.end(JSON.stringify({error:'Sandbox pairing is disabled'}));
+    }
+    assert.equal(mode,'byo');
+    assert.deepEqual(Object.keys(roles).sort(),['broadcaster','lenderAgent','lenderOwner','recovery']);
+    assert.ok(Object.values(roles).every(value=>value===account.address));
+    res.writeHead(200,{'Content-Type':'application/json'});
+    if(req.url==='/participant/settlement'){
+      assert.equal(original,hash);
+      return res.end(JSON.stringify({result:{state:'pending',hash}}));
+    }
+    assert.equal(req.url,'/participant/pair');
+    return res.end(JSON.stringify({result:{state:'wallet_review',step:{stage:'deploy_tenant_settlement',from:account.address}}}));
+  }});
   server.listen(0,'127.0.0.1');await once(server,'listening');
   const browser=spawn(executable,['--no-sandbox','--remote-debugging-port=0','about:blank'],{stdio:['ignore','ignore','pipe']});
   let ws;
@@ -109,7 +129,19 @@ async function main(){
     await evalJs(`document.querySelector('#review').click()`);
     await wait(`document.querySelector('#onboarding-status').textContent.includes('Exporter name registered')`);
     assert.deepEqual(calls,['next','receipt','receipt','next']);
-    console.log('Chromium: signed review, explicit wallet send, pending receipt, reload recovery with original hash, no duplicate send.');
+    await wait(`document.querySelector('#pairing')?.hidden===false`);
+    await evalJs(`document.querySelector('[value=sandbox]').click();document.querySelector('#review-pairing').click()`);
+    await wait(`document.querySelector('#pairing-status').textContent.includes('Bring your own')`);
+    await evalJs(`document.querySelector('[value=byo]').click();
+      for(const input of document.querySelectorAll('#byo-roles input'))input.value=${JSON.stringify(account.address)};
+      document.querySelector('#review-pairing').click()`);
+    await wait(`document.querySelector('#pairing-step').textContent.includes('deploy_tenant_settlement')`);
+    await evalJs(`document.querySelector('#settlement-hash').value=${JSON.stringify(hash)};document.querySelector('#check-settlement').click()`);
+    await wait(`document.querySelector('#pairing-status').textContent.includes('pending')`);
+    assert.equal(await evalJs(`walletCalls.includes('eth_sendTransaction')`),false);
+    await evalJs(`document.querySelector('[value=sandbox]').click()`);
+    assert.equal(await evalJs(`document.querySelector('#pairing-step').hidden`),true);
+    console.log('Chromium: signed review, original-hash proxy recovery without duplicate send, sandbox fallback, BYO pairing review and pending settlement recovery without a wallet send.');
   }finally{ws?.close();browser.kill();server.close();}
 }
 

@@ -46,5 +46,29 @@
     <pre id="onboarding-step" hidden></pre>
     <p class="note">Only exporter proxy steps can be sent from this page, after review in your wallet. Registrar steps require operator approval. This page does not create invoices, reserve funds, or close a deal.</p>
   </section>
+  <section id="pairing" aria-labelledby="pairing-title" hidden>
+    <h2 id="pairing-title">4. Pair the exporter and lender</h2>
+    <form id="pairing-form">
+      <fieldset id="pairing-controls">
+        <legend>Pairing review</legend>
+        <fieldset id="byo-roles" hidden disabled>
+          <legend>Bring your own: Sepolia role addresses</legend>
+          <label>Lender owner <input name="lenderOwner" maxlength="42" autocomplete="off" required></label>
+          <label>Lender agent <input name="lenderAgent" maxlength="42" autocomplete="off" required></label>
+          <label>Broadcaster <input name="broadcaster" maxlength="42" autocomplete="off" required></label>
+          <label>Recovery wallet <input name="recovery" maxlength="42" autocomplete="off" required></label>
+        </fieldset>
+        <button id="review-pairing" type="submit">Review pairing</button>
+        <details>
+          <summary>Check a settlement deployment</summary>
+          <label>Original settlement transaction hash <input id="settlement-hash" maxlength="66" autocomplete="off"></label>
+          <button id="check-settlement" type="button">Check settlement receipt</button>
+        </details>
+      </fieldset>
+    </form>
+    <p id="pairing-status" role="status"></p>
+    <pre id="pairing-step" hidden></pre>
+    <p class="note">Pairing review does not send transactions or reserve funds. Check the signer in the review; the lender owner may not be the exporter.</p>
+  </section>
 </main>
 </html>

@@ -65,19 +65,23 @@ function parse(body,path){
   return input;
 }
 
-function createParticipantServer({client,onboarding,pairs,issuer,registrar,artifact,deals,limits,sandbox,lookupPairing}){
+function participantAction(req){
+  return req.method==='POST'?req.url?.match(/^\/participant\/(pair|settlement|appointment|issue|quote|attach)$/)?.[1]:undefined;
+}
+
+function createParticipantHandler({client,onboarding,pairs,issuer,registrar,artifact,deals,limits,sandbox,lookupPairing}){
   const lookup=lookupPairing??createPairingLookup({client,registrar,artifact,getRecord:id=>pairs.getRecord(id)});
   // The claim is constructed here after wallet recovery. Never accept a claim supplied by the caller.
   const pairing=createPairingWorkflow({client,store:pairs,artifact,issuer:issuer.publicKey,registrar,
     authenticate:claim=>claim,limits,sandbox});
   const intake=createDealIntake({client,authenticate:claim=>claim.exporter,issuer,store:deals,lookupPairing:lookup});
-  return createServer({requestTimeout:20000,headersTimeout:10000},async(req,res)=>{
+  return async(req,res)=>{
     function send(status,payload){
       res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});
       res.end(json(payload));
     }
-    const path=req.url?.match(/^\/participant\/(pair|settlement|appointment|issue|quote|attach)$/)?.[1];
-    if(req.method!=='POST'||!path)return send(404,{error:'Not found'});
+    const path=participantAction(req);
+    if(!path)return send(404,{error:'Not found'});
     if(req.headers['content-type']?.split(';')[0]!=='application/json')return send(415,{error:'Expected JSON'});
     let input;
     try{
@@ -111,37 +115,51 @@ function createParticipantServer({client,onboarding,pairs,issuer,registrar,artif
       if(error.message==='Sandbox pairing is disabled')return send(409,{error:'Sandbox pairing is disabled'});
       return send(422,{error:'Participant action could not be verified'});
     }
-  });
+  };
+}
+
+function createParticipantServer(options){
+  return createServer({requestTimeout:20000,headersTimeout:10000},createParticipantHandler(options));
+}
+
+async function openParticipantHandler({client,onboarding,registrar,env=process.env}){
+  const {INVOICE_PAIR_DB,INVOICE_DEAL_DB,INVOICE_DEMO_ISSUER_KEY}=env;
+  if(!string(INVOICE_DEMO_ISSUER_KEY,/^[0-9a-fA-F]{64}$/))throw Error('Invalid demo issuer configuration');
+  const artifact=require('../../out/TenantClose.sol/TenantClose.json');
+  const issuer=await createDemoIssuer(Buffer.from(INVOICE_DEMO_ISSUER_KEY,'hex'));
+  const resources=[];
+  const close=()=>{for(const resource of resources.splice(0))resource.close();};
+  try{
+    const pairs=openPairingStore(INVOICE_PAIR_DB);resources.push(pairs);
+    const deals=openDealStore(INVOICE_DEAL_DB);resources.push(deals);
+    return {close,handler:createParticipantHandler({client,onboarding,pairs,issuer,registrar,artifact,deals,
+      limits:{maxFeePerGas:100000000n,maxPriorityFeePerGas:1000000n,maxCost:10000000000000000n}})};
+  }catch(error){close();throw error;}
 }
 
 async function main(){
-  const {SEPOLIA_RPC_URL,INVOICE_ONBOARDING_DB,INVOICE_PAIR_DB,INVOICE_DEAL_DB,INVOICE_DEMO_ISSUER_KEY,
+  const {SEPOLIA_RPC_URL,INVOICE_ONBOARDING_DB,
     INVOICE_REGISTRAR_ADDRESS,INVOICE_PARTICIPANT_PORT='8789'}=process.env;
   const port=Number(INVOICE_PARTICIPANT_PORT);
   if(!SEPOLIA_RPC_URL||new URL(SEPOLIA_RPC_URL).protocol!=='https:'||
-    !string(INVOICE_DEMO_ISSUER_KEY,/^[0-9a-fA-F]{64}$/)||
     !v.isAddress(INVOICE_REGISTRAR_ADDRESS??'')||
     [ROOT.owner,v.zeroAddress].includes(v.getAddress(INVOICE_REGISTRAR_ADDRESS))||
     !Number.isInteger(port)||port<1||port>65535)throw Error('Invalid participant configuration');
   const client=createSepoliaReader(SEPOLIA_RPC_URL);
   if(await client.getChainId()!==11155111)throw Error('Expected Sepolia');
-  const artifact=require('../../out/TenantClose.sol/TenantClose.json');
-  const issuer=await createDemoIssuer(Buffer.from(INVOICE_DEMO_ISSUER_KEY,'hex'));
-  const resources=[];
+  const onboarding=openOnboardingStore(INVOICE_ONBOARDING_DB);
   try{
-    const onboarding=openOnboardingStore(INVOICE_ONBOARDING_DB);resources.push(onboarding);
-    const pairs=openPairingStore(INVOICE_PAIR_DB);resources.push(pairs);
-    const deals=openDealStore(INVOICE_DEAL_DB);resources.push(deals);
-    const server=createParticipantServer({client,onboarding,pairs,issuer,registrar:INVOICE_REGISTRAR_ADDRESS,artifact,deals,
-      limits:{maxFeePerGas:100000000n,maxPriorityFeePerGas:1000000n,maxCost:10000000000000000n}});
-    server.once('close',()=>resources.forEach(resource=>resource.close()));
-    server.once('error',()=>{resources.forEach(resource=>resource.close());process.exitCode=1;});
+    const participant=await openParticipantHandler({client,onboarding,registrar:INVOICE_REGISTRAR_ADDRESS});
+    const server=createServer({requestTimeout:20000,headersTimeout:10000},participant.handler);
+    const close=()=>{participant.close();onboarding.close();};
+    server.once('close',close);
+    server.once('error',()=>{close();process.exitCode=1;});
     server.listen(port,'127.0.0.1',()=>console.log('Unsigned participant API listening on 127.0.0.1:'+port));
-  }catch(error){resources.forEach(resource=>resource.close());throw error;}
+  }catch(error){onboarding.close();throw error;}
 }
 
 if(require.main===module)main().catch(()=>{
   console.error('Unable to start participant service; check the Sepolia RPC and local configuration');
   process.exitCode=1;
 });
-module.exports={createParticipantServer};
+module.exports={createParticipantServer,participantAction,openParticipantHandler};
