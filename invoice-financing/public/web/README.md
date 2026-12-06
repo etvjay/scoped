@@ -91,6 +91,10 @@ JSON with exactly `v`, `r` and `s`. Attach the resulting public
 `proof.json` and signature before the quote expires. The page never
 uploads the credential or runs a server-side prover. A verified
 attachment gives you a deal ID, not a payment receipt or public listing.
+Use **Download agent handoff** to export only the deal ID, exporter name,
+chain, settlement and reviewed quote digest. Give the appointed agent
+that file and the [quickstart](../docs/agent-quickstart.md), not the
+credential or an exporter authorization.
 The quote review is in memory; do not reload the page before attachment.
 
 After attaching a proof, enter the agent's ENS name and select **Review

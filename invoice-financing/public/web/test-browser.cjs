@@ -265,6 +265,10 @@ async function main(){
     await evalJs('window.setProof(false)');
     await wait(`document.querySelector('#quote-status').textContent.includes('Proof verified')`);
     assert.equal(attached,1);
+    await evalJs(`window.privateDownload=undefined;document.querySelector('#download-agent-handoff')?.click()`);
+    assert.deepEqual(await evalJs(`window.privateDownload?.then(JSON.parse)`),{
+      chainId:11155111,dealId:attachedId,exporterName:'fixture.invoice-financing-sandbox.eth',settlement,quoteDigest
+    });
     await wait(`document.querySelector('#appointment')?.hidden===false`);
     await evalJs(`document.querySelector('#agent-name').value='independent-agent.eth';document.querySelector('#review-appointment').click()`);
     await wait(`document.querySelector('#appointment-view').textContent.includes('set_agent_pointer')`);

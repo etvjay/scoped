@@ -47,6 +47,7 @@ function clearQuoteReview(){
   quoteEpoch++;quoteReview=undefined;quoteStatus.textContent='';
   quoteView.hidden=true;quoteView.textContent='';proofControls.hidden=true;proofForm.reset();
   appointmentPanel.hidden=true;appointmentForm.reset();clearAppointment();
+  byId('download-agent-handoff').hidden=true;
 }
 function clearInvoiceCopy(){
   privateCredential=undefined;downloadCredential.hidden=true;
@@ -271,13 +272,14 @@ invoiceForm.addEventListener('submit',async event=>{
   }finally{invoiceBusy=false;updateControls();}
 });
 printInvoice.addEventListener('click',()=>{if(!invoicePanel.hidden&&!invoiceCopy.hidden)window.print();});
-function downloadResult(filename,result){
-  const file=new Blob([JSON.stringify({result})],{type:'application/json'});
+function downloadJson(filename,value){
+  const file=new Blob([JSON.stringify(value)],{type:'application/json'});
   const url=URL.createObjectURL(file);
   const link=document.createElement('a');
   link.href=url;link.download=filename;link.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+const downloadResult=(filename,result)=>downloadJson(filename,{result});
 downloadCredential.addEventListener('click',()=>{
   if(!invoicePanel.hidden&&privateCredential)downloadResult('credential.json',{credential:privateCredential});
 });
@@ -336,10 +338,17 @@ proofForm.addEventListener('submit',event=>{
     if(!current())return;
     if(result.dealId!==saved.dealId||result.quoteDigest!==saved.result.quoteDigest)throw Error('Could not verify the attachment response.');
     saved.attached=true;proofForm.reset();
+    saved.handoff={chainId:11155111,dealId:saved.dealId,
+      exporterName:`${auth.request.label}.invoice-financing-sandbox.eth`,
+      settlement:pairedSettlement,quoteDigest:saved.result.quoteDigest};
+    byId('download-agent-handoff').hidden=false;
     appointmentPanel.hidden=false;
     closeDealId.value=saved.dealId;clearClose();
     quoteStatus.textContent=`Proof verified. Deal ID: ${saved.dealId}. No payment has been sent.`;
   });
+});
+byId('download-agent-handoff').addEventListener('click',()=>{
+  if(quoteReview?.attached)downloadJson('agent-handoff.json',quoteReview.handoff);
 });
 appointmentForm.addEventListener('input',clearAppointment);
 appointmentForm.addEventListener('submit',event=>{

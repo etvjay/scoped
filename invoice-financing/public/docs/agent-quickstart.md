@@ -22,6 +22,12 @@ two fixture keys, verifies that the old signature stops after rotation, then
 accepts the replacement on the same quote and proof. It simulates ENS and
 settlement and does not transfer tokens.
 
+If the exporter sends you `agent-handoff.json`, use its deal ID and
+exporter name in the commands below, and compare its settlement and
+digest to the tool responses. It does not include private invoice data,
+authorization, signatures, or an operator URL. Get the trusted backend
+origin separately.
+
 ## Connect to an operator-provided backend
 
 For local Streamable HTTP, start `agent-server.cjs` as documented in the
@@ -78,3 +84,25 @@ Stop on `authority_changed`, `Quote expired`, or `Deal already consumed`. For `u
 `submitted`, check `get_execution_result` instead of asking for a new
 broadcast. `denied` is not a payout even when the outer chain receipt
 succeeded. Only `confirmed` indicates a verified exact payout.
+
+## Operator: review before allowing one close
+
+Use the shared deal and close databases, with separate scoped lender and
+broadcaster signers. Start without `INVOICE_APPROVED_CLOSE_HASHES`. A
+valid current acceptance and verified funding can produce
+`approval_required` after simulation; that result is a signed-envelope
+hash, not a broadcast. Inspect the saved review locally:
+
+```sh
+INVOICE_CLOSE_DB=/absolute/close.sqlite \
+  node invoice-financing/public/review-close.cjs '<deal-id>' '<current-delegate-address>'
+```
+
+The review reports chain, signer, target, quote and calldata digests,
+nonce, exact hash and maximum cost without printing the signed envelope.
+After exact approval, configure only that hash in
+`INVOICE_APPROVED_CLOSE_HASHES` and submit the same acceptance through
+the trusted operator API. The pipeline checks the nonce, simulates again
+and verifies the signed hash before its one allowed broadcast. Follow
+`get_execution_result` on the original journaled hash; never reprice or
+send a replacement just because a receipt is missing.

@@ -49,3 +49,23 @@ The [pinned Sepolia fork command](public-invoice-tenant-fork.md) at block
 reported failures because those suites exercise Sepolia contracts and
 require its chain ID. The local fork is not evidence of a fresh hosted or
 live rehearsal.
+
+## Agent handoff follow-up
+
+On December 6, 2026 at 18:33 UTC, the release worktree's proof-backed
+regression passed 113 tests with no failures and one packaged remote
+endpoint check skipped. Chromium verified the exported agent handoff
+contains only the chain ID, deal ID, exporter name, settlement and
+quote digest. The operator HTTP test rejected a consumed quote at the
+pinned authority block and still served historical quote/proof context.
+The focused signer suite passed 13 tests, including approval across
+restart and no repeat broadcast after the first journaled send.
+
+Using the [documented participant preview](../invoice-financing/public/README.md#local-checks)
+configuration, `check-participant-preview.cjs` with PublicNode and the
+existing scoped registrar returned HTTP 200 / `onboarding_required` for
+a fresh fixture exporter at 18:33:38 UTC. The preceding Tenderly attempt
+returned HTTP 422. The separate `check-provision-previews.cjs` run did
+not complete: Tenderly reported a rate limit and PublicNode's governed
+mint simulation reverted with `OperationFailed`. Neither error proves
+that a live mint would revert. All these checks sent zero transactions.

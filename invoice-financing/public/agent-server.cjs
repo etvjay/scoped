@@ -3,6 +3,7 @@ const {agentApi}=require('./agent-api.cjs');
 const {agentHttpHandler}=require('./agent-http.cjs');
 const {agentMcpHttpHandler}=require('./agent-mcp.cjs');
 const {createSepoliaReader,sepoliaReaders}=require('./chain.cjs');
+const {readOpen}=require('./sepolia-agent-reader.cjs');
 const {openDealStore}=require('./deal-store.cjs');
 const {openCloseJournal}=require('./close-journal.cjs');
 const {reconcileClose}=require('./close-worker.cjs');
@@ -19,6 +20,9 @@ function createAgentServer({client,deals,journal,submitClose}){
     loadDeal:id=>deals.get(id),
     getHead:()=>client.getBlock(),
     readersFor:deal=>sepoliaReaders(client,{exporterName:deal.exporterName,settlement:deal.config.settlement}),
+    async assertPreviewOpen(deal,blockNumber){
+      if(!await readOpen(client,deal,blockNumber))throw Error('Deal already consumed');
+    },
     submitClose:submitClose??(()=>{throw Error('Close submission is disabled');}),
     readResult:deal=>reconcileClose({client,journal,deal})
   });

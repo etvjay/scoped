@@ -61,4 +61,6 @@ test('close approval survives restart and re-simulates exactly the reviewed enve
   assert.deepEqual(simulated.map(x=>x.step.gas),[5000n,5000n,5000n]);
   assert.equal(reviewed,1);
   assert.equal(sent,1);
+  assert.deepEqual(await pipe()({...input,blockNumber:33n}),{hash:preview.hash,state:'submitted'});
+  assert.equal(sent,1);
 });
