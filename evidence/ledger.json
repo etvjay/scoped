@@ -490,7 +490,7 @@
       "procedure": "Run invoice-financing/execute-setup.cjs /root/.invoice-setup-remaining.json 4dc3d9d355dd11aaf20146f548133382db0c13863b0409bd46cc0456e5a7e5f1 --send with the approved local signer environment on Sepolia. Match each receipt and transaction to the plan; at each receipt block check the broadcaster balance increase or the Bloxchain record status and operation, then check the affected whitelist, role or allowance. Independently read getTransaction(1..3), getActiveRolePermissions for keccak256('INVOICE_AGENT'), and WETH allowance and balanceOf on Tenderly Sepolia at block 12281433.",
       "revision": "Uncommitted workspace; viem 2.58.10; exact approved remainder digest recorded in procedure.",
       "checked_at": "2026-12-06T09:20:17.379Z",
-      "expected": "Four successful receipts, broadcaster funded with 0.000437 test ETH, Bloxchain records 1\u20133 completed, lender agent can sign only close, allowance 0.0001 test WETH.",
+      "expected": "Four successful receipts, broadcaster funded with 0.000437 test ETH, Bloxchain records 1–3 completed, lender agent can sign only close, allowance 0.0001 test WETH.",
       "observed": "Broadcaster 0xC68FD5266392C40854A24C6BE376c2603B4591bD credited 437000000000000 wei in block 12281429 (0xd2f7049cf490f86822dd414a956350d1400a28b7284b64b7355a071c430e83b4). Guard completed in block 12281430 (0xe63676630fc8698032bd6eaf7ea401a9fb7b15fa0d96b5e5b5b2ddbb216f91a2). Roles completed in block 12281432 (0x75e86f3162628bbee3527fb7097735998a2fe8ae62d4ad779e0391ff745314a9). Allowance completed in block 12281432 (0x1146c72ff98fa7a1bacdf565c830790cddc37b06142ae10e5f08b855008a6606). At block 12281433 all three internal statuses were 5, signing permissions were limited to close, and the allowance from 0x897fd9DE50d26810109B993024a6443Cf5D4A86C to 0x7668F5048DEdBd9f60922f3c542939D76CAF4539 was 100000000000000 raw WETH. The account held zero WETH; no close was attempted.",
       "status": "passed",
       "artifact": "https://sepolia.etherscan.io/tx/0x1146c72ff98fa7a1bacdf565c830790cddc37b06142ae10e5f08b855008a6606"
@@ -791,6 +791,17 @@
       "observed": "Matched across two providers at 12282589 and 12282591, each with inner ID 3, status 5 and exact WETH allowance confirmed by state read. No payout.",
       "status": "passed",
       "artifact": "evidence/public-invoice-b-d-checkpoint.md"
+    },
+    {
+      "id": "public-invoice-fresh-provisioning-mined",
+      "claim": "Two fresh isolated profiles (BYO and sandbox) are funded, and all six exact initial Sepolia writes mined with verified two-provider receipts.",
+      "procedure": "Fund from the reviewed topup manifest, restage with initial-bundle.cjs, reprice to the reviewed initial-repriced manifest, then run initial-exact.cjs send; verify each original receipt and deployed state on PublicNode and Tenderly.",
+      "revision": "scoped/self-serve-release at -; Node 24.19.0 and viem 2.58.10.",
+      "checked_at": "2026-12-06T19:02:50Z",
+      "expected": "Every original hash mined successfully; each proxy holds the expected implementation slot; each governed account has the reviewed owner, broadcaster, recovery and timelock.",
+      "observed": "Top-ups 39-42 from 0x687428a6fC5dCfE76eE602373b4960035fe2D8e3 mined at blocks 12283957, 12283959, 12283961, 12283963 (0x6a04cbe2a22c76403dafffac90e517cbd98bb03cb5b71ad28922bfcf0ab78caf, 0x165bcfbfa9ed0f42137b3a04211de8e4267ba7d92931a624236db361239c287c, 0xea9cd0e6e8aa25c58f5a7951ffe237a7eb8cca60eef80c9d441666716a04c173, 0x76eeb95967c730dd78aeda924decc47fb238852bfe445082e88dcb42b36f6268). All six writes mined and verified on both RPCs: BYO registry 0x37Fd523b2d39a8118e9DB0030d7E2e1507d1043D at 12283971 (0x270caff4ccee2bc26dc4adfd489fbeba986deda2fd1c286094b7840e3d09d68e), BYO resolver 0xfDAdC42B83CbA23A186472951dE4078d63c7Cb73 at 12283981 (0xed59478f83fa342d7adf579cdfffb6122165ae85273da32a99399db5f501d4eb), BYO governed 0x6a117FA47030b447CFcCE5Fe10118f8D25235310 at 12283985 (0x5ccc6fbfe96f3463b624acecc161a74399d829158ad0a77b0c8ea580e6dc85dc), sandbox registry 0xa5fa5B90286C91bB3FA12fd673C4930ef01e247E at 12283987 (0x5db110abf298ea7681fd0ddf833a3c68adab550e78294046275b8c45ca7cc167), sandbox resolver 0xCe9a4d75208e21d8c4b100ad9Cd740Dd31FE5948 at 12283989 (0xfa5b5d359536a834ac591c46eda27f343aa9a5cb286157e83d1d691abf298e1b), sandbox governed 0x73343A6816D33DFdF833Dd74d8263a3D61e5FF43 at 12283992 (0x0559cf443ccb015c2598d34b146d8da7cc449f66f4c392eb7eb4ca87339955ca).",
+      "status": "passed",
+      "artifact": "evidence/public-invoice-fresh-bundle.md"
     }
   ],
   "deployments": [
@@ -983,6 +994,66 @@
       "block": "12282545",
       "proof": "https://sepolia.etherscan.io/tx/0xbae26b47dc6f752c8f893ca62d471fef6ced645c0ab29892f1d3565c6cc419d4",
       "check_id": "public-invoice-stage-b-settlement-live"
+    },
+    {
+      "id": "public-invoice-fresh-byo-registry",
+      "network": "Ethereum Sepolia",
+      "chain_id": "11155111",
+      "address": "0x37Fd523b2d39a8118e9DB0030d7E2e1507d1043D",
+      "transaction_id": "0x270caff4ccee2bc26dc4adfd489fbeba986deda2fd1c286094b7840e3d09d68e",
+      "block": "12283971",
+      "proof": "https://sepolia.etherscan.io/tx/0x270caff4ccee2bc26dc4adfd489fbeba986deda2fd1c286094b7840e3d09d68e",
+      "check_id": "public-invoice-fresh-provisioning"
+    },
+    {
+      "id": "public-invoice-fresh-byo-resolver",
+      "network": "Ethereum Sepolia",
+      "chain_id": "11155111",
+      "address": "0xfDAdC42B83CbA23A186472951dE4078d63c7Cb73",
+      "transaction_id": "0xed59478f83fa342d7adf579cdfffb6122165ae85273da32a99399db5f501d4eb",
+      "block": "12283981",
+      "proof": "https://sepolia.etherscan.io/tx/0xed59478f83fa342d7adf579cdfffb6122165ae85273da32a99399db5f501d4eb",
+      "check_id": "public-invoice-fresh-provisioning"
+    },
+    {
+      "id": "public-invoice-fresh-byo-governed",
+      "network": "Ethereum Sepolia",
+      "chain_id": "11155111",
+      "address": "0x6a117FA47030b447CFcCE5Fe10118f8D25235310",
+      "transaction_id": "0x5ccc6fbfe96f3463b624acecc161a74399d829158ad0a77b0c8ea580e6dc85dc",
+      "block": "12283985",
+      "proof": "https://sepolia.etherscan.io/tx/0x5ccc6fbfe96f3463b624acecc161a74399d829158ad0a77b0c8ea580e6dc85dc",
+      "check_id": "public-invoice-fresh-provisioning"
+    },
+    {
+      "id": "public-invoice-fresh-sandbox-registry",
+      "network": "Ethereum Sepolia",
+      "chain_id": "11155111",
+      "address": "0xa5fa5B90286C91bB3FA12fd673C4930ef01e247E",
+      "transaction_id": "0x5db110abf298ea7681fd0ddf833a3c68adab550e78294046275b8c45ca7cc167",
+      "block": "12283987",
+      "proof": "https://sepolia.etherscan.io/tx/0x5db110abf298ea7681fd0ddf833a3c68adab550e78294046275b8c45ca7cc167",
+      "check_id": "public-invoice-fresh-provisioning"
+    },
+    {
+      "id": "public-invoice-fresh-sandbox-resolver",
+      "network": "Ethereum Sepolia",
+      "chain_id": "11155111",
+      "address": "0xCe9a4d75208e21d8c4b100ad9Cd740Dd31FE5948",
+      "transaction_id": "0xfa5b5d359536a834ac591c46eda27f343aa9a5cb286157e83d1d691abf298e1b",
+      "block": "12283989",
+      "proof": "https://sepolia.etherscan.io/tx/0xfa5b5d359536a834ac591c46eda27f343aa9a5cb286157e83d1d691abf298e1b",
+      "check_id": "public-invoice-fresh-provisioning"
+    },
+    {
+      "id": "public-invoice-fresh-sandbox-governed",
+      "network": "Ethereum Sepolia",
+      "chain_id": "11155111",
+      "address": "0x73343A6816D33DFdF833Dd74d8263a3D61e5FF43",
+      "transaction_id": "0x0559cf443ccb015c2598d34b146d8da7cc449f66f4c392eb7eb4ca87339955ca",
+      "block": "12283992",
+      "proof": "https://sepolia.etherscan.io/tx/0x0559cf443ccb015c2598d34b146d8da7cc449f66f4c392eb7eb4ca87339955ca",
+      "check_id": "public-invoice-fresh-provisioning"
     }
   ]
 }

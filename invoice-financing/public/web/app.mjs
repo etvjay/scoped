@@ -1,6 +1,6 @@
 import {createWalletFlow} from './wallet.mjs';
 import {createOnboardingFlow} from './onboarding.mjs';
-import {createSettlementSubmission,createSubmission} from './submission.mjs';
+import {createFundingSubmission,createMintSubmission,createSettlementSubmission,createSubmission} from './submission.mjs';
 import {createParticipantFlow,invoiceReview} from './participant.mjs';
 
 const provider=window.ethereum, wallet=provider&&createWalletFlow(provider);
@@ -16,10 +16,16 @@ const submitStep=byId('submit-step');
 const walletJournal=provider&&navigator.locks&&{wallet:provider,storage:localStorage,locks:navigator.locks};
 const submission=walletJournal&&createSubmission(walletJournal);
 const settlementSubmission=walletJournal&&createSettlementSubmission(walletJournal);
+const mintSubmission=walletJournal&&createMintSubmission(walletJournal);
+const fundingSubmission=walletJournal&&createFundingSubmission(walletJournal);
 const participant=createParticipantFlow(), pairingPanel=byId('pairing'), pairingForm=byId('pairing-form');
 const pairingControls=byId('pairing-controls'), roles=byId('byo-roles');
 const pairingStatus=byId('pairing-status'), pairingStep=byId('pairing-step'), settlementHash=byId('settlement-hash');
 const submitSettlement=byId('submit-settlement');
+const mintPanel=byId('mint-panel'),mintHash=byId('mint-hash'),mintStatus=byId('mint-status'),submitMint=byId('submit-mint');
+let mintReview,mintBusy=false;
+const fundingPanel=byId('funding-panel'),fundingStep=byId('funding-step'),submitFunding=byId('submit-funding');
+let fundingReview,fundingBusy=false;
 let settlementReview;
 let pairingSession=0, pairingBusy=false, registered=false;
 const invoicePanel=byId('invoice'), invoiceForm=byId('invoice-form'), invoiceControls=byId('invoice-controls');
@@ -58,16 +64,21 @@ function resetInvoice(){
   pairedId=undefined;pairedSettlement=undefined;invoicePanel.hidden=true;invoiceForm.reset();invoiceStatus.textContent='';
   clearInvoiceCopy();
 }
-function resetPairing(){
+function resetPairing(preserveMint=false){
   pairingSession++;
+  if(!preserveMint){
+    mintReview=undefined;mintPanel.hidden=true;byId('mint-step').textContent='';mintStatus.textContent='';
+    fundingReview=undefined;fundingPanel.hidden=true;fundingStep.hidden=true;fundingStep.textContent='';
+  }
   settlementReview=undefined;submitSettlement.hidden=true;
   pairingStep.hidden=true;pairingStep.textContent='';settlementHash.value='';
+  mintHash.value='';
   pairingStatus.textContent='';
   resetInvoice();
 }
-const clearOnboarding=()=>{
+const clearOnboarding=(preserveMint=false)=>{
   session++;authorization=undefined;resetReview();stepView.hidden=true;stepView.textContent='';
-  registered=false;pairingPanel.hidden=true;pairingForm.reset();resetPairing();
+  registered=false;pairingPanel.hidden=true;pairingForm.reset();resetPairing(preserveMint);
   closePanel.hidden=true;closeForm.reset();clearClose();
   byId('resume-id').value='';byId('resume-hash').value='';
   status.textContent='Choose a funding mode to continue.';
@@ -81,10 +92,31 @@ function updateControls(){
   appointmentFields.disabled=quoteControls.disabled||!quoteReview?.attached;
   closeFields.disabled=controls.disabled||!registered||closeBusy;
   roles.disabled=roles.hidden=accountView?.mode!=='byo';
+  const current=accountView?.state==='ready'?accountView.account.toLowerCase():null;
+  const owner=mintReview?.context.account.toLowerCase(),exporter=mintReview?.context.exporter.toLowerCase();
+  mintPanel.hidden=!owner||(current!==owner&&current!==exporter);
+  submitMint.hidden=mintPanel.hidden||current!==owner||mintBusy||!!mintSubmission?.pendingFor(mintReview?.context.exporter);
+  const fundOwner=fundingReview?.context.account.toLowerCase();
+  fundingPanel.hidden=!fundOwner;
+  submitFunding.hidden=fundingPanel.hidden||current!==fundOwner||fundingBusy||!!fundingSubmission?.pending(fundingReview.context);
+}
+function confirmPassedFunding(dealId,state){
+  if(!fundingSubmission)return;
+  for(let i=0;i<localStorage.length;i++){
+    const key=localStorage.key(i);
+    if(!key?.startsWith('scoped:sepolia:funding-pending:'))continue;
+    const row=JSON.parse(localStorage.getItem(key));
+    if(row?.hash&&row.fundingKey?.startsWith(dealId+':')){
+      const stage=row.fundingKey.slice(dealId.length+1);
+      if((stage==='wrap_weth'?'wrap_required':'transfer_required')!==state){
+        fundingSubmission.confirm({account:key.slice('scoped:sepolia:funding-pending:'.length),dealId,stage},row.hash);
+      }
+    }
+  }
 }
 
 function render({state,account,mode}){
-  if(accountView?.account!==account||accountView?.state!==state)clearOnboarding();
+  if(accountView?.account!==account||accountView?.state!==state)clearOnboarding(true);
   else if(accountView.mode!==mode)resetPairing();
   accountView={state,account,mode};
   updateControls();
@@ -99,7 +131,7 @@ function render({state,account,mode}){
 
 async function update(action,button){
   const id=++active;
-  clearOnboarding();
+  clearOnboarding(true);
   modes.disabled=true;
   controls.disabled=true;
   if(button)button.disabled=true;
@@ -187,12 +219,20 @@ async function reviewPairing(action){
   if(pairingControls.disabled)return;
   const id=++pairingSession, {mode,account}=accountView, label=labelInput.value.trim();
   const selected=Object.fromEntries([...roles.querySelectorAll('input')].map(input=>[input.name,input.value.trim()]));
-  const original=settlementHash.value.trim().toLowerCase();
+  const original=(action==='mint'?mintHash:settlementHash).value.trim().toLowerCase();
   pairingBusy=true;updateControls();
   settlementReview=undefined;submitSettlement.hidden=true;
   resetInvoice();
   pairingStep.hidden=true;pairingStep.textContent='';pairingStatus.textContent='Checking pairing…';
   try{
+    const pendingMint=mintSubmission?.pendingFor(account);
+    if(pendingMint&&action!=='mint'){
+      mintHash.closest('details').open=true;
+      if(pendingMint.hash)mintHash.value=pendingMint.hash;
+      pairingStatus.textContent='Check the original mint transaction before reviewing another step.';
+      return;
+    }
+    if(action==='mint'&&pendingMint?.hash&&pendingMint.hash!==original)throw Error('Use the original mint transaction hash.');
     const pending=settlementSubmission?.pending({account});
     if(pending&&action==='pair'){
       settlementHash.closest('details').open=true;
@@ -200,7 +240,7 @@ async function reviewPairing(action){
       pairingStatus.textContent='Check the original settlement transaction before sending another.';
       return;
     }
-    if(pending?.hash&&pending.hash!==original)throw Error('Use the original settlement transaction hash.');
+    if(action==='settlement'&&pending?.hash&&pending.hash!==original)throw Error('Use the original settlement transaction hash.');
     const auth=Number(authorization?.request.deadline)>Date.now()/1000+10
       ?authorization:await onboarding.authorize(account,label);
     if(id!==pairingSession)return;
@@ -208,7 +248,8 @@ async function reviewPairing(action){
     const result=await participant[action](auth,mode,selected,original);
     if(id!==pairingSession)return;
     const {state,step,hash,pairingId,settlement}=result;
-    pairingStatus.textContent=state==='wallet_review'?'Review the exact unsigned pairing step. No transaction was sent.':
+    pairingStatus.textContent=state==='minted'?'Mint verified. Review pairing to continue to settlement.':
+      state==='wallet_review'?'Review the exact unsigned pairing step. No transaction was sent.':
       state==='paired'?'Settlement verified. No funds have been reserved.':
       state==='onboarding_required'?'Verify exporter onboarding again.':
       `Pairing status: ${state}. ${hash?'Keep this original hash; do not resend.':''}`;
@@ -216,13 +257,22 @@ async function reviewPairing(action){
     if(step||hash||settlement){
       pairingStep.textContent=JSON.stringify({pairingId,step,hash,settlement},null,2);pairingStep.hidden=false;
     }
-    if(hash)settlementHash.value=hash;
+    if(hash)(action==='mint'||state==='minted'?mintHash:settlementHash).value=hash;
+    if(state==='minted'){
+      if(pendingMint?.pairingId===pairingId&&hash===original)mintSubmission.confirm(pendingMint,hash);
+      mintReview=undefined;byId('mint-step').textContent='';mintStatus.textContent='';
+    }
     if(state==='paired'&&pending?.pairingId===pairingId&&hash===original){
       settlementSubmission.confirm({account,pairingId},hash);
     }
     if(state==='paired'&&pairingId){pairedId=pairingId;pairedSettlement=settlement;invoicePanel.hidden=false;}
     if(settlementSubmission&&state==='wallet_review'&&step?.stage==='deploy_settlement'&&step.from?.toLowerCase()===account.toLowerCase()){
       settlementReview={context:{account,pairingId},step};submitSettlement.hidden=false;
+    }
+    if(mintSubmission&&state==='wallet_review'&&step?.stage==='mint_governed'){
+      mintReview={context:{account:step.from,exporter:account,pairingId},step};
+      byId('mint-step').textContent=JSON.stringify({pairingId,step},null,2);
+      mintStatus.textContent='Switch your wallet to the reviewed lender owner if needed. After sending, switch back to the exporter and check the original mint hash.';
     }
   }catch(error){
     if(id!==pairingSession)return;
@@ -243,9 +293,22 @@ submitSettlement.addEventListener('click',async()=>{
   }catch(error){if(id===pairingSession)pairingStatus.textContent=error.message;}
   finally{pairingBusy=false;updateControls();}
 });
+submitMint.addEventListener('click',async()=>{
+  if(submitMint.hidden||mintBusy||!mintReview)return;
+  const request=mintReview,{context,step}=request;
+  mintBusy=true;updateControls();
+  try{
+    const hash=await mintSubmission.send(context,step);
+    if(request!==mintReview)return;
+    mintHash.closest('details').open=true;mintHash.value=hash;
+    mintStatus.textContent='Submitted. Return to the exporter wallet and check the original mint receipt. Do not resend.';
+  }catch(error){if(request===mintReview)mintStatus.textContent=error.message;}
+  finally{mintBusy=false;updateControls();}
+});
 pairingForm.addEventListener('submit',event=>{event.preventDefault();void reviewPairing('pair');});
 byId('check-settlement').addEventListener('click',()=>{if(pairingForm.reportValidity())void reviewPairing('settlement');});
-roles.addEventListener('input',resetPairing);
+byId('check-mint').addEventListener('click',()=>{if(pairingForm.reportValidity())void reviewPairing('mint');});
+roles.addEventListener('input',()=>resetPairing());
 
 invoiceForm.addEventListener('submit',async event=>{
   event.preventDefault();
@@ -416,6 +479,13 @@ async function checkClose(action){
     }else if(action==='funding'){
       if(!Object.hasOwn(fundingMessages,result.state))throw Error('Unknown funding result.');
       closeStatus.textContent=fundingMessages[result.state];
+      confirmPassedFunding(dealId,result.state);
+      if((result.state==='wrap_required'||result.state==='transfer_required')&&result.step){
+        const stage=result.state==='wrap_required'?'wrap_weth':'transfer_weth';
+        fundingReview={context:{account:result.step.from,dealId,stage},step:result.step};
+        fundingStep.hidden=false;fundingStep.textContent=JSON.stringify(result.step,null,2);
+        fundingStatus.textContent='Switch your wallet to the reviewed lender owner if needed. After sending, switch back to the exporter wallet and re-run Review next funding step.';
+      }
     }else{
       if(!Object.hasOwn(closeMessages,result.state))throw Error('Unknown close result.');
       closeStatus.textContent=closeMessages[result.state];
@@ -430,6 +500,17 @@ closeForm.addEventListener('submit',event=>{event.preventDefault();void checkClo
 closeDealId.addEventListener('input',clearClose);
 byId('check-close').addEventListener('click',()=>void checkClose('result'));
 byId('review-funding').addEventListener('click',()=>void checkClose('funding'));
+submitFunding.addEventListener('click',async()=>{
+  if(submitFunding.hidden||fundingBusy||!fundingReview)return;
+  const request=fundingReview,{context,step}=request;
+  fundingBusy=true;updateControls();
+  try{
+    await fundingSubmission.send(context,step);
+    if(request!==fundingReview)return;
+    fundingStatus.textContent='Submitted. Switch back to the exporter wallet and re-run Review next funding step. Check the original transaction; do not resend.';
+  }catch(error){if(request===fundingReview)fundingStatus.textContent=error.message;}
+  finally{fundingBusy=false;updateControls();}
+});
 
 if(!wallet){
   connect.disabled=true;
@@ -441,6 +522,7 @@ if(!wallet){
   for(const event of ['accountsChanged','chainChanged','disconnect']){
     provider.on?.(event,()=>{
       active++;
+      if(event==='disconnect')resetPairing();
       render(wallet.invalidate());
       if(event!=='disconnect')void update(wallet.refresh);
     });

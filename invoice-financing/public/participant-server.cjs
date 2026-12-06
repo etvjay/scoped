@@ -51,11 +51,11 @@ function parse(body,path){
     requireInput(fields(body,['authorization','agentName'])&&typeof body.agentName==='string'&&body.agentName.length<=253);
     return {...input,agentName:body.agentName};
   }
-  if(path==='pair' || path==='settlement'){
+  if(['pair','settlement','mint'].includes(path)){
     requireInput(['byo','sandbox'].includes(body.mode)&&fields(body,['authorization','mode',
-      ...(body.mode==='byo'?roles:[]),...(path==='settlement'?['hash']:[])]));
+      ...(body.mode==='byo'?roles:[]),...(path!=='pair'?['hash']:[])]));
     return {...input,mode:body.mode,...Object.fromEntries(roles.filter(k=>Object.hasOwn(body,k)).map(k=>[k,address(body[k])])),
-      ...(path==='settlement'&&{hash:hash(body.hash)})};
+      ...(path!=='pair'&&{hash:hash(body.hash)})};
   }
   input.pairingId=hash(body.pairingId);
   if(path==='issue'){
@@ -78,7 +78,7 @@ function parse(body,path){
 }
 
 function participantAction(req){
-  return req.method==='POST'?req.url?.match(/^\/participant\/(pair|settlement|appointment|issue|quote|attach|close-preview|close-result|funding)$/)?.[1]:undefined;
+  return req.method==='POST'?req.url?.match(/^\/participant\/(pair|settlement|mint|appointment|issue|quote|attach|close-preview|close-result|funding)$/)?.[1]:undefined;
 }
 
 function createParticipantHandler({client,onboarding,pairs,issuer,registrar,artifact,deals,limits,sandbox,lookupPairing,simulationClient,
@@ -134,6 +134,7 @@ function createParticipantHandler({client,onboarding,pairs,issuer,registrar,arti
       switch(path){
         case 'pair':result=await pairing.next(input);break;
         case 'settlement':result=await pairing.record(input);break;
+        case 'mint':result=await pairing.recordMint(input);break;
         case 'appointment':result=await previewAppointment(client,{exporter:input.authorization.exporter,
           exporterLabel:input.authorization.label,agentName:input.agentName},{registrar,limits});break;
         case 'issue':result={credential:await intake.issue(input)};break;

@@ -61,6 +61,11 @@
         <button id="review-pairing" type="submit">Review pairing</button>
         <button id="submit-settlement" type="button" hidden>Send reviewed settlement deployment</button>
         <details>
+          <summary>Check a governed mint</summary>
+          <label>Original mint transaction hash <input id="mint-hash" maxlength="66" autocomplete="off"></label>
+          <button id="check-mint" type="button">Check governed mint receipt</button>
+        </details>
+        <details>
           <summary>Check a settlement deployment</summary>
           <label>Original settlement transaction hash <input id="settlement-hash" maxlength="66" autocomplete="off"></label>
           <button id="check-settlement" type="button">Check settlement receipt</button>
@@ -69,7 +74,13 @@
     </form>
     <p id="pairing-status" role="status"></p>
     <pre id="pairing-step" hidden></pre>
-    <p class="note">Review alone does not send transactions or reserve funds. A settlement deployment needs a separate wallet confirmation. Governed mint remains a separate action for the lender owner.</p>
+    <p class="note">Review alone does not send transactions or reserve funds. Mint and settlement each need a separate wallet confirmation.</p>
+  </section>
+  <section id="mint-panel" aria-labelledby="mint-title" hidden>
+    <h2 id="mint-title">Lender owner: send the reviewed mint</h2>
+    <p id="mint-status" role="status"></p>
+    <pre id="mint-step"></pre>
+    <button id="submit-mint" type="button" hidden>Send reviewed governed mint</button>
   </section>
   <section id="invoice" aria-labelledby="invoice-title" hidden>
     <h2 id="invoice-title">5. Issue a synthetic invoice</h2>
@@ -138,6 +149,13 @@
     <p id="close-status" role="status"></p>
     <pre id="close-view" hidden></pre>
     <p class="note">Read only. These checks do not reserve funds or submit transactions. Save your deal ID to check the original journaled transaction after reloading.</p>
+  </section>
+  <section id="funding-panel" aria-labelledby="funding-title" hidden>
+    <h2 id="funding-title">Lender owner: send the reviewed funding step</h2>
+    <p id="funding-status" role="status"></p>
+    <pre id="funding-step" hidden></pre>
+    <button id="submit-funding" type="button" hidden>Send reviewed WETH funding step</button>
+    <p class="note">Only the exact reviewed wrap or transfer can be sent, once per original hash. The page never signs a second funding step until the reviewed one clears.</p>
   </section>
 </main>
 </html>

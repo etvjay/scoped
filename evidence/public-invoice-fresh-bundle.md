@@ -42,3 +42,32 @@ host. They contain no signing keys. This is a point-in-time gas bound
 for only the first six writes; it excludes top-up fees, registration,
 settlement, policy, funding, appointment and close. Re-stage after
 funding to verify live nonces and caps. No fresh deal or payout exists yet.
+
+## Mined December 6, 2026
+
+The four reviewed top-ups from `0x687428a6fC5dCfE76eE602373b4960035fe2D8e3`
+mined at blocks 12283957, 12283959, 12283961 and 12283963 with independent
+receipt and balance checks. PublicNode rejected an explicit-100M-gas
+`eth_call` for the first proxy while Tenderly accepted it at the same
+block, so the six writes were repriced to the reviewed manifest at block
+`12283969` (`0x669c81bfbb42ea8c98b2a97e02ce47e6c52db706f531fc8130864960f3c3da57`):
+proxy fee caps at `maxFeePerGas` 100000000 with tip 1000000 and the mint at
+20000000, for a total ceiling of 0.004509443 test ETH.
+
+| Write | Address | Block | Transaction |
+| --- | --- | ---: | --- |
+| BYO registry proxy | `0x37Fd523b2d39a8118e9DB0030d7E2e1507d1043D` | 12283971 | `0x270caff4ccee2bc26dc4adfd489fbeba986deda2fd1c286094b7840e3d09d68e` |
+| BYO resolver proxy | `0xfDAdC42B83CbA23A186472951dE4078d63c7Cb73` | 12283981 | `0xed59478f83fa342d7adf579cdfffb6122165ae85273da32a99399db5f501d4eb` |
+| BYO governed mint | `0x6a117FA47030b447CFcCE5Fe10118f8D25235310` | 12283985 | `0x5ccc6fbfe96f3463b624acecc161a74399d829158ad0a77b0c8ea580e6dc85dc` |
+| Sandbox registry proxy | `0xa5fa5B90286C91bB3FA12fd673C4930ef01e247E` | 12283987 | `0x5db110abf298ea7681fd0ddf833a3c68adab550e78294046275b8c45ca7cc167` |
+| Sandbox resolver proxy | `0xCe9a4d75208e21d8c4b100ad9Cd740Dd31FE5948` | 12283989 | `0xfa5b5d359536a834ac591c46eda27f343aa9a5cb286157e83d1d691abf298e1b` |
+| Sandbox governed mint | `0x73343A6816D33DFdF833Dd74d8263a3D61e5FF43` | 12283992 | `0x0559cf443ccb015c2598d34b146d8da7cc449f66f4c392eb7eb4ca87339955ca` |
+
+Each original receipt was verified on PublicNode and Tenderly: proxies
+hold the expected implementation slot, governed accounts carry the
+reviewed owner, broadcaster, recovery and 86400 s timelock, and the
+registered pairing IDs match the deterministic predictions. Resolver
+effects were re-verified with a paced read-only transport after Tenderly
+rate-limited one verification burst. No registration, settlement, policy,
+allowance, funding, appointment or close has run for these fresh profiles
+yet.

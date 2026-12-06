@@ -39,7 +39,7 @@ pinned authority block, while historical quote/proof reads remain
 available. The quickstart documents exact-hash operator approval.
 The fresh read-only participant probe passed on PublicNode. A pinned
 cross-provider mint simulation has now passed at the exact 100M gas
-limit, and six fresh initial provisioning steps simulated. The four
+limit, and all six fresh initial provisioning writes have now mined and verified on both providers (see evidence/public-invoice-fresh-bundle.md and the ledger public-invoice-fresh-provisioning rows): BYO registry 0x37Fd523b2d39a8118e9DB0030d7E2e1507d1043D, resolver 0xfDAdC42B83CbA23A186472951dE4078d63c7Cb73, governed 0x6a117FA47030b447CFcCE5Fe10118f8D25235310; sandbox registry 0xa5fa5B90286C91bB3FA12fd673C4930ef01e247E, resolver 0xCe9a4d75208e21d8c4b100ad9Cd740Dd31FE5948, governed 0x73343A6816D33DFdF833Dd74d8263a3D61e5FF43. The four fresh signers were funded from the reviewed manifest before the writes. The browser also sends the reviewed governed mint from the lender owner and exact bounded WETH wrap/transfer steps from the lender wallet, each once per original hash with reload recovery. The four
 initial signers are unfunded, so no stage was broadcast. See the
 [fresh unsigned staging evidence](evidence/public-invoice-fresh-bundle.md)
 for the 0.014160776 Sepolia ETH initial maximum and remaining gates.

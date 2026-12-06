@@ -61,3 +61,38 @@ test('a sandbox request cannot choose its lender or proceed without configured s
   await assert.rejects(create().next({mode:'sandbox'}),/Sandbox pairing is disabled/);
   await assert.rejects(create(roles).next({mode:'sandbox',lenderOwner:address(13)}),/Sandbox roles are fixed/);
 });
+
+test('a reviewed mint retains its original hash across restart before allowing settlement',async t=>{
+  const dir=mkdtempSync(join(tmpdir(),'invoice-mint-'));
+  const file=join(dir,'pairs.sqlite');
+  let store=openPairingStore(file);
+  t.after(()=>{store.close();rmSync(dir,{recursive:true});});
+  const mint=await planGovernedMint(roles);
+  const {governed,pairingId}=mint.expected;
+  let minted=false;
+  const client={
+    getChainId:async()=>11155111,getBlockNumber:async()=>57n,
+    getBlock:async({blockNumber}={})=>({number:blockNumber??57n,hash:'canonical'}),
+    getTransaction:async({hash:requested})=>({hash:requested,from:mint.from,to:mint.to,
+      input:mint.data,value:0n,nonce:8,gas:mint.gasFloor,maxFeePerGas:2n,maxPriorityFeePerGas:1n,blockHash:'canonical'}),
+    getTransactionReceipt:async({hash:requested})=>({transactionHash:requested,from:mint.from,to:mint.to,
+      status:'success',blockNumber:minted?55n:57n,blockHash:'canonical'})
+  };
+  const workflow=()=>createPairingWorkflow({store,client,artifact,issuer:{issuerX:1n,issuerY:2n},
+    authenticate:async()=>({exporter:roles.exporter,label:'fresh'}),
+    readExporter:async()=>({state:'registered',exporterRegistry:address(9)}),
+    readGoverned:async()=>minted?{state:'minted',governed,pairingId}:{state:'mint_required',step:mint},
+    review:async step=>({...step,nonce:8,gas:step.gasFloor??10n,maxFeePerGas:2n,maxPriorityFeePerGas:1n})
+  });
+  const {exporter,chainId,...inputRoles}=roles;
+  const input={mode:'byo',...inputRoles};
+  assert.equal((await workflow().next(input)).step.from,roles.lenderOwner);
+  assert.equal((await workflow().recordMint({...input,hash})).state,'pending');
+  store.close();
+  store=openPairingStore(file);
+  assert.equal((await workflow().next(input)).hash,hash);
+  await assert.rejects(workflow().recordMint({...input,hash:'0x'+'41'.repeat(32)}),/original mint/);
+  minted=true;
+  assert.equal((await workflow().recordMint({...input,hash})).state,'minted');
+  assert.equal((await workflow().next(input)).step.stage,'deploy_settlement');
+});

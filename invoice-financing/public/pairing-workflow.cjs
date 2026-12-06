@@ -4,10 +4,10 @@ const {serialize,deserialize}=require('node:v8');
 const {isDeepStrictEqual}=require('node:util');
 const {getAddress,isHash}=require('viem');
 const {ROOT,planExporterNamespace}=require('./namespace.cjs');
-const {planGovernedMint,readGovernedPair}=require('./governed-provision.cjs');
+const {planGovernedMint,readGovernedPair,simulateGovernedMint}=require('./governed-provision.cjs');
 const {planSettlement,readSettlementDeployment}=require('./settlement-plan.cjs');
 const {reviewWalletStep}=require('./wallet-provision.cjs');
-const {simulateGovernedMint}=require('./governed-provision.cjs');
+const {readProvisionReceipt}=require('./provision.cjs');
 
 const roleKeys=['lenderOwner','lenderAgent','broadcaster','recovery'];
 
@@ -37,7 +37,7 @@ function openPairingStore(file){
     attach(id,hash){
       attach.run(hash,id);
       const row=get(id);
-      if(!row||row.hash!==hash)throw Error('Resume with the original settlement hash');
+      if(!row||row.hash!==hash)throw Error(id.startsWith('mint:')?'Resume with the original mint hash':'Resume with the original settlement hash');
       return row;
     },
     confirm:(id,hash,confirmed)=>update.run(Number(confirmed),id,hash),
@@ -70,20 +70,27 @@ function createPairingWorkflow({client,store,artifact,issuer,registrar,authentic
       ...Object.fromEntries(roleKeys.map(key=>[key,getAddress((mode==='sandbox'?sandbox:input)[key])]))};
     const {expected:{pairingId}}=await planGovernedMint(roles);
     const identity={mode,exporterLabel:claim.label,...roles,issuerX:issuer.issuerX,issuerY:issuer.issuerY};
-    const existing=store.get(pairingId);
-    if(existing&&!isDeepStrictEqual(existing.identity,identity))throw Error('A different pairing is already in progress');
+    const existing=store.get(pairingId),mintKey='mint:'+pairingId,mint=store.get(mintKey);
+    if([existing,mint].some(row=>row&&!isDeepStrictEqual(row.identity,identity)))throw Error('A different pairing is already in progress');
     const ns=await readExporter({exporter:roles.exporter,exporterLabel:claim.label,blockNumber});
     if(ns.state!=='registered')return {state:'onboarding_required',pairingId};
     const governed=await readGoverned(client,roles,blockNumber);
     if(governed.state==='mint_required'){
       if(existing)return {state:'blocked',pairingId};
-      return {state:'wallet_review',pairingId,step:await review(governed.step,blockNumber)};
+      return {state:'wallet_review',pairingId,mintKey,mint,identity,blockNumber,step:governed.step};
     }
     if(governed.state!=='minted'||governed.pairingId!==pairingId)throw Error('Unexpected governed pairing');
     const deployment={namespace:{rootLabel:ROOT.label,rootOwner:ROOT.owner,appRegistry:ROOT.registry,
       exporterLabel:claim.label,exporterOwner:roles.exporter,exporterRegistry:ns.exporterRegistry},
       pairing:{...roles,governed:governed.governed},issuerX:identity.issuerX,issuerY:identity.issuerY};
-    return {pairingId,blockNumber,identity,deployment,existing};
+    return {pairingId,blockNumber,identity,deployment,existing,mintKey,mint};
+  }
+  async function verifyMint({pairingId,identity,mint},hash){
+    const {status}=await readProvisionReceipt(client,{step:mint.step,hash,verifyEffect:async({blockNumber})=>{
+      const found=await readGoverned(client,identity,blockNumber);
+      return found.state==='minted'&&found.pairingId===pairingId&&found.governed===mint.step.expected.governed;
+    }});
+    return {state:status==='success'?'minted':status,pairingId,hash};
   }
   async function verify(ctx,row,hash){
     const {status,settlement}=await readSettlement(client,{artifact,input:ctx.deployment,
@@ -95,6 +102,15 @@ function createPairingWorkflow({client,store,artifact,issuer,registrar,authentic
   return {
     async next(input){
       const ctx=await context(input);
+      if(ctx.mint?.hash){
+        const result=await verifyMint(ctx,ctx.mint.hash);
+        if(result.state!=='minted')return result;
+      }
+      if(ctx.state==='wallet_review'){
+        const mint=ctx.mint??store.save(ctx.mintKey,ctx.identity,await review(ctx.step,ctx.blockNumber));
+        if(!isDeepStrictEqual(mint.identity,ctx.identity))throw Error('A different pairing is already in progress');
+        return mint.hash?verifyMint({...ctx,mint},mint.hash):{state:'wallet_review',pairingId:ctx.pairingId,step:mint.step};
+      }
       if(ctx.state)return ctx;
       const row=ctx.existing??store.save(ctx.pairingId,ctx.identity,await review(planSettlement(ctx.deployment,artifact)));
       if(!isDeepStrictEqual(row.identity,ctx.identity))throw Error('A different pairing is already in progress');
@@ -111,6 +127,17 @@ function createPairingWorkflow({client,store,artifact,issuer,registrar,authentic
       if(!['pending','paired'].includes(result.state))throw Error('Settlement hash is unavailable or does not match');
       store.attach(ctx.pairingId,hash);
       if(result.state==='paired')store.confirm(ctx.pairingId,hash,true);
+      return result;
+    },
+    async recordMint(input){
+      if(!isHash(input.hash??''))throw Error('Expected original mint hash');
+      const ctx=await context(input),hash=input.hash.toLowerCase();
+      if(!ctx.mint)throw Error('No reviewed mint');
+      if(ctx.mint.hash&&ctx.mint.hash!==hash)throw Error('Resume with the original mint hash');
+      const result=await verifyMint(ctx,hash);
+      if(ctx.mint.hash)return result;
+      if(!['pending','minted'].includes(result.state))throw Error('Mint hash is unavailable or does not match');
+      store.attach(ctx.mintKey,hash);
       return result;
     }
   };

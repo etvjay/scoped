@@ -65,6 +65,10 @@ export function createParticipantFlow({post=postJson}={}){
       if(!validHash(hash))throw Error('Enter the original settlement transaction hash.');
       return post('/participant/settlement',{...pairingInput(authorization,mode,roles),hash});
     },
+    async mint(authorization,mode,roles,hash){
+      if(!validHash(hash))throw Error('Enter the original governed mint transaction hash.');
+      return post('/participant/mint',{...pairingInput(authorization,mode,roles),hash});
+    },
     async issue(authorization,pairingId,face){
       return post('/participant/issue',{...dealInput(authorization,pairingId),face:faceUnits(face)});
     },
