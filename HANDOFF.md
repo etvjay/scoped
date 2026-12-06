@@ -25,8 +25,10 @@ close panel reads current authority, replay state and funding readiness
 at a pinned block. With the operator's close journal configured, it can
 recover the original close outcome by deal ID. Chromium distinguished
 stale authority, a denied close and a payout on fixtures, including a
-reload. Browser pairing writes, funding transactions and close submission
-are not wired into the page.
+reload. Funding review displays bounded unsigned BYO steps or sandbox
+budget and original-hash status. A persisted SQLite fixture verified
+exhaustion and ambiguous funding recovery. Browser pairing writes,
+funding transactions and close submission are not wired into the page.
 No live transaction was sent.
 The Railway MCP was not changed; it still returns `Quote expired` for
 `sep-byo-12282750`. Neither mined rehearsal deal may be reused as an

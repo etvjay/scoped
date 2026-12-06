@@ -15,6 +15,8 @@ const {sepoliaReaders,readOpen}=require('./sepolia-agent-reader.cjs');
 const {openCloseJournal}=require('./close-journal.cjs');
 const {reconcileClose}=require('./close-worker.cjs');
 const {createVerifiedParticipantFunding}=require('./participant-backend.cjs');
+const {planParticipantFunding}=require('./participant-funding.cjs');
+const {openBudget}=require('./funding.cjs');
 
 const roles=['lenderOwner','lenderAgent','broadcaster','recovery'];
 const fields=(obj,keys)=>obj&&typeof obj==='object'&&!Array.isArray(obj)&&
@@ -41,7 +43,7 @@ function parse(body,path){
   const authorization={request:{exporter:address(auth.request.exporter),label:auth.request.label,
     nonce:hash(auth.request.nonce),deadline:uint(auth.request.deadline,64)},signature:auth.signature};
   const input={authorization};
-  if(path==='close-preview'||path==='close-result'){
+  if(path==='close-preview'||path==='close-result'||path==='funding'){
     requireInput(fields(body,['authorization','dealId'])&&string(body.dealId,dealIdFormat));
     return {...input,dealId:body.dealId};
   }
@@ -76,21 +78,22 @@ function parse(body,path){
 }
 
 function participantAction(req){
-  return req.method==='POST'?req.url?.match(/^\/participant\/(pair|settlement|appointment|issue|quote|attach|close-preview|close-result)$/)?.[1]:undefined;
+  return req.method==='POST'?req.url?.match(/^\/participant\/(pair|settlement|appointment|issue|quote|attach|close-preview|close-result|funding)$/)?.[1]:undefined;
 }
 
 function createParticipantHandler({client,onboarding,pairs,issuer,registrar,artifact,deals,limits,sandbox,lookupPairing,
-  closeViews={}}){
+  budget,sandboxCap,closeViews={}}){
   const lookup=lookupPairing??createPairingLookup({client,registrar,artifact,getRecord:id=>pairs.getRecord(id)});
   // The claim is constructed here after wallet recovery. Never accept a claim supplied by the caller.
   const pairing=createPairingWorkflow({client,store:pairs,artifact,issuer:issuer.publicKey,registrar,
     authenticate:claim=>claim,limits,sandbox});
   const intake=createDealIntake({client,authenticate:claim=>claim.exporter,issuer,store:deals,lookupPairing:lookup});
-  const verifiedFunding=closeViews.verifiedFunding??createVerifiedParticipantFunding({client,lookupPairing:lookup});
+  const verifiedFunding=closeViews.verifiedFunding??createVerifiedParticipantFunding({client,lookupPairing:lookup,budget});
   async function closeView(path,{authorization:{exporter,label},dealId}){
     const deal=await deals.get(dealId);
     if(!deal||deal.id!==dealId||deal.exporterName!==label+'.'+ROOT.name||
       !v.isAddressEqual(deal.terms.recipient,exporter))throw Error('No verified deal for exporter');
+    if(path==='funding')return planParticipantFunding({client,deal,lookupPairing:lookup,limits,budget,sandboxCap,verifiedFunding});
     if(path==='close-result'&&!closeViews.readResult)return {state:'unavailable'};
     const invoke=agentApi({loadDeal:()=>deal,getHead:()=>client.getBlock(),
       readersFor:closeViews.readersFor??(item=>sepoliaReaders(client,{exporterName:item.exporterName,settlement:item.config.settlement})),
@@ -137,6 +140,7 @@ function createParticipantHandler({client,onboarding,pairs,issuer,registrar,arti
         case 'quote':result=await intake.quote(input);break;
         case 'attach':result=agentContext(await intake.attach(input));break;
         case 'close-preview':
+        case 'funding':
         case 'close-result':result=await closeView(path,input);break;
       }
       return send(200,{result});
@@ -164,12 +168,24 @@ async function openParticipantHandler({client,onboarding,registrar,env=process.e
   try{
     const pairs=openPairingStore(INVOICE_PAIR_DB);resources.push(pairs);
     const deals=openDealStore(INVOICE_DEAL_DB);resources.push(deals);
+    let sandbox,budget,sandboxCap;
+    if(env.INVOICE_SANDBOX_ROLES!==undefined){
+      sandbox=JSON.parse(env.INVOICE_SANDBOX_ROLES);
+      if(!fields(sandbox,roles)||!roles.every(key=>address(sandbox[key])!==v.zeroAddress)||
+        new Set(roles.map(key=>address(sandbox[key]))).size!==roles.length){
+        throw Error('Invalid fixed sandbox roles');
+      }
+      sandboxCap=uint(env.INVOICE_SANDBOX_CAP);
+      budget=openBudget({file:env.INVOICE_SANDBOX_BUDGET_DB,cap:sandboxCap,
+        treasury:env.INVOICE_SANDBOX_TREASURY,cooldownSeconds:Number(env.INVOICE_SANDBOX_COOLDOWN)});
+      resources.push(budget);
+    }
     let closeViews;
     if(INVOICE_CLOSE_DB!==undefined){
       const journal=openCloseJournal(INVOICE_CLOSE_DB);resources.push(journal);
       closeViews={readResult:deal=>reconcileClose({client,journal,deal})};
     }
-    return {close,handler:createParticipantHandler({client,onboarding,pairs,issuer,registrar,artifact,deals,
+    return {close,handler:createParticipantHandler({client,onboarding,pairs,issuer,registrar,artifact,deals,sandbox,budget,sandboxCap,
       limits:{maxFeePerGas:100000000n,maxPriorityFeePerGas:1000000n,maxCost:10000000000000000n},closeViews})};
   }catch(error){close();throw error;}
 }

@@ -337,6 +337,24 @@ const closeMessages={
   denied:'Close denied. No payout was verified.',
   confirmed:'Payout verified on Sepolia.'
 };
+const fundingMessages={
+  sandbox_unavailable:'Sandbox is unavailable. Choose Bring your own for a new pairing.',
+  sandbox_exhausted:'Sandbox capacity exhausted. Choose Bring your own for a new pairing.',
+  sandbox_approval_required:'Sandbox funding requires separate operator approval. Nothing was reserved.',
+  policy_required:'Configure and verify the lender policy before funding this deal.',
+  allowance_required:'The lender owner must authorize exactly the reviewed allowance.',
+  wrap_required:'Review the exact WETH wrapping step. No transaction was sent.',
+  transfer_required:'Review the exact WETH transfer. No transaction was sent.',
+  funding_unknown:'Funding is unverified. Keep the original hash and do not resend.',
+  reserved:'A sandbox reservation exists; funding is not verified.',
+  funded:'Sandbox funding was recorded; current readiness has not been verified.',
+  ready:'Funding is ready at the displayed block.',
+  spent:'The sandbox funding was spent.',
+  reclaimed:'The unused sandbox funding was reclaimed.',
+  expired_unfunded:'The sandbox reservation expired without funding.',
+  deal_consumed:'The quote or invoice proof was already consumed. Do not fund it again.',
+  quote_expired:'The quote expired.'
+};
 async function checkClose(action){
   if(closeFields.disabled||!closeForm.reportValidity())return;
   const generation=session, dealId=closeDealId.value.trim(), {account}=accountView;
@@ -353,6 +371,9 @@ async function checkClose(action){
       if(result.dealId!==dealId||!['ready','not_ready'].includes(result.funding))throw Error('Close preview could not be verified.');
       closeStatus.textContent=result.funding==='ready'?'Funding is ready at the displayed block. No payment was sent.':
         'Funding is not ready at the displayed block.';
+    }else if(action==='funding'){
+      if(!Object.hasOwn(fundingMessages,result.state))throw Error('Unknown funding result.');
+      closeStatus.textContent=fundingMessages[result.state];
     }else{
       if(!Object.hasOwn(closeMessages,result.state))throw Error('Unknown close result.');
       closeStatus.textContent=closeMessages[result.state];
@@ -366,6 +387,7 @@ async function checkClose(action){
 closeForm.addEventListener('submit',event=>{event.preventDefault();void checkClose('preview');});
 closeDealId.addEventListener('input',clearClose);
 byId('check-close').addEventListener('click',()=>void checkClose('result'));
+byId('review-funding').addEventListener('click',()=>void checkClose('funding'));
 
 if(!wallet){
   connect.disabled=true;

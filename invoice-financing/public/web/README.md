@@ -102,5 +102,12 @@ denied close from a confirmed payout. Save your deal ID and use the same
 exporter wallet and label to recover the result after a reload. These
 are reads, not a transaction or a request to pay.
 
+**Review next funding step** checks the stored pairing and quote. BYO
+shows the exact allowance or the shortfall to wrap or transfer. The
+sandbox reports capacity and the original funding or reclaim hash if
+one is journaled. If capacity is exhausted, choose BYO for a new pairing;
+an existing sandbox deal cannot change its pairing or funding mode.
+Use the separate reviewed operator or lender wallet flow for writes.
+
 Next: connect funding transactions and wallet reviews. See the
 [release plan](../../../docs/superpowers/plans/2026-12-06-public-invoice-financing.md).

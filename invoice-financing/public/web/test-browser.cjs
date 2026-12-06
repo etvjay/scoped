@@ -17,6 +17,7 @@ async function main(){
   const settlement='0x'+'33'.repeat(20),quoteDigest='0x'+'aa'.repeat(32);
   let reviewedTerms,attached=0,appointmentChecks=0;
   let attachedId,previewChecks=0,resultChecks=0;
+  const sandboxDealId='sep-sandbox-fixture';
   const verify=async ({request,signature})=>assert.equal(
     await recoverTypedDataAddress({...onboardingData(request),signature}),account.address);
   const server=createOnboardingServer({
@@ -63,6 +64,13 @@ async function main(){
       assert.deepEqual(Object.keys(roles.proof).sort(),['a','b','c','signals']);
       res.writeHead(200,{'Content-Type':'application/json'});
       return res.end(JSON.stringify({result:{dealId:roles.dealId,quoteDigest}}));
+    }
+    if(req.url==='/participant/funding'){
+      assert.ok([sandboxDealId,attachedId].includes(roles.dealId));
+      const result=roles.dealId===sandboxDealId?{state:'sandbox_exhausted',mode:'sandbox',blockNumber:'42'}:
+        {state:'transfer_required',mode:'byo',blockNumber:'43',step:{stage:'transfer_weth',from:account.address,value:'0'}};
+      res.writeHead(200,{'Content-Type':'application/json'});
+      return res.end(JSON.stringify({result}));
     }
     if(req.url==='/participant/close-preview'||req.url==='/participant/close-result'){
       assert.deepEqual(roles,{dealId:attachedId});
@@ -148,9 +156,11 @@ async function main(){
     await send('Page.enable');
     await send('Page.addScriptToEvaluateOnNewDocument',{source:`(()=>{
       window.walletCalls=[];
+      let chain='0x1';
       window.ethereum={request:async({method,params})=>{
         walletCalls.push(method);
-        if(method==='eth_chainId')return '0xaa36a7';
+        if(method==='eth_chainId')return chain;
+        if(method==='wallet_switchEthereumChain'){chain=params[0].chainId;return null;}
         if(method==='eth_getTransactionCount')return '0x7';
         if(['eth_accounts','eth_requestAccounts'].includes(method))return [${JSON.stringify(account.address)}];
         if(method==='eth_signTypedData_v4')return new Promise(resolve=>{window.typed=JSON.parse(params[1]);window.finish=resolve;});
@@ -163,6 +173,9 @@ async function main(){
       await send('Page.navigate',{url:route});
       await wait(`document.readyState==='complete' && !!document.querySelector('#connect') && !!window.ethereum`);
       await evalJs(`document.querySelector('#connect').click()`);
+      await wait(`!document.querySelector('#switch').hidden`);
+      assert.equal(await evalJs(`document.querySelector('#modes').disabled && document.querySelector('#close').hidden`),true);
+      await evalJs(`document.querySelector('#switch').click()`);
       await wait(`!document.querySelector('#modes').disabled`);
       await evalJs(`document.querySelector('[value=${mode}]').click();document.querySelector('#exporter-label').value='fixture';document.querySelector('#review').click()`);
       await wait(`!!window.typed`);
@@ -248,6 +261,11 @@ async function main(){
     await wait(`document.querySelector('#appointment-status').textContent.includes('could not be verified')`);
     assert.equal(await evalJs(`document.querySelector('#appointment-view').hidden`),true);
     await wait(`document.querySelector('#close-deal-id')?.value===${JSON.stringify(attachedId)}`);
+    await evalJs(`document.querySelector('#close-deal-id').value=${JSON.stringify(sandboxDealId)};document.querySelector('#review-funding')?.click()`);
+    await wait(`document.querySelector('#close-status').textContent.includes('Sandbox capacity exhausted')`);
+    await evalJs(`document.querySelector('#close-deal-id').value=${JSON.stringify(attachedId)};document.querySelector('#review-funding').click()`);
+    await wait(`document.querySelector('#close-view').textContent.includes('transfer_weth')`);
+    assert.equal(await evalJs(`walletCalls.includes('eth_sendTransaction')`),false);
     await evalJs(`document.querySelector('#preview-close').click()`);
     await wait(`document.querySelector('#close-status').textContent.includes('Funding is not ready')`);
     await evalJs(`document.querySelector('#preview-close').click()`);
@@ -265,7 +283,7 @@ async function main(){
     await evalJs(`document.querySelector('[value=sandbox]').click()`);
     assert.equal(await evalJs(`document.querySelector('#pairing-step').hidden`),true);
     assert.equal(await evalJs(`document.querySelector('#invoice').hidden && !document.querySelector('#invoice-copy').textContent`),true);
-    console.log('Chromium: original-hash recovery, sandbox fallback, private invoice print and export, proof-only attachment, appointment recheck, stale authority, denied and paid close fixtures, and deal-ID recovery after reload.');
+    console.log('Chromium: wrong-network gate, original-hash recovery, sandbox capacity and BYO funding reviews, private invoice print and export, proof-only attachment, appointment recheck, stale authority, denied and paid close fixtures, and deal-ID recovery after reload.');
   }finally{ws?.close();browser.kill();server.close();}
 }
 

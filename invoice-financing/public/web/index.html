@@ -128,13 +128,14 @@
       <fieldset id="close-fields">
         <legend>Verified deal ID</legend>
         <label>Deal ID <input id="close-deal-id" maxlength="128" autocomplete="off" required></label>
+        <button id="review-funding" type="button">Review next funding step</button>
         <button id="preview-close" type="submit">Preview close</button>
         <button id="check-close" type="button">Check original result</button>
       </fieldset>
     </form>
     <p id="close-status" role="status"></p>
     <pre id="close-view" hidden></pre>
-    <p class="note">Read only. This check does not submit a close. Save your deal ID to check the original journaled transaction after reloading.</p>
+    <p class="note">Read only. These checks do not reserve funds or submit transactions. Save your deal ID to check the original journaled transaction after reloading.</p>
   </section>
 </main>
 </html>

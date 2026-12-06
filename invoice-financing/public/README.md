@@ -83,10 +83,19 @@ onboarding signature above. Treat it as private until its deadline.
 | `/participant/attach` | `pairingId`, `dealId`, `terms`, `lenderSignature`, `proof` | Verified public quote and proof stored for the agent |
 | `/participant/close-preview` | `dealId` | Current authority, unused quote/tag and funding readiness at one pinned block |
 | `/participant/close-result` | `dealId` | Original journal result, or unavailable when no close journal is configured |
+| `/participant/funding` | `dealId` | Unsigned next BYO funding step, or sandbox budget/original-hash state. Does not reserve funds |
 
 The two close views require authorization for the stored exporter and
 name. Set `INVOICE_CLOSE_DB` to the agent's absolute close journal path to
 reconcile results. Neither route signs or submits a close.
+
+Sandbox remains disabled by default. For a review-only sandbox, set
+`INVOICE_SANDBOX_ROLES` to a JSON object with the four fixed role
+addresses and configure `INVOICE_SANDBOX_BUDGET_DB`,
+`INVOICE_SANDBOX_TREASURY`, `INVOICE_SANDBOX_CAP` (wei) and
+`INVOICE_SANDBOX_COOLDOWN` (seconds) to match the operator runtime.
+This launcher does not load treasury signing keys, reserve WETH, submit
+funding, or run the recovery keeper.
 
 Quote terms are `recipient`, `amountIn`, `advance`, `deadline`, and `nonce`.
 Amounts and other wide integers are decimal strings. The lender signs the
