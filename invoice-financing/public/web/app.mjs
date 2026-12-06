@@ -22,14 +22,23 @@ const invoicePanel=byId('invoice'), invoiceForm=byId('invoice-form'), invoiceCon
 const invoiceStatus=byId('invoice-status'), invoiceCopy=byId('invoice-copy'), printInvoice=byId('print-invoice');
 const downloadCredential=byId('download-credential');
 let pairedId, invoiceBusy=false, privateCredential;
+const quotePanel=byId('quote'), quoteForm=byId('quote-form'), quoteControls=byId('quote-controls');
+const quoteStatus=byId('quote-status'), quoteView=byId('quote-view'), proofControls=byId('proof-controls');
+const proofForm=byId('proof-form'), proofFields=byId('proof-fields');
+let quoteEpoch=0, quoteBusy=false, quoteReview, pairedSettlement;
 let review;
 const resetReview=()=>{review=undefined;submitStep.hidden=true;};
+function clearQuoteReview(){
+  quoteEpoch++;quoteReview=undefined;quoteStatus.textContent='';
+  quoteView.hidden=true;quoteView.textContent='';proofControls.hidden=true;proofForm.reset();
+}
 function clearInvoiceCopy(){
   privateCredential=undefined;downloadCredential.hidden=true;
   invoiceCopy.hidden=true;invoiceCopy.textContent='';printInvoice.hidden=true;
+  quotePanel.hidden=true;quoteForm.reset();clearQuoteReview();
 }
 function resetInvoice(){
-  pairedId=undefined;invoicePanel.hidden=true;invoiceForm.reset();invoiceStatus.textContent='';
+  pairedId=undefined;pairedSettlement=undefined;invoicePanel.hidden=true;invoiceForm.reset();invoiceStatus.textContent='';
   clearInvoiceCopy();
 }
 function resetPairing(){
@@ -48,6 +57,8 @@ function updateControls(){
   controls.disabled=onboardingBusy||accountView?.state!=='ready'||!accountView.mode;
   pairingControls.disabled=controls.disabled||!registered||pairingBusy;
   invoiceControls.disabled=pairingControls.disabled||!pairedId||invoiceBusy;
+  quoteControls.disabled=invoiceControls.disabled||!privateCredential||quoteBusy;
+  proofFields.disabled=quoteControls.disabled||!quoteReview||quoteReview.attached;
   roles.disabled=roles.hidden=accountView?.mode!=='byo';
 }
 
@@ -174,7 +185,7 @@ async function reviewPairing(action){
       pairingStep.textContent=JSON.stringify({pairingId,step,hash,settlement},null,2);pairingStep.hidden=false;
     }
     if(hash)settlementHash.value=hash;
-    if(state==='paired'&&pairingId){pairedId=pairingId;invoicePanel.hidden=false;}
+    if(state==='paired'&&pairingId){pairedId=pairingId;pairedSettlement=settlement;invoicePanel.hidden=false;}
   }catch(error){
     if(id!==pairingSession)return;
     pairingStatus.textContent=mode==='sandbox'&&error.message==='Sandbox pairing is disabled'
@@ -203,19 +214,80 @@ invoiceForm.addEventListener('submit',async event=>{
     invoiceCopy.textContent=invoiceReview(credential);
     privateCredential=credential;
     invoiceCopy.hidden=false;printInvoice.hidden=false;downloadCredential.hidden=false;
+    quotePanel.hidden=false;
     invoiceStatus.textContent='Synthetic invoice issued. Keep the printable copy and credential private.';
   }catch(error){
     if(id===pairingSession&&pair===pairedId)invoiceStatus.textContent=error.message||'Invoice is unavailable.';
   }finally{invoiceBusy=false;updateControls();}
 });
 printInvoice.addEventListener('click',()=>{if(!invoicePanel.hidden&&!invoiceCopy.hidden)window.print();});
-downloadCredential.addEventListener('click',()=>{
-  if(invoicePanel.hidden||!privateCredential)return;
-  const file=new Blob([JSON.stringify({result:{credential:privateCredential}})],{type:'application/json'});
+function downloadResult(filename,result){
+  const file=new Blob([JSON.stringify({result})],{type:'application/json'});
   const url=URL.createObjectURL(file);
   const link=document.createElement('a');
-  link.href=url;link.download='credential.json';link.click();
+  link.href=url;link.download=filename;link.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+downloadCredential.addEventListener('click',()=>{
+  if(!invoicePanel.hidden&&privateCredential)downloadResult('credential.json',{credential:privateCredential});
+});
+
+async function withQuoteContext(run){
+  if(quoteControls.disabled)return;
+  const epoch=quoteEpoch, pair=pairedId, {account}=accountView;
+  const current=()=>epoch===quoteEpoch&&pair===pairedId;
+  quoteBusy=true;updateControls();
+  try{
+    const auth=Number(authorization?.request.deadline)>Date.now()/1000+10
+      ?authorization:await onboarding.authorize(account,labelInput.value.trim());
+    if(!current())return;
+    authorization=auth;
+    await run({auth,pair,current});
+  }catch(error){if(current())quoteStatus.textContent=error.message||'Quote action unavailable.';}
+  finally{quoteBusy=false;updateControls();}
+}
+quoteForm.addEventListener('input',()=>{clearQuoteReview();updateControls();});
+quoteForm.addEventListener('submit',event=>{
+  event.preventDefault();
+  if(quoteControls.disabled)return;
+  clearQuoteReview();quoteStatus.textContent='Checking quote and market…';
+  const advance=byId('quote-advance').value.trim(), amountIn=byId('quote-input').value.trim();
+  const nonce=crypto.getRandomValues(new Uint8Array(32)).reduce((n,x)=>(n<<8n)|BigInt(x),0n).toString();
+  const deadline=String(Math.floor(Date.now()/1000)+1800), settlement=pairedSettlement;
+  void withQuoteContext(async({auth,pair,current})=>{
+    const result=await participant.quote(auth,pair,{advance,amountIn,deadline,nonce});
+    if(!current())return;
+    if(result.typed?.domain?.chainId!==11155111||typeof settlement!=='string'||
+      result.typed.domain.verifyingContract?.toLowerCase()!==settlement.toLowerCase()){
+      throw Error('Quote does not match the verified Sepolia settlement.');
+    }
+    quoteReview={result,dealId:'sep-'+crypto.randomUUID(),attached:false};
+    quoteView.textContent=JSON.stringify(result,null,2);quoteView.hidden=false;proofControls.hidden=false;
+    quoteStatus.textContent='Quote reviewed. No funds have been reserved.';
+  });
+});
+byId('download-quote').addEventListener('click',()=>{
+  if(!quotePanel.hidden&&quoteReview)downloadResult('quote.json',quoteReview.result);
+});
+async function readUpload(id,max){
+  const [file]=byId(id).files;
+  if(!file||file.size>max)throw Error('Select the requested small JSON file.');
+  try{return JSON.parse(await file.text());}catch{throw Error('Select a valid JSON file.');}
+}
+proofForm.addEventListener('submit',event=>{
+  event.preventDefault();
+  if(proofFields.disabled||!quoteReview)return;
+  const saved=quoteReview;
+  quoteStatus.textContent='Checking the proof and lender signature…';
+  void withQuoteContext(async({auth,pair,current})=>{
+    const [proof,lenderSignature]=await Promise.all([readUpload('proof-file',4096),readUpload('lender-signature',512)]);
+    if(!current())return;
+    const result=await participant.attach(auth,pair,saved.result,saved.dealId,lenderSignature,proof);
+    if(!current())return;
+    if(result.dealId!==saved.dealId||result.quoteDigest!==saved.result.quoteDigest)throw Error('Could not verify the attachment response.');
+    saved.attached=true;proofForm.reset();
+    quoteStatus.textContent=`Proof verified. Deal ID: ${saved.dealId}. No payment has been sent.`;
+  });
 });
 
 if(!wallet){

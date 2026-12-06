@@ -84,5 +84,30 @@
     <button id="print-invoice" type="button" hidden>Print private copy</button>
     <button id="download-credential" type="button" hidden>Download private credential for local proof</button>
   </section>
+  <section id="quote" aria-labelledby="quote-title" hidden>
+    <h2 id="quote-title">6. Review the quote and attach a local proof</h2>
+    <form id="quote-form">
+      <fieldset id="quote-controls">
+        <legend>Quote terms (expires in 30 minutes)</legend>
+        <label>Advance in test USDC <input id="quote-advance" inputmode="decimal" maxlength="21" required></label>
+        <label>WETH input in wei <input id="quote-input" inputmode="numeric" maxlength="15" value="100000000000000" required></label>
+        <button id="review-quote" type="submit">Review quote</button>
+      </fieldset>
+    </form>
+    <p id="quote-status" role="status"></p>
+    <pre id="quote-view" hidden></pre>
+    <div id="proof-controls" hidden>
+      <button id="download-quote" type="button">Download quote.json</button>
+      <p class="note">The lender owner signs this exact typed quote on their own device. Generate proof.json locally with the CLI and your private credential. Do not upload the credential or witness.</p>
+      <form id="proof-form">
+        <fieldset id="proof-fields">
+          <legend>Send only the public proof and signature</legend>
+          <label>Public proof JSON <input id="proof-file" type="file" accept=".json" required></label>
+          <label>Lender signature JSON (v, r, s) <input id="lender-signature" type="file" accept=".json" required></label>
+          <button id="attach-proof" type="submit">Attach local proof</button>
+        </fieldset>
+      </form>
+    </div>
+  </section>
 </main>
 </html>

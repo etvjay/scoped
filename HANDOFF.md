@@ -14,8 +14,12 @@ sandbox-disabled fallback and pending BYO settlement recovery on the
 loopback fixture. After a verified pairing, the page issues a synthetic
 invoice, prints a separate review, and offers explicit download of the
 private credential for the local CLI. Chromium verified the print view
-and the download payload on a fixture. Browser pairing writes, quote and
-proof attachment, sandbox funding and close are not wired into the page.
+and the download payload on a fixture. The page also reviews a pinned
+quote, exports `quote.json` and attaches only the local CLI's public proof
+and the lender signature. Chromium rejected a witness-bearing file before
+sending it; the separate participant API integration test runs the actual
+local CLI prover. Browser pairing writes, sandbox funding, appointment
+and close are not wired into the page.
 No live transaction was sent.
 The Railway MCP was not changed; it still returns `Quote expired` for
 `sep-byo-12282750`. Neither mined rehearsal deal may be reused as an

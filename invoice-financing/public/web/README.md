@@ -78,6 +78,16 @@ does not persist the credential in browser storage and clears it when the
 wallet or pairing changes. Chromium checked the print layout and the
 explicit download payload using a fixture.
 
-Next: connect funding, quote and local proof attachment, authority and
-close status. See the
+Review the quote with an advance and WETH input in wei, then download
+`quote.json`. The quote expires after 30 minutes. Use the [local prover
+command](../README.md#loopback-participant-api) with the downloaded
+credential and quote. Have the lender owner sign the exact `typed` object
+from the quote on their own device and save the canonical signature as
+JSON with exactly `v`, `r` and `s`. Attach the resulting public
+`proof.json` and signature before the quote expires. The page never
+uploads the credential or runs a server-side prover. A verified
+attachment gives you a deal ID, not a payment receipt or public listing.
+The quote review is in memory; do not reload the page before attachment.
+
+Next: connect funding, authority and close status. See the
 [release plan](../../../docs/superpowers/plans/2026-12-06-public-invoice-financing.md).

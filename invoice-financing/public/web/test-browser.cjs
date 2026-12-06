@@ -14,6 +14,8 @@ async function main(){
   const account=privateKeyToAccount(generatePrivateKey()),hash='0x'+'56'.repeat(32),calls=[];
   let settled=false, paired=false;
   const pairingId='0x'+'89'.repeat(32);
+  const settlement='0x'+'33'.repeat(20),quoteDigest='0x'+'aa'.repeat(32);
+  let reviewedTerms,attached=0;
   const verify=async ({request,signature})=>assert.equal(
     await recoverTypedDataAddress({...onboardingData(request),signature}),account.address);
   const server=createOnboardingServer({
@@ -43,6 +45,23 @@ async function main(){
       return res.end(JSON.stringify({result:{credential:{invoiceId:'95138',business:'52219',face:roles.face,
         asset:'0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238',s:'803214837'}}}));
     }
+    if(req.url==='/participant/quote'){
+      assert.equal(roles.pairingId,pairingId);
+      assert.equal(roles.terms.advance,'1000000');
+      assert.equal(roles.terms.recipient,account.address);
+      reviewedTerms=roles.terms;
+      res.writeHead(200,{'Content-Type':'application/json'});
+      return res.end(JSON.stringify({result:{typed:{domain:{chainId:11155111,verifyingContract:settlement},
+        message:reviewedTerms},quoteDigest,market:{amountOut:'4600000'}}}));
+    }
+    if(req.url==='/participant/attach'){
+      attached++;
+      assert.deepEqual(Object.keys(roles).sort(),['dealId','lenderSignature','pairingId','proof','terms']);
+      assert.deepEqual(roles.terms,reviewedTerms);
+      assert.deepEqual(Object.keys(roles.proof).sort(),['a','b','c','signals']);
+      res.writeHead(200,{'Content-Type':'application/json'});
+      return res.end(JSON.stringify({result:{dealId:roles.dealId,quoteDigest}}));
+    }
     if(mode==='sandbox'){
       assert.deepEqual(roles,{});
       res.writeHead(409,{'Content-Type':'application/json'});
@@ -55,7 +74,7 @@ async function main(){
     if(req.url==='/participant/settlement'){
       assert.equal(original,hash);
       return res.end(JSON.stringify({result:{state:paired?'paired':'pending',hash,pairingId,
-        ...(paired&&{settlement:'0x'+'33'.repeat(20)})}}));
+        ...(paired&&{settlement})}}));
     }
     assert.equal(req.url,'/participant/pair');
     return res.end(JSON.stringify({result:{state:'wallet_review',step:{stage:'deploy_tenant_settlement',from:account.address}}}));
@@ -168,10 +187,32 @@ async function main(){
       getComputedStyle(document.querySelector('#pairing')).display==='none' &&
       getComputedStyle(document.querySelector('#invoice-form')).display==='none'`),true);
     await send('Emulation.setEmulatedMedia',{media:''});
+    await wait(`document.querySelector('#quote')?.hidden===false`);
+    await evalJs(`document.querySelector('#quote-advance').value='1';document.querySelector('#review-quote').click()`);
+    await wait(`document.querySelector('#quote-view').textContent.includes(${JSON.stringify(quoteDigest)})`);
+    await evalJs(`document.querySelector('#download-quote').click()`);
+    assert.deepEqual(await evalJs(`window.privateDownload.then(text=>({
+      name:window.downloadName,digest:JSON.parse(text).result.quoteDigest,hasCredential:text.includes('803214837')
+    }))`),{name:'quote.json',digest:quoteDigest,hasCredential:false});
+    await evalJs(`window.setProof=(withWitness)=>{
+      const add=(selector,value)=>{
+        const data=new DataTransfer();data.items.add(new File([JSON.stringify(value)],'fixture.json'));
+        document.querySelector(selector).files=data.files;
+      };
+      add('#proof-file',{a:['1','2'],b:[['3','4'],['5','6']],c:['7','8'],signals:Array(9).fill('9'),
+        ...(withWitness&&{witness:'private'})});
+      add('#lender-signature',{v:27,r:'0x'+'11'.repeat(32),s:'0x'+'22'.repeat(32)});
+      document.querySelector('#attach-proof').click();
+    };window.setProof(true)`);
+    await wait(`document.querySelector('#quote-status').textContent.includes('public proof.json')`);
+    assert.equal(attached,0);
+    await evalJs('window.setProof(false)');
+    await wait(`document.querySelector('#quote-status').textContent.includes('Proof verified')`);
+    assert.equal(attached,1);
     await evalJs(`document.querySelector('[value=sandbox]').click()`);
     assert.equal(await evalJs(`document.querySelector('#pairing-step').hidden`),true);
     assert.equal(await evalJs(`document.querySelector('#invoice').hidden && !document.querySelector('#invoice-copy').textContent`),true);
-    console.log('Chromium: original-hash proxy recovery without duplicate send, sandbox fallback, BYO pairing recovery, private invoice print and explicit local credential export.');
+    console.log('Chromium: original-hash recovery, sandbox fallback, private invoice print and credential export, quote download, and proof-only attachment.');
   }finally{ws?.close();browser.kill();server.close();}
 }
 
