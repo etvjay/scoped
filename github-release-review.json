@@ -1,0 +1,727 @@
+[
+  {
+    "group": "settlement-and-proof",
+    "path": ".gitignore",
+    "sha256": "c0a9771db647b8d888f9e9de557cc9afd06ca77c29310aca9421c106e4e93c36"
+  },
+  {
+    "group": "settlement-and-proof",
+    "path": "package.json",
+    "sha256": "bc73115be93e78cdfb54e520e23b2ac18f2ecc2eec588050d229ff1f21111840"
+  },
+  {
+    "group": "settlement-and-proof",
+    "path": "package-lock.json",
+    "sha256": "cf908d40032a5af5645a9f8d4df7566e355d1ba760d03b216fcc66fd9df791b1"
+  },
+  {
+    "group": "settlement-and-proof",
+    "path": "invoice-financing/InvoiceClose.sol",
+    "sha256": "613464a5af4b404e05bb7e71171a525d26585da166ea5b2b011bf035da2e99e7"
+  },
+  {
+    "group": "settlement-and-proof",
+    "path": "invoice-financing/invoice.circom",
+    "sha256": "ac19c9066b51be6f46dd93ccdceb6b7b9e8862bea28cf67a68d927963a96348e"
+  },
+  {
+    "group": "settlement-and-proof",
+    "path": "invoice-financing/build-proof.sh",
+    "sha256": "688fbeff5bad5885c0505d6470317e17cd7c41e21d807bcfcdfe550593d6cb29"
+  },
+  {
+    "group": "settlement-and-proof",
+    "path": "invoice-financing/proof.cjs",
+    "sha256": "5c2fa5b5c77b67324e731583ed7c40366424b55ab68764f6b41f167382f3a0b2"
+  },
+  {
+    "group": "settlement-and-proof",
+    "path": "invoice-financing/proof.test.cjs",
+    "sha256": "7aa79c2c0fdb65316cd3d3f95ef6f77bed66b506dba3cdae579ffa52d7dfaec1"
+  },
+  {
+    "group": "settlement-and-proof",
+    "path": "invoice-financing/check.cjs",
+    "sha256": "55df9c4df58c9b5c7ab96fa7b9a601730623dcc98b92f2e75ce54fe14608c0ea"
+  },
+  {
+    "group": "settlement-and-proof",
+    "path": "invoice-financing/check.test.cjs",
+    "sha256": "0e13455f7ec5e8367b7c4d4bab4a48d22d7534edf1660d1b0495530d6ba2cfb7"
+  },
+  {
+    "group": "settlement-and-proof",
+    "path": "invoice-financing/README.md",
+    "sha256": "c865e64b1ef1810ba5e5ae23d7ba5d7da4f56b0fe1c7b88f3dbbe98a7cef9dbb"
+  },
+  {
+    "group": "settlement-and-proof",
+    "path": "invoice-financing/test/BloxFixture.sol",
+    "sha256": "811aaee86c7fd125f63842bfe0e78f682d5d6023f0f1713186e87e672dde744a"
+  },
+  {
+    "group": "settlement-and-proof",
+    "path": "invoice-financing/test/ENSAuthority.t.sol",
+    "sha256": "990b3a7b79ce8dd4c8eff410c70250d2fbfcfe4bb2528c995fc2a77fce0cf1db"
+  },
+  {
+    "group": "settlement-and-proof",
+    "path": "invoice-financing/test/InvoicePayout.t.sol",
+    "sha256": "ce2d0b397e2b4be252d3e8b94e71e5cd10dfa714fdb92a73576f25b575fd49ff"
+  },
+  {
+    "group": "settlement-and-proof",
+    "path": "invoice-financing/test/LiveENSDelegate.t.sol",
+    "sha256": "c25957502584a56778fc94b60bf40e892ce254051a8cf5327864074df697994c"
+  },
+  {
+    "group": "settlement-and-proof",
+    "path": "invoice-financing/test/PublicTenantClose.t.sol",
+    "sha256": "2f074669fdbacc87b511e4b653ee209722e2a30211df5befbb012a7bdde1cab0"
+  },
+  {
+    "group": "settlement-and-proof",
+    "path": "invoice-financing/test/SandboxRecovery.t.sol",
+    "sha256": "07191dc8d3eb27eaa6ee8aa3f8c4d6f8dbd78976e5b450f1e14d4e8b6d835b3c"
+  },
+  {
+    "group": "settlement-and-proof",
+    "path": "invoice-financing/test/generated/Groth16Verifier.sol",
+    "sha256": "a9de6ef631960fa67176ae87595b1e87358c30ed7ab04714857531dcf35db242"
+  },
+  {
+    "group": "settlement-and-proof",
+    "path": "invoice-financing/public/contracts/SandboxRecovery.sol",
+    "sha256": "0197de5a6facc18424a3a6776485e9adcf2fadf4da9f65a57ff21dfa8bc673ec"
+  },
+  {
+    "group": "settlement-and-proof",
+    "path": "invoice-financing/public/contracts/TenantAuthority.sol",
+    "sha256": "b32b2474c88a4cf9d56d8a38b96f888521c621215b6705ef538dd1347e262b6f"
+  },
+  {
+    "group": "settlement-and-proof",
+    "path": "invoice-financing/public/contracts/TenantClose.sol",
+    "sha256": "2bc579fbd3bf3fcee29d2219dc2a40e6cfd7faf91fc82d2fd6700673adace0d7"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/agent-api.cjs",
+    "sha256": "40a6a4b1a8b32e105e043c1b26f1d6b4994577c8f90214e3dc21cef420f5ccd1"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/agent-api.test.cjs",
+    "sha256": "2cb06a5dcb0f36cff2bd155ee72e29cb356df0737c4388772d67f92d1a720006"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/agent-cli.cjs",
+    "sha256": "71285a55dcbb8a95501e2f2fe51ba9625d944016882b586b05fb9b769e3f3e67"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/agent-cli.test.cjs",
+    "sha256": "46a94e3c11f3d93e847664c420cf614cfe6a23d5d29c7620763bf440a3c04728"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/agent-http.cjs",
+    "sha256": "ece436d993a3d02c12bb251c35b88568cab4adf578fbee5d3133e79382b43b79"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/agent-mcp.cjs",
+    "sha256": "9e166ea846f9011da4f9c7ce68c73c94629960ba58d43e3c2514fc76b3e840f9"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/agent-mcp.test.cjs",
+    "sha256": "fa6e70692ffda56f84cd16ab9bf0cd9bb1837efb05009398439371a1e63b1c27"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/agent-server.cjs",
+    "sha256": "53510dd73bd00ce960505775bc145a7ff63a195068555c4c40b3ee6e0afd1655"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/agent-server.test.cjs",
+    "sha256": "48f545c6aa1213b35c53fd0931b926fa4422730f1f2a7ef95c4fe678acf6263c"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/agent-tool-schema.cjs",
+    "sha256": "ee5168bc59631fda75ae8143fc3b17fd9bbb1b48d4eb53423d4ec711c05f7811"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/agent.cjs",
+    "sha256": "bb29368bee14632358f5fbb381db4a7d8508fcd3adedaa6ebd9be7c328bd8cb9"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/agent.test.cjs",
+    "sha256": "362e6101455eb713e10bf2f355e0e115cb986406662748f243b0f19fe0c90531"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/chain.cjs",
+    "sha256": "4751537da84c1bb85df85309bd86682b4bf27fe738ea665ce1df3e212e178ec5"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/chain.test.cjs",
+    "sha256": "9c426c81222e1e77cee2c6bf7529c0b7adc1abfe3e021825bb5f4edfba3952e2"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/check-close-simulation.cjs",
+    "sha256": "b950cd5588e03805d3aecc6143d18475501cb0c8999fba9647fa9c2be0f74436"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/check-participant-preview.cjs",
+    "sha256": "89b5022e284cfc32b61b8377e51171237a2acc5e5ac01fac53ad8b3fa86e1a15"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/check-provision-previews.cjs",
+    "sha256": "ddc62f60fe8534ac3bffb51f19f873797e9be557907cbc1a611568e1489fb46f"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/check-reference-execution.cjs",
+    "sha256": "0b76e4146ef3738cde6ff6df272c100bee2df2db5d3ab8642af58d28b7d9d15e"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/check-reference-policy.cjs",
+    "sha256": "4b90284cd2561d14537108f358cf0c605a8f1ffa22ace86d7f1f67b809e87642"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/check-reference-proof.cjs",
+    "sha256": "e828d8916c0e15a4dd5ab166ae132ba3ac90ae2a24fa90e7a8950b9c771d7c43"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/close-authorization.cjs",
+    "sha256": "645607536ab863dde70bcfdd4828efecf263c7eb0b9366d84c0015f8a7d3f223"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/close-journal.cjs",
+    "sha256": "b2c09dc45fb57699c7bc723c3104c3d2a6ac462b1dcfd8598db8fbfda9fb2343"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/close-journal.test.cjs",
+    "sha256": "38588d457cbe397ba869864bd56dae8c16e36f64bb89534bc3008cc456cf539f"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/close-pipeline.cjs",
+    "sha256": "220fb4216e489b5065418fd863edf3ec5e9adb96071d668b09440df5d301293b"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/close-pipeline.test.cjs",
+    "sha256": "fc3c595a362f7fe4f669b4940fd3470817f9a2e6a14a163c00722a5f32d240f8"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/close-worker.cjs",
+    "sha256": "e4f31f815dac2ff81e013af2409805eecbfdf5f9da165896da5f1bf7a17d0066"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/close-worker.test.cjs",
+    "sha256": "6edb22a138dca50fe5e2bc2c950a3ee10668353856902fa70186475be7c90792"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/credential.cjs",
+    "sha256": "28f4d09f0b902e65f2d80e62d55fb71bf676e5cc085b8f3aa9b5503ac0ad45ba"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/credential.test.cjs",
+    "sha256": "579e4bbebc92d5cb6fc8086d7b3a3f37cee9d127054840a4bc6beda567c6d482"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/deal-intake.cjs",
+    "sha256": "5329e3549e2e487723a01c891d7a2f1b6b71c9bce6bd6f0cf6ceca023cb0509a"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/deal-intake.test.cjs",
+    "sha256": "f884e8d7f2fe7ebe9c408f2655b1079734172aa211b61675f277c6e8c22c6d37"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/deal-store.cjs",
+    "sha256": "13c958d878a2ec72773960e89b8d6bf27ba65c559c6d925f5096d92478d9814d"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/deal-store.test.cjs",
+    "sha256": "bd040b65d109950ca9b6cb16c40fa2f4b3dddc00ace5aea521468d5a63714725"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/deal.cjs",
+    "sha256": "b32c432105a0a0d4757d04274c749e5774b1e4a8c47c490766b24e03ce28ab9f"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/deal.test.cjs",
+    "sha256": "fb0863b594a43f5f20fbb153d14b2f502bb3e17b5e99d8a526b7349ee7a0ec96"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/discovery-plan.cjs",
+    "sha256": "1cd76fbf84c8f99985891a46cda36229dd1248c9b60d7053d0f54f218a722d44"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/discovery-plan.test.cjs",
+    "sha256": "3d8ea9caf5d7c53bf30819db368491b906ee73aa638addd48857f337b3645c3f"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/execution.cjs",
+    "sha256": "294d72d4e90f9564a08a0caa4c81fa4235366afb1299185b6cf3d302a770a3e7"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/export-public-catalog.cjs",
+    "sha256": "07ff52203635199f70e027529bed2cfd3a5297cb33e8f1448bfdd4a6dd8f69da"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/funding-readiness.cjs",
+    "sha256": "69a668a367f54c1589d2120755c570b3546d717e0814d0f5ce81610dc447b825"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/funding-readiness.test.cjs",
+    "sha256": "904393fda9cfa26c75a5c7d9be1ff5a3ab42fa9bbd6ae38d9cf91c6f1dcd5dfa"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/funding.cjs",
+    "sha256": "03f027d873527dc407fe8015a67a9bef885cd5ff494a093ce900e19b71d6f653"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/funding.test.cjs",
+    "sha256": "cfeb06c900a3c8316f3b95fdb132d72ecff65110fb0f8103e43e57ec40020af5"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/governed-policy.cjs",
+    "sha256": "42fa0c8c1f01ed0f61bf63dc5318c80db898f161667e3254e15fbd82cae303f4"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/governed-policy.test.cjs",
+    "sha256": "a2e194e4a770531737a0608d9c30268de8ddcda0d12c7b03579c9c841ef6d42d"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/governed-provision.cjs",
+    "sha256": "dd4f8ebe176adf1a940b7af4b4b25cc57cb77958f000781f1dd0065598fbad07"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/governed-provision.test.cjs",
+    "sha256": "6d2f772d7581254c969270c0201daf0e16e340779a7c711a8915ca16952944bb"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/initial-bundle.cjs",
+    "sha256": "651365a1164ddb67213750a490bd37c2bab60cbc22a982cbe3bf786bd38004f6"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/initial-bundle.test.cjs",
+    "sha256": "f51263c8f78243a79ac8fc7126f188f5237ed0a3e11ccd874337cda3d7a51661"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/namespace.cjs",
+    "sha256": "7651f156dbb29fcaae836681b9530943a4faef0e6e4e33a79197c6922979a109"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/namespace.test.cjs",
+    "sha256": "a8598cf71a9a67dab90832325bd4185f7bfd62683da61c1580c3d2b11a6a2065"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/onboarding-http.cjs",
+    "sha256": "f6d0b7241b3bd4e280aca5f7396c1ccbe6a2680c03533e31392cc64c9ec5f0f4"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/onboarding-http.test.cjs",
+    "sha256": "0cbfd7ac345bddf9263f72131207c0a7adf51e1d7f89f34a0657a9d94d0e22f4"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/onboarding.cjs",
+    "sha256": "5d5b1601e7e8c05f925090e07b5217c09db758e118c82e37c28b64016ba2fd8f"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/onboarding.test.cjs",
+    "sha256": "09cdcef1690dd4c434d6f6aec3173413043b312bfb2895969b1e769246f4501b"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/pairing-workflow.cjs",
+    "sha256": "67d0c7e46415b5290260cbf4c3a57d9091da958cd0ab24c7a9331ec9678a392a"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/pairing-workflow.test.cjs",
+    "sha256": "68429232210436913509b2df11ec8e37453df0d255804ca5bddd0844ebb029bd"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/pairing.cjs",
+    "sha256": "ac6c8446ec121f61939868f3974c01a347b9f121145b745aae918106449a4476"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/pairing.test.cjs",
+    "sha256": "3bc80ce15ce5c45e979a5fc676b3ff6c01533959a0520a11bdc034e457b9d0fa"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/participant-backend.cjs",
+    "sha256": "6eafeff212360d5d5d1d2dce8ed218bd43e2d00e5ecdb56e05d34667993bc492"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/participant-backend.test.cjs",
+    "sha256": "dcd390d0e15d9c60b6a4805296baa3367df90b874ddf200fb989c2eb5ffd2169"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/participant-cli.cjs",
+    "sha256": "70656e75ef7f730b0198c6423bacc3858744f55aa020d4b2761247db5f72542c"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/participant-server.cjs",
+    "sha256": "6bfff27098e36e34e2d688aac365cdf8cfd431f6666870fb8ec841b7a93ed241"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/participant-server.test.cjs",
+    "sha256": "1c6613397b3fff3dcd1f4d6f1578b0ae22586e4141a87436186f3c55ff4b67be"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/prepare-root-proxies.cjs",
+    "sha256": "03c34e0415488383278aedf2c3e14bb0fa2df267d025ef86e86aa227a233b699"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/provision.cjs",
+    "sha256": "3354bbc54466f88809487275529eb46604d8a193abe8a038875e1e6831eb7a16"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/provision.test.cjs",
+    "sha256": "ca44bab3874a10ad1a09583ea717938c8dc695fa99cc2cfb4dbf43cb84106375"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/public-catalog.cjs",
+    "sha256": "c4f73b446520353db04728036a4dffacb5ee61c82eace7f584e5fdd7f01a226a"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/public-catalog.test.cjs",
+    "sha256": "5d2a00798f805fc2fd08779f41672ad1ddd2a9eb496b25299b833a3d90ae3053"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/public-mcp-server.cjs",
+    "sha256": "726d3a8e7c1d1360ddc0752be83e10db593e09300fad8f3048e91b858dc9d422"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/public-mcp-server.test.cjs",
+    "sha256": "3f42962ca4d220a90975b37f33157133bff16e0b6d700fd0efe9367dad452783"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/receipt-view.cjs",
+    "sha256": "6bf6cda6109681b46d11ecdc4605f4ae47a2728b2acd502e26f7d33a887d0b9b"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/receipt-view.test.cjs",
+    "sha256": "0014f8aa7f324d5870db2e25470a455a031891c9964138b6cfcb2ed03322215d"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/recovery-plan.cjs",
+    "sha256": "7e5d57929e18db2ac016e695ea087e03581a4d2ecbcc1d0fb44ed3b9230b8452"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/recovery-plan.test.cjs",
+    "sha256": "f3ae15bbc8a47526d2927c5384d215267e9923439f39ad085d446d732e00e3e4"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/registrar-worker.cjs",
+    "sha256": "8574866f395f28c9652d8adfdc9d1e7dd8d37f7ac3921ac8f47c75076819680c"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/registrar-worker.test.cjs",
+    "sha256": "483f1244527e3881bb1be2c13896f04eaa47b1263a1b68999963168795ac2b98"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/release-execute.cjs",
+    "sha256": "98425e4c94670b733f21f7dedb89fa70c53426bd952ad47633c4774ff528459d"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/release-execute.test.cjs",
+    "sha256": "84f67f1d14bc7dd1bd440e82330a4fb86512e86c8e87bba36aca312f33a87061"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/release-run.cjs",
+    "sha256": "5e55952ebedcd14ef79a3f9dc6a521526252a427d2699bb2a6353a8d8ef608d9"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/release-stage-b.cjs",
+    "sha256": "c2da0f983ea67b0928ce7528e03c44e91d5edb9516089f07db75ea44e6db0c5a"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/release-stage-b.test.cjs",
+    "sha256": "1d523a02e387962998c58c7ec2922c55c553ebd36b1e8642bc9215759c40fbee"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/review-close.cjs",
+    "sha256": "5580e38353d0df579b4e2d21841731c6630b8b42a379aeef27c33320031adfb0"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/sandbox-operator.cjs",
+    "sha256": "b9f3668bb0bf2bdd37477f4412dc8f6b119a8c3656f9c37938697d7d68210454"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/sandbox-runtime.cjs",
+    "sha256": "d0bfa667fc387fe516f4e6dff2787473aedbe9e699e80962f36e93152af4590c"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/sandbox-runtime.test.cjs",
+    "sha256": "c84e2d2621a32668f4f1761a960e733fd4c178f69202a746fee49ca20a7c16bb"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/sandbox-service.cjs",
+    "sha256": "7e181875a74543f40581630886ce580b3d3e471c9a7f2fe3a4f01f35b930a2d9"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/sandbox-service.test.cjs",
+    "sha256": "e2263a29bf5e5a4abd0dd1cf31eb149ebea4f96ddfd3d6185e8cdecde50e7d11"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/sepolia-agent-reader.cjs",
+    "sha256": "6715031c8b34c16c3da532f54d37a5a892006a1899b2a133a91a09ea90cf3228"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/settlement-plan.cjs",
+    "sha256": "497c2749f4d0dd7c65285f6c48c859108cf3ec5b5aba3eaa27c7e6e269c96222"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/settlement-plan.test.cjs",
+    "sha256": "d53ff00061ea12b58248799d428b7de86af10cd359c7293a01becb24c37f0b59"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/signing.cjs",
+    "sha256": "ee3bb91c86e325d77775ae776e14c829cd3ff921ebac14b2cafa8d4692b91d74"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/signing.test.cjs",
+    "sha256": "4411cbfbf12bd3c296526029100804b894bb55f00ad3c80b2b7dee19f967b215"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/treasury.cjs",
+    "sha256": "405b9f68af25a62fcdce53b2674fba50d391750c65ee86aa07d70a55ef8c8362"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/treasury.test.cjs",
+    "sha256": "ae8555d6cc53b5ec4bcc6a7f80dbbf57a6da830bd8644dfd200c446e8b93ad61"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/wallet-provision.cjs",
+    "sha256": "cf89b2906f77d30c8378c9aa41e4e541eb48818f3e130158b4289698699510f4"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/wallet-provision.test.cjs",
+    "sha256": "c7cf2a39387fb2201f1d2a5f4ea8f9906e95e12ef880ffb8b67405e1cdd74bff"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/README.md",
+    "sha256": "d591375b69c7f625de91af8dd2b539c11a9702ca5cc4b2bacbb680c052272364"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/docs/agent-quickstart.md",
+    "sha256": "a0262769e64a2279b90693f38080d27944b8018bd18ffc01a0aec9b09fb26743"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/railway-mcp/package-lock.json",
+    "sha256": "261723852d58927203b17b22bfb0ae736b32b5b5f7f6aea95832eba556333aba"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/railway-mcp/package.json",
+    "sha256": "4b8d7ff39ed276efb58ed97b560c3d486c5d69a9d155aaf0ad064fd2ffac053d"
+  },
+  {
+    "group": "agent-and-mcp",
+    "path": "invoice-financing/public/railway-mcp/railway.json",
+    "sha256": "d241fd07bfffd74f2bedcfa4d2eab35773cf2125f759436d59de4e748991a182"
+  },
+  {
+    "group": "replay-and-evidence",
+    "path": "README.md",
+    "sha256": "7b7e81c674cc146d57f19bf0da4e3b77a73ccc5cd37afdb575ec71d8321ad06f"
+  },
+  {
+    "group": "replay-and-evidence",
+    "path": "evidence/public-invoice-reference-receipt.html",
+    "sha256": "c33f5f9a4fb27af00c7996a773653d3e4b15815a1d86d1ea11c5d5d7fb1254a8"
+  },
+  {
+    "group": "replay-and-evidence",
+    "path": "evidence/public-invoice-local-mcp.md",
+    "sha256": "45a5a3564d98be76a99409df7a94846bd44a43aee330c1e13aa86f5057e860e5"
+  },
+  {
+    "group": "replay-and-evidence",
+    "path": "evidence/public-invoice-tenant-fork.md",
+    "sha256": "7c80e538fe7976cc525388034cffc1190de8abf39f5fd82be70b81b1f0f7a173"
+  },
+  {
+    "group": "replay-and-evidence",
+    "path": "evidence/public-invoice-root-registration.md",
+    "sha256": "1ecd915dd0c78f852cbabe7976357274eb14288fa4a4f6dc237882fdc6158c44"
+  },
+  {
+    "group": "replay-and-evidence",
+    "path": "docs/superpowers/specs/2026-12-06-public-invoice-financing-design.md",
+    "sha256": "a0252e1c5052bf50ba9ccadbceda61f80a73c72d9d6842c9141a159fee4c6980"
+  },
+  {
+    "group": "replay-and-evidence",
+    "path": "invoice-financing/ui/README.md",
+    "sha256": "f2b462b24eef71f9acbe0b2b95405911aac635fa921f4848e10c0045ce10dc83"
+  },
+  {
+    "group": "replay-and-evidence",
+    "path": "invoice-financing/ui/browser.test.cjs",
+    "sha256": "33b2d13294ea7b8459e614d1c464b2ebe3efb57f28b82abe2a39d9b92649ac1b"
+  },
+  {
+    "group": "replay-and-evidence",
+    "path": "invoice-financing/ui/build.cjs",
+    "sha256": "b30f6751c6f16d130feb588c7992cb17ed8a4c4a5de9660cba6f6b5ff90eec00"
+  },
+  {
+    "group": "replay-and-evidence",
+    "path": "invoice-financing/ui/build.test.cjs",
+    "sha256": "249b82d8c8680480157eed4611b62274ff4cb557b82e3a9fcaafab9dc027f40c"
+  },
+  {
+    "group": "replay-and-evidence",
+    "path": "invoice-financing/ui/demo.js",
+    "sha256": "402bfc7735f812b0e462c1fd6c73e26b5a25cee22486a125d87dd8d5043abd76"
+  },
+  {
+    "group": "replay-and-evidence",
+    "path": "invoice-financing/ui/favicon.svg",
+    "sha256": "b9e839da91fe6c6532987e8f9f2df4fc6ae622745d10b3035fc06ddf2b4d5600"
+  },
+  {
+    "group": "replay-and-evidence",
+    "path": "invoice-financing/ui/site.css",
+    "sha256": "8a23e3304a1de589c0287f40dbdb65492c0bcac11a45f3057007f5d1e14b9e58"
+  },
+  {
+    "group": "replay-and-evidence",
+    "path": "invoice-financing/ui/site.js",
+    "sha256": "9df24c4b28adae85cc3c83aec7c71663f5952d96a216127a49692baa89aaaba1"
+  },
+  {
+    "group": "replay-and-evidence",
+    "path": "invoice-financing/ui/styles.css",
+    "sha256": "337cbe0472b83fa55958935dcddcf6e1c9789e42f091a8e762742809412f6a79"
+  },
+  {
+    "group": "replay-and-evidence",
+    "path": "invoice-financing/ui/theme.js",
+    "sha256": "37b7f585cb1cd67bd1383239c062ad2ec39cd4fb2fb898757b2551240b1fe6f5"
+  },
+  {
+    "group": "replay-and-evidence",
+    "path": "invoice-financing/ui/vendor/Geist-LICENSE.txt",
+    "sha256": "930853ee1daa68554d9e35c8a9175affb74f699fad9a5da6ee5ebe76379d9137"
+  },
+  {
+    "group": "replay-and-evidence",
+    "path": "invoice-financing/ui/vendor/Geist.woff2",
+    "sha256": "46525b05bbf4527d263f8624ca7024c7d0dce3c64430267d30c31c6dd3821e4d"
+  },
+  {
+    "group": "replay-and-evidence",
+    "path": "invoice-financing/ui/vendor/GeistMono.woff2",
+    "sha256": "3ef2c50dc1042ebfa89ca66bb6901e9dde5737970547c21b4de7a44dfb2ab948"
+  },
+  {
+    "group": "replay-and-evidence",
+    "path": "invoice-financing/ui/views.cjs",
+    "sha256": "6b1cad58f31a7ab091def557e14245a2294b326cbb5f10520c9264a121ee7a18"
+  },
+  {
+    "path": "LICENSE",
+    "group": "settlement-and-proof",
+    "sha256": "681b46f147610336a243b3c72cd08cd5904b2dee747e74c959ae57ade9e6b9df"
+  },
+  {
+    "path": "invoice-financing/test/generated/COPYING",
+    "group": "settlement-and-proof",
+    "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+  }
+]

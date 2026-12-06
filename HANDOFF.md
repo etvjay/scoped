@@ -1,0 +1,206 @@
+# Handoff: Public Sepolia invoice financing — Stage B in progress
+
+**Explainer (2026-12-06 15:37 UTC):** The
+[90-second MP4](agent-explainer/renders/give-the-agent-the-task.mp4) and
+[editable HyperFrames project](agent-explainer/README.md) are local.
+[Review evidence](agent-explainer/REVIEW.md) covers the encoded 2,700
+frames, reviewed cuts, HeyGen Wade narration, Astral score, and
+measured mix. Invoice financing is the worked example of giving
+agents proof and narrow permission, not the scope of the product.
+Seven HeyGen speech files were generated; actual credit debit was not
+checked. No video was published and no new transaction was sent.
+
+**Production UI (2026-12-06 ~15:12 UTC):** [Vercel production](https://invoice-financing-demo.vercel.app/)
+serves the reviewed static snapshot (13 files). [Deployment inspection](https://vercel.com/jaydearcadians-projects/invoice-financing-demo/Le3GsXFQPd4ocGFQcj7XbKV11ZH7).
+The landing, replay and receipt each returned HTTP 200. The production
+browser suite passed 5/5 using `INVOICE_UI_TEST_URL=https://invoice-financing-demo.vercel.app/ node --test --test-concurrency=1 invoice-financing/ui/browser.test.cjs`
+with Playwright Core and axe on `NODE_PATH`. HyperFrames 0.10.15 passed
+required diagnostics, and HeyGen MCP authenticated. The production UI
+is still only a recorded replay, not a fresh settlement.
+
+**UI checkpoint (2026-12-06 14:58Z):** The [local build](invoice-financing/ui/README.md)
+now adapts the supplied Wrackline landing and app designs. The
+[design decisions](docs/superpowers/specs/2026-12-06-invoice-ui-wrackline-design.md)
+distinguish the static invoice artwork and evidence from the reference's
+live behavior. See [browser evidence](evidence/invoice-ui-wrackline/README.md).
+No hosting update or chain writes were made for this redesign.
+
+**UI checkpoint (14:45Z):** The [local static UI](invoice-financing/ui/README.md)
+has a landing page, wallet-free historical replay, and shareable receipt.
+Four Chromium width/theme runs passed, with no axe violations reported.
+The separate BYO section is a recorded checkpoint, not a live read. No UI
+deployment, fresh settlement, or wallet flow was performed.
+
+**Discovery checkpoint (14:29Z):** Both [exporter pointer writes](evidence/public-invoice-delegate-review.md#exporter-pointers-verified-on-sepolia)
+mined and passed independent readback. The public MCP resolved the BYO deal
+and returned its typed close preview with Agent A at block 12282803.
+No close, agent rotation or sandbox funding was performed.
+
+**Delegate checkpoint (14:27Z):** Both approved [Agent A
+appointments](evidence/public-invoice-delegate-review.md) mined and
+were verified at both settlements. The [next two exporter
+pointers](evidence/public-invoice-delegate-review.md#original-unsigned-pointer-review)
+passed simulation at that checkpoint. No change to funding or settlement.
+
+**ENS checkpoint (14:23Z):** All four approved [agent record writes and
+receipts](evidence/public-invoice-ens-record-review.md) were independently
+verified. Both agent names advertise the same Railway MCP; neither exporter
+has been appointed by this batch. The next [two exact delegate
+appointments](evidence/public-invoice-delegate-review.md) are staged and
+simulated, not broadcast.
+
+**Public catalog checkpoint (14:19Z):** The approved 0.2.0 read-only
+catalog is live on Railway. Three external HTTPS checks passed with
+the exact public fields of `sep-byo-12282750`, whose quote expires at
+16:17:12 UTC. ENS remains unchanged. Next: review the held [four exact
+ENS envelopes](evidence/public-invoice-ens-record-review.md). See the
+[catalog publication evidence](evidence/public-invoice-catalog.md).
+
+**Unsigned ENS review:** The Stage B planner no longer uses loopback for
+record staging. A shared Railway candidate for both agent names simulated
+successfully in four calls at Sepolia block 12282728. Nothing was broadcast.
+The catalog is still empty. See [exact envelopes, cap and remaining release
+gates](evidence/public-invoice-ens-record-review.md). The full invoice suite
+passed 92/92.
+
+**Railway MCP checkpoint (14:10Z): Deployed and verified.** Railway reported
+`SUCCESS` and both public HTTPS probes passed at [the read-only MCP
+endpoint](https://invoice-mcp-production-00f5170d.up.railway.app/mcp).
+The original deployment had an empty catalog; no private deal store or signing backend is hosted.
+Railway scheduled the user-authorized removal of `reed-council` before the
+successful retry. No ENS records changed. See
+[hosting evidence and repeatable commands](evidence/public-invoice-railway-mcp.md).
+
+**B–D phase checkpoint:** Both fresh tenant settlements are deployed and
+verified on Sepolia. See [addresses and transactions](evidence/public-invoice-b-d-checkpoint.md#verified-settlement-deployments). The local Stage D receipt renders the
+independently rechecked historical reference, **not** fresh Stage C results.
+See [batch review and receipt evidence](evidence/public-invoice-b-d-checkpoint.md).
+The full JS suite later passed 91/91. Do not stage the loopback URL or reuse
+the reference for fresh deals. The Railway endpoint verifies transport only.
+The approved [funding batch](evidence/public-invoice-b-d-checkpoint.md#verified-funding)
+mined and was verified. BYO holds 0.0001 test WETH; the sandbox treasury holds
+0.0003 test WETH, with no transfer to a sandbox deal.
+Both [lender guard changes](evidence/public-invoice-b-d-checkpoint.md#verified-lender-guards)
+mined and their exact target allowlists were verified. Both
+[close-only lender roles](evidence/public-invoice-b-d-checkpoint.md#verified-close-only-roles)
+also mined and passed the live policy check. Both
+[settlement allowances](evidence/public-invoice-b-d-checkpoint.md#verified-settlement-allowances)
+mined and were verified at exactly 0.0001 test WETH each.
+
+**MCP discovery checkpoint:** Read-only Streamable HTTP now works locally at `/mcp`. The [local verification](evidence/public-invoice-local-mcp.md) does not prove public reachability. Do not publish the Stage B driver's loopback URL. A public HTTPS deployment needs separate approval and an external MCP handshake before staging [draft ENSIP-26](https://docs.ens.domains/ensip/26/) records. `invoice-financing.agent` remains an app-specific pointer, separate from ENSv2 delegate authority.
+
+**13:08Z resume checkpoint:** Both agent labels are registered and forward-resolve to their expected signers. No MCP endpoint records or delegate changes were sent. See [registration evidence](evidence/public-invoice-release-stage-b.md#agent-registrations). Next: pick reachable MCP URLs for public discovery and stage the exact record updates.
+
+**13:02Z resume checkpoint:** Agent B's registry and resolver are both deployed and journaled. The resolver at `0x2b9f21c0A10809d3354AD70Cb06241f115490196` was verified against [its Sepolia transaction](https://sepolia.etherscan.io/tx/0xc3523e6dacd557f773f8571f50601b3c345f6e8fe462a8492080ebce62ab382b), block 12282409. The Stage B verifier now uses the shared resolver; the JavaScript suite passed 85/85. Both agent labels still need registration. See [Stage B evidence](evidence/public-invoice-release-stage-b.md#resolver-deployment).
+
+Written 2026-12-06T12:10Z; **Stage B progress update 12:54Z** (user directed handoff updates after each stage). **Sponsor deadline: 2026-12-06 17:00 UTC** — finish Stage B/C and their evidence first, then UI/release artifacts.
+
+## 0. Read first, in this order
+
+1. `AGENTS.md` — workspace rules. The **evidence gate** and the **no-broadcast-without-exact-approval** rule are binding.
+2. `docs/superpowers/specs/2026-12-06-public-invoice-financing-design.md` — binding product spec.
+3. `docs/superpowers/plans/2026-12-06-public-invoice-financing.md` — implementation plan (Phases 1–2 done; Phase 3 = UI/release).
+4. `evidence/README.md` + `evidence/ledger.json` (46 checks, 18 deployments).
+5. Original approved spec: `/root/.factory/specs/2026-12-06-build-private-invoice-financing-on-sepolia.md`.
+6. `parallel-ultra-raw.md` is background only — not authoritative.
+
+Use the installed Superpowers skills (`test-driven-development`, `systematic-debugging`, `verification-before-completion`, `executing-plans`). Node 24.19.0, npm 11.16.0, viem 2.58.10, Forge/Cast 1.7.1, `@bloxchain/sdk` 2.0.2 + contracts 2.0.0, snarkjs 0.7.6.
+
+## 1. Repo state
+
+- Git: **no commits on master**; ~25 untracked top-level entries. All work is untracked. **Do not blanket-stage or revert; treat everything as user work.**
+- No background processes running. Stage A tenant contracts are live; Stage B is partially executed. The reference deployment below must stay untouched. No settlement, payout, agent rotation, UI, hosting, commits, or submissions yet.
+
+## 2. What is done and verified (all from this session)
+
+| Item | Evidence |
+| --- | --- |
+| JS suite **83/83 passing** (last full run 12:44Z) | `INVOICE_PROOF_DIR=/tmp/tmp.4jSFebpuf9/proof node --test --test-concurrency=3 invoice-financing/public/*.test.cjs invoice-financing/check.test.cjs invoice-financing/proof.test.cjs` — circuit "ERROR:" lines are expected denial tests |
+| Evidence ledger valid | `python3 scripts/check_evidence.py`; current ledger contains 46 checks / 18 deployments |
+| 11 Forge fork tests green (earlier session) | `evidence/public-invoice-tenant-fork.md`; rerun command in `invoice-financing/public/README.md` history — use Tenderly fork, `--match-contract 'PublicTenantCloseTest|InvoicePayoutTest|ENSAuthorityTest|SandboxRecoveryTest'` |
+| Live staging preview, zero writes | block 12282175, six steps staged, all deploy simulations matched predictions via separate reader; `evidence/public-invoice-participant-backend.md` |
+| **Stage A executed + verified (12:41Z)** | Funding nonces 26–37 + six writes (2× ENS proxies + 1 governed mint per fresh path), blocks 12282307–12282317; governed `0xf2084660…595dd` (BYO) and `0xA30Babf7…3f9f` (sandbox) verified `minted` with matching pairing IDs; mints used 76.74M gas (matches 76,738,267 reference); `evidence/public-invoice-release-stage-a.md` |
+| **Stage B partial progress verified (12:53Z)** | Registrar top-up block 12282357; `acme` registered block 12282360 and `forge` block 12282369; Agent A registry/resolver blocks 12282369/12282371; Agent B registry block 12282373. Namespace reads: both exporters `registered`, Agent A `registration`, Agent B `proxy_setup` (resolver missing). **Stage B is not complete.** `evidence/public-invoice-release-stage-b.md` |
+| Live policy gate | `readLenderPolicy` returned true for the reference governed account at block 12282128 (PublicNode) |
+| Executable read-only rehearsal | `check-participant-preview.cjs`: fresh wallet → HTTP 200 `onboarding_required`, zero writes (PublicNode) |
+
+Not done: agent MCP endpoint records, delegate appointments, deal-scoped sandbox recovery and funding, fresh deals/payouts, independent-agent live rotation, full UI, hosting, commits, and submissions.
+
+## 3. Live Sepolia anchors (chain 11155111)
+
+| Role | Address |
+| --- | --- |
+| Namespace `invoice-financing-sandbox.eth` owner | `0x687428a6fC5dCfE76eE602373b4960035fe2D8e3` (namespace-owner role only) |
+| ENSv2 app registry (proxy of `0x0822d199…4a126`) | `0x31Afe028210b32cc40E3cd77E252bd345d0b1864` |
+| Namespace resolver | `0x2Ad7eD7AfA3162b93C0c4A0110ae56a2d1a6f6A4` |
+| Dedicated registrar (root role `1`; topped up 0.002 ETH at block 12282357; nonce 2 at head 12282376) | `0x35027Ab996bbc273704a89bECa70AFa1EbC03785` |
+| ENSv2 proxy factory | `0xDa70306C98E97eCe36F997a21368e53298572991` |
+| Official Bloxchain factory / implementation | `0xd0B7fb73518a6F02A06213c909EcB9F410C48Da8` / `0xcD82b509a099B69e612eBC8c20bBe9f900b17402` |
+| Groth16 verifier (matches dev proof assets) | `0x668548386f06431C4cc4268e5Da0f66984807971` |
+| WETH / USDC / v3 router / quoter (fee 500) | `0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14` / `0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238` / `0x3bFA4769FB09eefC5a80d6E87c3B9C650f7Ae48E` / `0xEd1f6473345F45b75F8179591dd5bA1888cf2FB3` |
+| Reference tenant (preserve, never reuse for new users) | InvoiceClose `0x7668F5048DEdBd9f60922f3c542939D76CAF4539`, governed `0x897fd9DE50d26810109B993024a6443Cf5D4A86C`, broadcaster `0xC68FD5266392C40854A24C6BE376c2603B4591bD`, lender agent `0x73998522d6585F305C07A548c589F56Dc87D0d71` |
+| **Release BYO tenant (`acme.invoice-financing-sandbox.eth`, registered)** | exporter/solo owner `0xb7ADdD70dF036439a5c571Ef9d24b2B20bED16f6`, registry `0x4EC165A6C8b5157FF85F4999A73B70c8488896D1`, resolver `0x8e810dB1AC44Df56ff9B16a211c6b9bA5d15376e`, governed `0xf208466011Aa938c5AB20FdB3dB02b09BbD595dd`, pairing `0xcdafc040…5582`, close-agent `0xDd557633ed8f9fB615813a895B9C3F727012Ca2A`, broadcaster `0xb9D812f7ff77d848EEfEDa4DB14FE573658e4f1b`, recovery `0xdE41E8E0e5137bD799f2A9ACc6085613ef60445e` |
+| **Release sandbox tenant (`forge.invoice-financing-sandbox.eth`, registered)** | exporter `0xc0A1d7C7972749b7a0375A4297B85DAe102F4711`, lender owner `0xbAC18364097cfC7724B216CB0b47144ec4BDF90E`, registry `0x0e8B0d413C94c0F4F01053F17cDcD4b9De97A559`, resolver `0x5070fA2c2b90F55c5fD5b2EcaFE066415188b16f`, governed `0xA30Babf7B3c733b480b955C2Ad05104684653f9f`, pairing `0xa3599797…e0f7`, close-agent `0x3A4434B7703D723E5836EFc23E7d463199eF58Cd`, broadcaster `0x00a0289143D91442f0793EFECBc873C8Cf417b2F`, recovery `0x244B9764c6e2eFa429BCf7424482D85EBa5C9C8b`, treasury `0xB3f5cB49a450b49225588f9293aBf8DE856E94d2`, keeper `0x23b666A361c37b8B6B90c7750CA4D20E496e91e7` |
+| **Outside agents (independent wallets)** | Agent A `0xc0cfB542975b3c178B6344924608A1dD27c8abB5`: registry `0x5D70594002027e88F25960e9156bCf02D773C4Ea`, resolver `0x678639d2997267336B0c3CB9c057570B101cB389`. Agent B `0x6297ACe4dBA32BF36EbE171D33EE717386538A33`: registry `0xD09eB6678E3F0CfD901f33D06f74b18362242734`, resolver `0x2b9f21c0A10809d3354AD70Cb06241f115490196`. Both agent labels are registered and resolve to those wallets. |
+
+RPCs: reads `https://ethereum-sepolia-rpc.publicnode.com`; heavy simulations `https://sepolia.gateway.tenderly.co`. Reference mint precedent: tx `0x456ea5945df3b43b898293ed8aa723801a30b1c51a5a2b730a55570889e804da` sent the SDK 100M gas floor, used 76,738,267 gas, cost 0.0000947 ETH at 1.23 gwei. Sepolia block gas limit is 200M.
+
+## 4. Code map (`invoice-financing/public/` unless noted)
+
+- **Provisioning**: `namespace.cjs` (pinned namespace reads, `planExporterNamespace`), `provision.cjs` (registration/rotation calldata + `readProvisionReceipt`), `wallet-provision.cjs` (deterministic ENS proxies, `reviewWalletStep`), `governed-provision.cjs` (official SDK mint + `readGovernedPair`), `settlement-plan.cjs` (`planSettlement`, `previewMarketQuote`).
+- **Onboarding**: `onboarding.cjs` + `onboarding-http.cjs` (loopback 8788, unsigned by default; opt-in exact-digest registrar gate via `INVOICE_REGISTRAR_KEY` + `INVOICE_REGISTRAR_APPROVED_DIGESTS`), `registrar-worker.cjs` (`createApprovedRegistrar`, `registrationDigest`).
+- **Pairing**: `pairing-workflow.cjs` (persistent reviewed settlement, `openPairingStore`), `pairing.cjs` (`createPairingLookup`), `participant-backend.cjs` (+ `createVerifiedParticipantFunding` with live policy gate).
+- **Participant API**: `participant-server.cjs` (loopback 8789; `/participant/{pair,settlement,appointment,issue,quote,attach}`; env `SEPOLIA_RPC_URL, INVOICE_ONBOARDING_DB, INVOICE_PAIR_DB, INVOICE_DEAL_DB, INVOICE_DEMO_ISSUER_KEY, INVOICE_REGISTRAR_ADDRESS`), `participant-cli.cjs` (`print` → private review.txt, `prove` → public proof.json; refuses overwrite; 0600 outputs).
+- **Agent side**: `agent-server.cjs` (loopback 8787; read-only by default; `configuredCloseSigners` with separate lender/broadcaster keys + `INVOICE_APPROVED_CLOSE_HASHES`), `agent-api/http/mcp/cli.cjs` (five typed tools), `agent.cjs` (discovery; never fetches advertised endpoints), `discovery-plan.cjs` (`planDiscoveryRecords`, `previewAppointment` — one step at a time, pointer never published before the agent name resolves).
+- **Funding/sandbox**: `funding.cjs` (`openBudget`, `MAX_INPUT=1e14` = 0.0001 WETH), `funding-readiness.cjs`, `treasury.cjs` (`sandboxTreasury`; verifies recovery readiness **before** journaling), `sandbox-service.cjs`, `sandbox-runtime.cjs`, `sandbox-operator.cjs` (`configuredTreasury`, `treasuryDigest`, preview/fund/reconcile/spend/reclaim), `recovery-plan.cjs` + `contracts/SandboxRecovery.sol` (`readSandboxRecoveryIdentity` stays valid after allowance consumption).
+- **Close**: `close-authorization.cjs` (Bloxchain SDK meta-tx; inner selector `0x187ec212`, outer `0xde0df793`), `close-pipeline.cjs` (draft staging → `approval_required` → re-simulate at new head → one send; restart-safe), `close-worker.cjs`, `close-journal.cjs` (drafts + attempts, unique broadcaster nonce), `governed-policy.cjs` (`planLenderPolicy`, `planRecoveryApproval`, `readLenderPolicy`), `execution.cjs` (inner outcome ≠ outer receipt).
+- **Deals**: `deal.cjs`, `deal-store.cjs`, `deal-intake.cjs`, `credential.cjs`, `signing.cjs`, `chain.cjs` (`createSepoliaReader` has CCIP off; `readWethTransfer` checks canonical block hash).
+- **Staging/release**: `initial-bundle.cjs` (`planInitialBundle`; profile JSON with `registrar` + two isolated fresh paths; env `SEPOLIA_SIM_RPC_URL`; plain-call previews, fail-closed; mint fee cap 0.02 gwei), `release-execute.cjs` + `release-run.cjs` (approved-envelope executor: `fund` / `stage-a`, digest-gated, JSON-coerced, journaled, never blindly retried), `release-stage-b.cjs` (Stage B planner/workflow driver; see the universal-resolver issue in §9), `review-close.cjs` (prints approval review without calldata).
+- **Checks**: `check-reference-{proof,execution,policy}.cjs`, `check-close-simulation.cjs`, `check-provision-previews.cjs`, `check-participant-preview.cjs`.
+
+## 5. Provider quirks (learned this session, will bite again)
+
+- **PublicNode**: rejects fee-bearing `eth_call` on zero-balance senders and now rejects the ~77M-gas mint plain call ("Execution reverted for an unknown reason"). Fine for all view reads.
+- **Tenderly**: handles heavy simulations but rate-limits parallel batches and returned HTTP 429 for `eth_simulateV1`; PublicNode served the small registrar simulation after the registrar was topped up. Space Tenderly calls ~160 ms and don't fire parallel bursts.
+- **PublicNode state/pending quirks**: a just-mined pinned block once returned `header not found`, so Stage B planning reads pin a few blocks behind head. Its pending pool also exposed a stale registrar transaction whose nonce was already mined; the Stage B driver maps pending nonce reads to latest on-chain state for this workflow.
+- Therefore: reads on PublicNode, deploy/mint simulations via `SEPOLIA_SIM_RPC_URL=https://sepolia.gateway.tenderly.co`. A failed simulation must block staging — never fake success.
+- Previews use **plain calls only** (no gas/fee fields); cost is computed arithmetically. Test fixtures assert this.
+- **Sepolia is on Glamsterdam (activated Oct 2026)**: EIP-2780-era repricing. A transfer to a **not-yet-existing account costs ~204,600 gas** — a 100k-gas funding tx reverts out-of-gas (seen live, verified on 3 providers). Empty-value calls to fresh accounts priced ~19,352. Transfer of value emits logs. Size funding at ≥300k gas; never assume the 21,000 floor.
+- **JSON round-trip RLP gotcha**: staged bundles stringify bigints (`"value":"0"`). Signing a string value produces non-canonical RLP (`0x00` value byte) that viem parses but **every node rejects** ("failed to decode signed transaction"). `release-execute.cjs` coerces to bigint before signing and tests canonical re-serialization — keep that test.
+
+## 6. Secrets map — paths only, never print or commit contents
+
+- `/root/.agentic-testnet-LHPyjZ/signers.env` — `SEPOLIA_PRIVATE_KEY` (namespace owner).
+- `/root/.agentic-bloxchain-CLpJrV/roles.env` — reference lender roles.
+- `/root/.invoice-public-registrar/signer.env` — `INVOICE_REGISTRAR_KEY`.
+- `/root/.invoice-delegates-VKpko4/roles.env`, `/root/.invoice-setup-bundle.json.agent.env`, other `/root/.invoice-setup-*`, `/root/.invoice-ens-CQT3S9/`, `/root/.invoice-close-demo.json` + journals, `/root/.invoice-root-registration-mE7Kmm/`, `/root/.invoice-registrar-grant-wNSme6`, `/root/.invoice-registrar-funding-alOsEv`.
+- `/root/.invoice-release-cc97d7c8/` — **release wallets** (`keys.env`, 0600/0700, never print) + `issuer.env` (fresh demo issuer secret, never print) + non-secret run artifacts: `profile.json`, `funding.json`, `initial-bundle.json`, `stage-a-receipts.json`, `stage-a-verification.json`, `stage-b-agents.json`, `stage-b-agents-receipts.json`. The agent receipt journal includes Agent B's mined registry tx `0x6c5f49fc…9213`.
+- Demo issuer key is an env var (`INVOICE_DEMO_ISSUER_KEY`, 32-byte hex, no `0x`); generate fresh per deployment and keep it stable for the pairing's lifetime.
+
+## 7. THE approval boundary (stop here without explicit user approval)
+
+Standing user direction is "complete the phase in one go, stop stopping" — for **implementation**. `AGENTS.md` gates every outward write.
+
+- **Stage A — DONE and user-authorized** ("as you execute each stage, remember to update the handoff"): funding nonces 26–37 + six staged writes, all verified; see `evidence/public-invoice-release-stage-a.md`. Mint fee cap was tightened from 2 gwei to 0.02 gwei before execution (worst case 0.002 ETH per mint instead of 0.2; caps are ceilings, this lowers them). Real mint cost ~0.00015 ETH.
+- **Stage B — IN PROGRESS**: registrar top-up, all agent and tenant registrations, both settlement deployments, BYO funding, the sandbox treasury reserve, and both lender policies and settlement allowances are verified. Remaining: public endpoint records, delegate appointments, deal-scoped sandbox recovery, allowance and funding, and final verification.
+- **Stage C — authorized in the same bundle scope**: fresh deals both modes, close broadcasts (broadcaster pays, ~8.3M inner gas historical), then independent-agent replacement on the same quote/proof (Agent A denied after rotation, Agent B closes).
+
+Discipline for every remaining write: stage + simulate first (fail-closed), one send per envelope, journal every hash, verify effects on-chain, update this file + `evidence/ledger.json`.
+
+Sandbox hard limits: 1 test USDC advance / 0.0001 WETH input per run, fixed treasury, no auto-refill, one active reservation per exporter + cooldown.
+
+## 8. Next steps, in order
+
+1. **Resume Stage B without duplicating mined writes**: all four agent proxy receipts, both agent registration hashes, and both settlement deployments are journaled. Resolve public MCP hosting; policies and funding planning can proceed independently. Group exact approvals where simulations allow, then complete endpoint records, delegates, policy, funding and deal-scoped recovery. Update handoff + ledger after each group.
+2. **Stage C**: onboard both tenants through `participant-server.cjs`; run both fresh payouts (BYO + sandbox) and the outside-agent rotation (Agent A denied after delegate rotation, Agent B closes on the same quote/proof) with independent explorer verification.
+3. Phase exit per spec = both payouts verified + independent agent + live ENS discovery. Only then: UI phase (read the UI skill first), hosted link, walkthrough, feedback artifacts — each a separate approval.
+
+## 9. Gotchas
+
+- **Fixed:** `release-stage-b.cjs` now reuses `UNIVERSAL_RESOLVER` from `chain.cjs` for agent records. The old address had no Sepolia bytecode.
+- Viem `parseTransaction` omits zero `value` (`?? 0n`); compare calldata as bytes, not trimmed hex text.
+- ENSv2: use `getSubregistry` (not `findSubregistry`), `roles(uint256,address)`, label ID = `keccak256(bytes(label))`, root resource `0`; factory prediction via `predictProxyAddress(address,uint256)` at a pinned block — never hand-roll CREATE2.
+- Agent payloads must never contain `pairingId`, credential, face value, witness, or document. Discovery never fetches advertised URLs.
+- Do not regenerate proof assets expecting the same verifier address; `/tmp/tmp.4jSFebpuf9/proof` is tmpfs — if it disappears, rebuild proofs and re-verify against the pinned verifier before any close.
+- Preserve `invoice-financing/InvoiceClose.sol`, the demo receipts, and the older sponsor CLI (`scripts/pay-agent.cjs`, `sponsor-plans.cjs`, `submit-sepolia.cjs`).
+- npm audit: ~91 dev advisories historically — development-only; no privileged CI keys.

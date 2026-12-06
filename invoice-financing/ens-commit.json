@@ -1,0 +1,10 @@
+{
+  "from": "0x687428a6fC5dCfE76eE602373b4960035fe2D8e3",
+  "to": "0xf633e7FC17e2bbE0D0965D18ec1821dcB754a3d3",
+  "data": "0xf14fcbc814ff62349920cc4b63e2f35d0f53a137bad4843d2744eda9054108803d67701d",
+  "value": "0",
+  "gas": "154256",
+  "nonce": 3,
+  "maxFeePerGas": "1161767",
+  "maxPriorityFeePerGas": "2"
+}

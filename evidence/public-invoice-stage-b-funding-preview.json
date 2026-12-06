@@ -1,0 +1,60 @@
+{
+  "checkedAt": "2026-12-06T13:33:52.946Z",
+  "block": "12282552",
+  "steps": [
+    {
+      "chainId": 11155111,
+      "from": "0xb7ADdD70dF036439a5c571Ef9d24b2B20bED16f6",
+      "to": "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14",
+      "value": "100000000000000",
+      "data": "0xd0e30db0",
+      "nonce": 4,
+      "gas": "150000",
+      "maxFeePerGas": "20000000",
+      "maxPriorityFeePerGas": "1000000",
+      "maxCost": "3000000000000",
+      "digest": "0x66c2beb2236fca019df42a5d7d616ff8051453de9af6e01ed6d3de0ac560df42"
+    },
+    {
+      "chainId": 11155111,
+      "from": "0xb7ADdD70dF036439a5c571Ef9d24b2B20bED16f6",
+      "to": "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14",
+      "value": "0",
+      "data": "0xa9059cbb000000000000000000000000f208466011aa938c5ab20fdb3db02b09bbd595dd00000000000000000000000000000000000000000000000000005af3107a4000",
+      "nonce": 5,
+      "gas": "150000",
+      "maxFeePerGas": "20000000",
+      "maxPriorityFeePerGas": "1000000",
+      "maxCost": "3000000000000",
+      "digest": "0x1460633e9b533b55bb6f4668bf8037dd3607248418ee10c7474ba25bb14e45a4"
+    },
+    {
+      "stage": "treasury_wrap",
+      "from": "0xB3f5cB49a450b49225588f9293aBf8DE856E94d2",
+      "to": "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14",
+      "value": "300000000000000",
+      "data": "0xd0e30db0",
+      "chainId": 11155111,
+      "nonce": 0,
+      "gas": "150000",
+      "maxFeePerGas": "20000000",
+      "maxPriorityFeePerGas": "1000000",
+      "maxCost": "3000000000000",
+      "digest": "0xbfe6fd3829d9b8792ae4ddbc9ef420692ac0699ea166df28c8f080cf4a28ef63"
+    }
+  ],
+  "simulation": [
+    {
+      "status": "0x1",
+      "gasUsed": "133058"
+    },
+    {
+      "status": "0x1",
+      "gasUsed": "129186"
+    },
+    {
+      "status": "0x1",
+      "gasUsed": "133058"
+    }
+  ]
+}

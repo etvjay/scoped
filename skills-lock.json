@@ -1,0 +1,299 @@
+{
+  "skills": {
+    "Hedera Agent Kit v4 Migration": {
+      "commit": "8b1fccd8ccbbe73e928037b76028caf79900b12e",
+      "computedHash": "8e0a7dece701a8b91c27da6159bbdfa0d960c5cb0f7c8cdc026aa594f369be1d",
+      "skillPath": "plugins/agent-kit-plugin/skills/agent-kit-v4-migration/SKILL.md",
+      "source": "hedera-dev/hedera-skills",
+      "sourceType": "github"
+    },
+    "Hedera Hackathon PRD": {
+      "commit": "8b1fccd8ccbbe73e928037b76028caf79900b12e",
+      "computedHash": "fa10828918112dad951bd20549a952c723badfdea20150dff2557d0ed81e2171",
+      "skillPath": "plugins/hackathon-helper/skills/hackathon-prd/SKILL.md",
+      "source": "hedera-dev/hedera-skills",
+      "sourceType": "github"
+    },
+    "Hedera Hackathon Submission Validator": {
+      "commit": "8b1fccd8ccbbe73e928037b76028caf79900b12e",
+      "computedHash": "31a8c7204561bdec9240c96c9333fc9c405f340f82c848a17bba30258fe76b8a",
+      "skillPath": "plugins/hackathon-helper/skills/validate-submission/SKILL.md",
+      "source": "hedera-dev/hedera-skills",
+      "sourceType": "github"
+    },
+    "Hedera Hook Creation": {
+      "commit": "8b1fccd8ccbbe73e928037b76028caf79900b12e",
+      "computedHash": "b43217fce35de3d2fb787b9e2b18896c008631f5db26382738d7a6ca5a452c10",
+      "skillPath": "plugins/agent-kit-plugin/skills/agent-kit-hook/SKILL.md",
+      "source": "hedera-dev/hedera-skills",
+      "sourceType": "github"
+    },
+    "Hedera Policy Creation": {
+      "commit": "8b1fccd8ccbbe73e928037b76028caf79900b12e",
+      "computedHash": "a8e639a2a0ac09935d3675537c70f51803ac06d47def1c67a00f083daddd75d1",
+      "skillPath": "plugins/agent-kit-plugin/skills/agent-kit-policy/SKILL.md",
+      "source": "hedera-dev/hedera-skills",
+      "sourceType": "github"
+    },
+    "Project Scaffolding": {
+      "commit": "8b1fccd8ccbbe73e928037b76028caf79900b12e",
+      "computedHash": "be251ecd1d18ad5ee3766861c282d8c139cffff955b4f25bec5813757646312d",
+      "skillPath": "plugins/dev-intelligence/skills/project-scaffolding/SKILL.md",
+      "source": "hedera-dev/hedera-skills",
+      "sourceType": "github"
+    },
+    "Quality Gates": {
+      "commit": "8b1fccd8ccbbe73e928037b76028caf79900b12e",
+      "computedHash": "21026cbbf3694fbe93b008053746d311fe32bde19f0628a9088807b306b4b251",
+      "skillPath": "plugins/dev-intelligence/skills/quality-gates/SKILL.md",
+      "source": "hedera-dev/hedera-skills",
+      "sourceType": "github"
+    },
+    "Session Management": {
+      "commit": "8b1fccd8ccbbe73e928037b76028caf79900b12e",
+      "computedHash": "fd155cbf23857f4f0ef201769c64c24bf8415b06f6d0ae6452b1cc0abdcf6e15",
+      "skillPath": "plugins/dev-intelligence/skills/session-management/SKILL.md",
+      "source": "hedera-dev/hedera-skills",
+      "sourceType": "github"
+    },
+    "agent-kit-plugin": {
+      "commit": "8b1fccd8ccbbe73e928037b76028caf79900b12e",
+      "computedHash": "f4c0edc6a77167dec0994b6509b0e076873fbe1d6c4febe64c2cccc77b95e970",
+      "skillPath": "plugins/agent-kit-plugin/skills/agent-kit-plugin/SKILL.md",
+      "source": "hedera-dev/hedera-skills",
+      "sourceType": "github"
+    },
+    "axelar-gmp": {
+      "commit": "8b1fccd8ccbbe73e928037b76028caf79900b12e",
+      "computedHash": "528211276301c239e1d0b2e0941d2b35d8d926362f0054c92302173bcfe4e924",
+      "skillPath": "plugins/cross-chain/skills/axelar-gmp/SKILL.md",
+      "source": "hedera-dev/hedera-skills",
+      "sourceType": "github"
+    },
+    "ccip": {
+      "commit": "8b1fccd8ccbbe73e928037b76028caf79900b12e",
+      "computedHash": "99160bef9fe3c69d2945f1ce8f7afa16a00413cfd5309ba39f317371c6568495",
+      "skillPath": "plugins/cross-chain/skills/ccip/SKILL.md",
+      "source": "hedera-dev/hedera-skills",
+      "sourceType": "github"
+    },
+    "chainlink-data-feeds": {
+      "commit": "8b1fccd8ccbbe73e928037b76028caf79900b12e",
+      "computedHash": "f662d166da67b66f57f21f12375298665271417041fe7aced8ff06642dbff299",
+      "skillPath": "plugins/oracles/skills/chainlink-data-feeds/SKILL.md",
+      "source": "hedera-dev/hedera-skills",
+      "sourceType": "github"
+    },
+    "configurator": {
+      "commit": "989dbafd07009769826f8692fe09b2cb2f686a24",
+      "computedHash": "8d8776db9214eb35abc411db35946f35cbd94a7b5dce50e0ece3bf1fe5ed5647",
+      "skillPath": "packages/plugins/uniswap-cca/skills/configurator/SKILL.md",
+      "source": "Uniswap/uniswap-ai",
+      "sourceType": "github"
+    },
+    "copy-trade": {
+      "commit": "989dbafd07009769826f8692fe09b2cb2f686a24",
+      "computedHash": "73259768c964fd02732d8aed36c1aa07828f6737dbdd414b646f294edaff8940",
+      "skillPath": "packages/plugins/uniswap-trading-tools/skills/copy-trade/SKILL.md",
+      "source": "Uniswap/uniswap-ai",
+      "sourceType": "github"
+    },
+    "create-harness-spec": {
+      "commit": "8b1fccd8ccbbe73e928037b76028caf79900b12e",
+      "computedHash": "044a97a1ed1b2df73cdf631bc83a9d8eb9dcddbe68deef2ab1b4dbde2ce57859",
+      "skillPath": "plugins/hedera-harness/skills/create-harness-spec/SKILL.md",
+      "source": "hedera-dev/hedera-skills",
+      "sourceType": "github"
+    },
+    "dca-bot": {
+      "commit": "989dbafd07009769826f8692fe09b2cb2f686a24",
+      "computedHash": "c10d08af6b45570287e8b4b76d3826864bcc50e438b252554f87859f5df1f5e8",
+      "skillPath": "packages/plugins/uniswap-trading-tools/skills/dca-bot/SKILL.md",
+      "source": "Uniswap/uniswap-ai",
+      "sourceType": "github"
+    },
+    "deployer": {
+      "commit": "989dbafd07009769826f8692fe09b2cb2f686a24",
+      "computedHash": "66da37a2344e83110fbb4869d816b10ab3d9c627e5a9cd2d7c4e8c5ac0395185",
+      "skillPath": "packages/plugins/uniswap-cca/skills/deployer/SKILL.md",
+      "source": "Uniswap/uniswap-ai",
+      "sourceType": "github"
+    },
+    "harness-spec-anatomy": {
+      "commit": "8b1fccd8ccbbe73e928037b76028caf79900b12e",
+      "computedHash": "f30a174613a3856ccd2e91f068cb03cd829ba499aafdca6fdb07d53cc45e20ec",
+      "skillPath": "plugins/hedera-harness/skills/harness-spec-anatomy/SKILL.md",
+      "source": "hedera-dev/hedera-skills",
+      "sourceType": "github"
+    },
+    "hedera-consensus-service": {
+      "commit": "8b1fccd8ccbbe73e928037b76028caf79900b12e",
+      "computedHash": "d3294051c137444e589952a106a41c8df2004f36999a2110fc3763bf47178d84",
+      "skillPath": "plugins/native-services-js/skills/hedera-consensus-service/SKILL.md",
+      "source": "hedera-dev/hedera-skills",
+      "sourceType": "github"
+    },
+    "hedera-token-service": {
+      "commit": "8b1fccd8ccbbe73e928037b76028caf79900b12e",
+      "computedHash": "efdd9bf2d50de14cd8b290e32600c78ceeb7f62466bcbadc22169f02e312c466",
+      "skillPath": "plugins/native-services-js/skills/hedera-token-service/SKILL.md",
+      "source": "hedera-dev/hedera-skills",
+      "sourceType": "github"
+    },
+    "hiero-cli": {
+      "commit": "8b1fccd8ccbbe73e928037b76028caf79900b12e",
+      "computedHash": "c8afa694dcf8c03617394993588821e99e540a4128ccd1c18f4cc4d6b037d0b9",
+      "skillPath": "plugins/hiero-cli/skills/hiero-cli/SKILL.md",
+      "source": "hedera-dev/hedera-skills",
+      "sourceType": "github"
+    },
+    "hss-system-contract": {
+      "commit": "8b1fccd8ccbbe73e928037b76028caf79900b12e",
+      "computedHash": "87c9d06abf0985fec3d057d4315d7b79bce35ee06ee85d65ccfaa959554fc2f3",
+      "skillPath": "plugins/system-contracts/skills/hss-system-contract/SKILL.md",
+      "source": "hedera-dev/hedera-skills",
+      "sourceType": "github"
+    },
+    "hts-system-contract": {
+      "commit": "8b1fccd8ccbbe73e928037b76028caf79900b12e",
+      "computedHash": "dfb38dc0dfcadffaacefb26563a4bb491ed1d57e50bcde58722e3c547669d7fb",
+      "skillPath": "plugins/system-contracts/skills/hts-system-contract/SKILL.md",
+      "source": "hedera-dev/hedera-skills",
+      "sourceType": "github"
+    },
+    "index-bot": {
+      "commit": "989dbafd07009769826f8692fe09b2cb2f686a24",
+      "computedHash": "323ff82dd3c681b872c5cf346ec2208baf75d4875f3e2b32d086bd63e527067f",
+      "skillPath": "packages/plugins/uniswap-trading-tools/skills/index-bot/SKILL.md",
+      "source": "Uniswap/uniswap-ai",
+      "sourceType": "github"
+    },
+    "layerzero-messaging": {
+      "commit": "8b1fccd8ccbbe73e928037b76028caf79900b12e",
+      "computedHash": "444ed9143b96a8f48e8c5caa32a5ac800e92a82f4b1a3c4aafc377e435120a64",
+      "skillPath": "plugins/cross-chain/skills/layerzero-messaging/SKILL.md",
+      "source": "hedera-dev/hedera-skills",
+      "sourceType": "github"
+    },
+    "liquidity-planner": {
+      "commit": "989dbafd07009769826f8692fe09b2cb2f686a24",
+      "computedHash": "34f3141d8f8ad541c241e26e98137f53a1411d86a3197d359c5d981685537ab0",
+      "skillPath": "packages/plugins/uniswap-driver/skills/liquidity-planner/SKILL.md",
+      "source": "Uniswap/uniswap-ai",
+      "sourceType": "github"
+    },
+    "lp-integration": {
+      "commit": "989dbafd07009769826f8692fe09b2cb2f686a24",
+      "computedHash": "bbb43f3901222f30f73ac755780ef6002ea63e9d5d5ccfe8e163e7fc0585a294",
+      "skillPath": "packages/plugins/uniswap-trading/skills/lp-integration/SKILL.md",
+      "source": "Uniswap/uniswap-ai",
+      "sourceType": "github"
+    },
+    "pay-with-any-token": {
+      "commit": "989dbafd07009769826f8692fe09b2cb2f686a24",
+      "computedHash": "65980333b589b8448310ce88b7b5e00ff4af60e72a6248a963de02bbefb69752",
+      "skillPath": "packages/plugins/uniswap-trading/skills/pay-with-any-token/SKILL.md",
+      "source": "Uniswap/uniswap-ai",
+      "sourceType": "github"
+    },
+    "pay-with-app": {
+      "commit": "989dbafd07009769826f8692fe09b2cb2f686a24",
+      "computedHash": "816b0ebe8cf0121bb3ad988e42a7c4fa7eaf1c66b96e4a49077e9025faa5ffed",
+      "skillPath": "packages/plugins/uniswap-trading/skills/pay-with-app/SKILL.md",
+      "source": "Uniswap/uniswap-ai",
+      "sourceType": "github"
+    },
+    "permissioned-pools-configurator": {
+      "commit": "989dbafd07009769826f8692fe09b2cb2f686a24",
+      "computedHash": "0c5a8543af14b3b1df7b9904d0195694de26df7e96d994454124b9b1125406ec",
+      "skillPath": "packages/plugins/uniswap-permissioned-pools/skills/permissioned-pools-configurator/SKILL.md",
+      "source": "Uniswap/uniswap-ai",
+      "sourceType": "github"
+    },
+    "permissioned-pools-deployer": {
+      "commit": "989dbafd07009769826f8692fe09b2cb2f686a24",
+      "computedHash": "ca0944bcfc0570462c413fc9e5ac7e71e07fe9d6714320da4fed8876d13299f4",
+      "skillPath": "packages/plugins/uniswap-permissioned-pools/skills/permissioned-pools-deployer/SKILL.md",
+      "source": "Uniswap/uniswap-ai",
+      "sourceType": "github"
+    },
+    "permissioned-pools-issuer": {
+      "commit": "989dbafd07009769826f8692fe09b2cb2f686a24",
+      "computedHash": "2513c21c65cf9cbb42d28ccd9b6b26cf249f8ef6f91fb7edd0876aa7b0b47fc5",
+      "skillPath": "packages/plugins/uniswap-permissioned-pools/skills/permissioned-pools-issuer/SKILL.md",
+      "source": "Uniswap/uniswap-ai",
+      "sourceType": "github"
+    },
+    "pyth-price-feeds": {
+      "commit": "8b1fccd8ccbbe73e928037b76028caf79900b12e",
+      "computedHash": "632d1adfd2dd5fe6d8c937475d6eee40d1b02eb298e9751742c912dac192743a",
+      "skillPath": "plugins/oracles/skills/pyth-price-feeds/SKILL.md",
+      "source": "hedera-dev/hedera-skills",
+      "sourceType": "github"
+    },
+    "review-harness-spec": {
+      "commit": "8b1fccd8ccbbe73e928037b76028caf79900b12e",
+      "computedHash": "ecf2c16ed01b73d755e23e9197d5da209d878a46628047533659ad9c0ac3c85d",
+      "skillPath": "plugins/hedera-harness/skills/review-harness-spec/SKILL.md",
+      "source": "hedera-dev/hedera-skills",
+      "sourceType": "github"
+    },
+    "supra-push-oracle": {
+      "commit": "8b1fccd8ccbbe73e928037b76028caf79900b12e",
+      "computedHash": "85d022172d3ab7e790e58948f27626571e42f6f9400a635706268f80a90e516b",
+      "skillPath": "plugins/oracles/skills/supra-push-oracle/SKILL.md",
+      "source": "hedera-dev/hedera-skills",
+      "sourceType": "github"
+    },
+    "swap-integration": {
+      "commit": "989dbafd07009769826f8692fe09b2cb2f686a24",
+      "computedHash": "c58861fe7f0528fa0bc035e265cd9f778780ae370367736388ffcb92719579b5",
+      "skillPath": "packages/plugins/uniswap-trading/skills/swap-integration/SKILL.md",
+      "source": "Uniswap/uniswap-ai",
+      "sourceType": "github"
+    },
+    "swap-planner": {
+      "commit": "989dbafd07009769826f8692fe09b2cb2f686a24",
+      "computedHash": "af53db096e3e2b5beb3ef514d74869fce9d2d2cb4042ab7f8c0b74ffa32f7dc9",
+      "skillPath": "packages/plugins/uniswap-driver/skills/swap-planner/SKILL.md",
+      "source": "Uniswap/uniswap-ai",
+      "sourceType": "github"
+    },
+    "v4-hook-generator": {
+      "commit": "989dbafd07009769826f8692fe09b2cb2f686a24",
+      "computedHash": "ef2c1e85d9359dee99cc58ce654c204280bab6d390cdeddca03bed47144fdf7a",
+      "skillPath": "packages/plugins/uniswap-hooks/skills/v4-hook-generator/SKILL.md",
+      "source": "Uniswap/uniswap-ai",
+      "sourceType": "github"
+    },
+    "v4-sdk-integration": {
+      "commit": "989dbafd07009769826f8692fe09b2cb2f686a24",
+      "computedHash": "9a0f0fd5a60c6b92fb31fcc890984f790f324534066d3dd4d7b5503c6808b7e0",
+      "skillPath": "packages/plugins/uniswap-trading/skills/v4-sdk-integration/SKILL.md",
+      "source": "Uniswap/uniswap-ai",
+      "sourceType": "github"
+    },
+    "v4-security-foundations": {
+      "commit": "989dbafd07009769826f8692fe09b2cb2f686a24",
+      "computedHash": "b9631bdf635d33af5501968f38d639adcbc037711a48181ee65f3ac28c28004a",
+      "skillPath": "packages/plugins/uniswap-hooks/skills/v4-security-foundations/SKILL.md",
+      "source": "Uniswap/uniswap-ai",
+      "sourceType": "github"
+    },
+    "viem-integration": {
+      "commit": "989dbafd07009769826f8692fe09b2cb2f686a24",
+      "computedHash": "f5a5d385efd39af11b611bfc41bdea2a2191460529d2855cc078e2867c84f4e8",
+      "skillPath": "packages/plugins/uniswap-viem/skills/viem-integration/SKILL.md",
+      "source": "Uniswap/uniswap-ai",
+      "sourceType": "github"
+    },
+    "x402-payments": {
+      "commit": "8b1fccd8ccbbe73e928037b76028caf79900b12e",
+      "computedHash": "7215a1f4f7417353a7d4f29624e97d7b1a03a3af9141a9165a4a6096df1d7813",
+      "skillPath": "plugins/native-services-js/skills/x402-payments/SKILL.md",
+      "source": "hedera-dev/hedera-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

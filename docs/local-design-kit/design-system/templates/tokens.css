@@ -1,0 +1,52 @@
+/* Design tokens: the only place raw values live. Pages use var(--name).
+   Light is the default; dark is set with <html data-theme="dark">. Both define the SAME names.
+   Replace the values with the brand's. Keep the names. Run scripts/check-tokens.mjs after any change. */
+
+:root {
+  /* Neutrals */
+  --canvas: #ECECEA; --surface: #F5F5F4; --card: #FFFFFF;
+  --line: rgba(20, 20, 20, .10);
+  --text: #141414; --text-2: #5A5A5A; --text-3: #8A8A8A;
+
+  /* Pops (fills, dots, big numbers) and their text-safe inks (small text on light surfaces) */
+  --accent: #0052FF;  --accent-ink: #0042CC;
+  --ok: #2BD566;      --ok-ink: #187A43;
+  --warn: #FFB020;    --warn-ink: #9A5B00;
+  --bad: #FF4A2B;     --bad-ink: #C4301A;
+  --info: #12C2CF;    --info-ink: #0B7A84;
+
+  /* Type */
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --text-xs: 12px; --text-sm: 14px; --text-md: 16px; --text-lg: 20px; --text-xl: 28px; --text-2xl: 40px; --text-3xl: 56px;
+  --lh-tight: 1.1; --lh-body: 1.5;
+
+  /* Space, shape, depth */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 64px;
+  --radius-s: 8px; --radius-m: 16px; --radius-pill: 999px;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, .06), 0 8px 20px -14px rgba(0, 0, 0, .2);
+  --ring: 0 0 0 3px rgba(0, 82, 255, .35);
+
+  /* Motion */
+  --dur-fast: 90ms; --dur: 180ms; --dur-slow: 400ms;
+  --ease-out: cubic-bezier(.22, 1, .36, 1); --ease-in-out: cubic-bezier(.45, 0, .55, 1);
+}
+
+[data-theme="dark"] {
+  --canvas: #0E0E0E; --surface: #151515; --card: #1C1C1C;
+  --line: rgba(255, 255, 255, .10);
+  --text: #F2F2F2; --text-2: #A6A6A6; --text-3: #7A7A7A;
+
+  --accent: #4C86FF;  --accent-ink: #8DB0FF;
+  --ok: #2BD566;      --ok-ink: #5CE08A;
+  --warn: #FFB020;    --warn-ink: #FFC95C;
+  --bad: #FF5C40;     --bad-ink: #FF8A75;
+  --info: #12C2CF;    --info-ink: #5ADAE4;
+
+  --shadow-1: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 20px 40px -28px rgba(0, 0, 0, .7);
+  --ring: 0 0 0 3px rgba(76, 134, 255, .5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 0ms; --dur: 0ms; --dur-slow: 0ms; }
+}
