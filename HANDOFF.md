@@ -1,5 +1,77 @@
 # Handoff: Public Sepolia invoice financing — Stage B in progress
 
+**Fresh profile staged end-to-end; BYO close `Denied()` root-caused (2026-12-06 20:00 UTC):**
+Every fresh-profile chain step for the scoped self-serve release is now
+mined and verified on two RPC providers (full hashes in
+`evidence/public-invoice-fresh-bundle.md`, ledger now 75 checks / 29
+deployments; raw receipts in the private `/tmp/scoped-fresh-release.vycNgl`
+staging journals 39–49). Registrations: BYO `byo-6ab9cb07e9f9` tx
+`0x5745e448f6def980516ac54447f368c35108daf29b85149f897446b396443d0c` at
+block 12284040, sandbox `sandbox-a9ccea9ec950` tx
+`0x08e6e91ce8d52b70a9ade5c25914e373268ac48d2cdf3b099e068c85ecd3ef19` at
+12284079. Settlements (code matched to artifacts on both providers):
+BYO `0x0a3bbc5d8cb56b5dcd7589008fcad499d5f43f46` (tx
+`0xa1c8ac9933be20c89f7f1dc7e8d816af72358f2bafac583357366ad60a6860ec`,
+block 12284102), sandbox `0xfbe9057b843b71ca6875d4fb1b7ff421b78cf1dc`
+(tx `0x9c22ba02888e47dd479b210f2e6fad3c65ec89384ee94714661fea066abb7154`,
+block 12284104). Lender policies: three governed ops each
+(configure_guard, configure_roles, approve_funding) mined ~block
+12284193; BYO approve_funding
+`0x4701ec7af080543caed0e62a90de8fbeed9d396549ddf523b66857c56c5dfcd6`,
+sandbox
+`0xfa8954b692c7f4a81129a106159266ff039817037556af470547c03366ad3257`;
+`readLenderPolicy` is true for both. Funding: the BYO governed account
+holds 0.0001 test WETH with a 0.0001 allowance (byo_wrap at 12284194; a
+nonce-advanced re-plan also re-mined the unchanged wrap at 12284201, so
+the lender holds 0.0002 WETH — harmless, one send per digest cannot
+prevent that; byo_transfer
+`0x120f5f9ad986c129cae212799c6b09e5d699ce413c7372e2d726f638970bc272` at
+12284206); the treasury wrap
+`0x43bbb0305255f7d9b0444a7963eaee385d262f5341f5e150451b6aa452819652`
+mined at 12284205 (an earlier "ambiguous" attempt was OOG-classed and
+resolved when re-sent directly — same envelope hash mined). Delegates
+and ENS pointers mined for both profiles (~12284212–12284221), and
+`previewAppointment` via the product's own discovery path returns
+`appointed` for both at agent-a's public Railway MCP
+(`https://invoice-mcp-production-00f5170d.up.railway.app/mcp`), so no
+tunnel is needed. **Still missing: the treasury→sandbox-governed
+0.0001 test WETH transfer** (allowance is already 1e14, balance 0), and
+the sandbox deal staging must satisfy the `mode:'sandbox'` funding
+reservation or use the byo-style lookupPairing path.
+
+**Sepolia fork gas rules + BYO close root cause (2026-12-06 20:00 UTC):**
+The live Sepolia fork (reth v2.11.0; block headers now carry
+`blockAccessListHash` and `slotNumber`) charges ~207,391 gas for a
+transfer that **creates** the recipient account and 12,000 for
+non-empty accounts; the old 21,000/80,000 ceilings revert out-of-gas
+(mimicking "transfers to empty accounts are impossible"). Third-party
+creates succeed at the same blocks, so this is pricing, not a ban. All
+fresh top-ups were sized at 250k gas. The staged BYO close rehearsal
+(deal `sep-byo-72f60d74905047398a1abd77`, quote digest `0xfccf18f7…`)
+failed its exact simulation. Systematic debugging isolated each layer:
+quote signature, Groth16 proof, acceptance, close calldata encoding,
+and the outer governed meta-tx all verify, and `eth_simulateV1`
+returned outer status 1 — the **inner** outcome is status 6 with
+selector `0xe3372e2d` = `Denied()` from InvoiceClose (functionHash,
+target and requester all matched, so the earlier assertion message was
+just the status check). Root cause is **not** the deadline (19:57Z
+block time vs 21:48Z expiry): the fresh settlement's private
+`config.payout` is `0x71069028a65c33555b35b639522b5ec9dbb1d729` (the
+exporter controller; InvoiceClose storage slot 3), while the staged
+deal used `terms.recipient = lenderOwner`, and `close()` requires
+`t.recipient == config.payout`. The advance therefore goes to the
+exporter's payout account and the governed keeps the swap remainder —
+the product-correct direction for invoice financing. The 17:00
+reference rehearsal only worked because the demo setup makes payout,
+controller and lenderSigner one address. Fix is in
+`/tmp/scoped-fresh-release.vycNgl/stage-byo-close.cjs` (reads payout
+from settlement storage slot 3 and uses it as the quote recipient; an
+initialization-order bug in that patch is fixed): next run re-stages a
+fresh deal (new quoteDigest, lender signature, proof, acceptance),
+re-runs the exact sim to `approval_required`, then broadcasts under the
+standing bundle authorization with the usual announcement + two-provider
+verification. Debug-harness lessons recorded in §9.
+
 **Self-serve release branch (2026-12-06):** `scoped/self-serve-release`
 contains a fail-closed public-catalog preview check and the first browser
 milestone: wallet connection, Sepolia network switch, and both funding
@@ -49,9 +121,12 @@ block 12284040 and sandbox
 0x08e6e91ce8d52b70a9ade5c25914e373268ac48d2cdf3b099e068c85ecd3ef19 at
 block 12284079, each verified on two RPCs (see
 evidence/public-invoice-fresh-bundle.md and ledger
-public-invoice-fresh-registrations-mined). Remaining for the fresh
-profiles: settlement deployments, quotes, lender policy, allowance,
-funding, appointments and the fresh independent live close.
+public-invoice-fresh-registrations-mined). Since then the fresh
+settlements, lender policies, BYO funding, delegates, pointers and
+appointment discovery all mined and verified (see the 20:00 UTC entry
+at the top of this file). Remaining for the fresh profiles: the
+treasury→sandbox-governed 0.0001 WETH transfer, fresh deals both modes,
+and the fresh independent live close.
 See the [local browser and fork verification](evidence/public-invoice-self-serve-browser.md).
 The Railway MCP was not changed; it still returns `Quote expired` for
 `sep-byo-12282750`. Neither mined rehearsal deal may be reused as an
@@ -248,7 +323,7 @@ Written 2026-12-06T12:10Z; **Stage B progress update 12:54Z** (user directed han
 1. `AGENTS.md` — workspace rules. The **evidence gate** and the **no-broadcast-without-exact-approval** rule are binding.
 2. `docs/superpowers/specs/2026-12-06-public-invoice-financing-design.md` — binding product spec.
 3. `docs/superpowers/plans/2026-12-06-public-invoice-financing.md` — implementation plan (Phases 1–2 done; Phase 3 = UI/release).
-4. `evidence/README.md` + `evidence/ledger.json` (46 checks, 18 deployments).
+4. `evidence/README.md` + `evidence/ledger.json` (75 checks, 29 deployments).
 5. Original approved spec: `/root/.factory/specs/2026-12-06-build-private-invoice-financing-on-sepolia.md`.
 6. `parallel-ultra-raw.md` is background only — not authoritative.
 
@@ -264,7 +339,7 @@ Use the installed Superpowers skills (`test-driven-development`, `systematic-deb
 | Item | Evidence |
 | --- | --- |
 | JS suite **83/83 passing** (last full run 12:44Z) | `INVOICE_PROOF_DIR=/tmp/tmp.4jSFebpuf9/proof node --test --test-concurrency=3 invoice-financing/public/*.test.cjs invoice-financing/check.test.cjs invoice-financing/proof.test.cjs` — circuit "ERROR:" lines are expected denial tests |
-| Evidence ledger valid | `python3 scripts/check_evidence.py`; current ledger contains 46 checks / 18 deployments |
+| Evidence ledger valid | `python3 scripts/check_evidence.py`; current ledger contains 75 checks / 29 deployments |
 | 11 Forge fork tests green (earlier session) | `evidence/public-invoice-tenant-fork.md`; rerun command in `invoice-financing/public/README.md` history — use Tenderly fork, `--match-contract 'PublicTenantCloseTest|InvoicePayoutTest|ENSAuthorityTest|SandboxRecoveryTest'` |
 | Live staging preview, zero writes | block 12282175, six steps staged, all deploy simulations matched predictions via separate reader; `evidence/public-invoice-participant-backend.md` |
 | **Stage A executed + verified (12:41Z)** | Funding nonces 26–37 + six writes (2× ENS proxies + 1 governed mint per fresh path), blocks 12282307–12282317; governed `0xf2084660…595dd` (BYO) and `0xA30Babf7…3f9f` (sandbox) verified `minted` with matching pairing IDs; mints used 76.74M gas (matches 76,738,267 reference); `evidence/public-invoice-release-stage-a.md` |
@@ -290,6 +365,7 @@ Not done: agent MCP endpoint records, delegate appointments, deal-scoped sandbox
 | **Release BYO tenant (`acme.invoice-financing-sandbox.eth`, registered)** | exporter/solo owner `0xb7ADdD70dF036439a5c571Ef9d24b2B20bED16f6`, registry `0x4EC165A6C8b5157FF85F4999A73B70c8488896D1`, resolver `0x8e810dB1AC44Df56ff9B16a211c6b9bA5d15376e`, governed `0xf208466011Aa938c5AB20FdB3dB02b09BbD595dd`, pairing `0xcdafc040…5582`, close-agent `0xDd557633ed8f9fB615813a895B9C3F727012Ca2A`, broadcaster `0xb9D812f7ff77d848EEfEDa4DB14FE573658e4f1b`, recovery `0xdE41E8E0e5137bD799f2A9ACc6085613ef60445e` |
 | **Release sandbox tenant (`forge.invoice-financing-sandbox.eth`, registered)** | exporter `0xc0A1d7C7972749b7a0375A4297B85DAe102F4711`, lender owner `0xbAC18364097cfC7724B216CB0b47144ec4BDF90E`, registry `0x0e8B0d413C94c0F4F01053F17cDcD4b9De97A559`, resolver `0x5070fA2c2b90F55c5fD5b2EcaFE066415188b16f`, governed `0xA30Babf7B3c733b480b955C2Ad05104684653f9f`, pairing `0xa3599797…e0f7`, close-agent `0x3A4434B7703D723E5836EFc23E7d463199eF58Cd`, broadcaster `0x00a0289143D91442f0793EFECBc873C8Cf417b2F`, recovery `0x244B9764c6e2eFa429BCf7424482D85EBa5C9C8b`, treasury `0xB3f5cB49a450b49225588f9293aBf8DE856E94d2`, keeper `0x23b666A361c37b8B6B90c7750CA4D20E496e91e7` |
 | **Outside agents (independent wallets)** | Agent A `0xc0cfB542975b3c178B6344924608A1dD27c8abB5`: registry `0x5D70594002027e88F25960e9156bCf02D773C4Ea`, resolver `0x678639d2997267336B0c3CB9c057570B101cB389`. Agent B `0x6297ACe4dBA32BF36EbE171D33EE717386538A33`: registry `0xD09eB6678E3F0CfD901f33D06f74b18362242734`, resolver `0x2b9f21c0A10809d3354AD70Cb06241f115490196`. Both agent labels are registered and resolve to those wallets. |
+| **Fresh self-serve profile (2026-12-06 evening; keys in `/tmp/scoped-fresh-release.vycNgl/`, private)** | BYO exporter label `byo-6ab9cb07e9f9`, settlement `0x0a3bbc5d8cb56b5dcd7589008fcad499d5f43f46` (payout = controller `0x71069028a65c33555b35b639522b5ec9dbb1d729`, lenderSigner = lenderOwner `0xF5C272F0A1De0e6e4fcCF39Ea12CbeE72071Adf7`), governed `0x6a117FA47030b447CFcCE5Fe10118f8D25235310`, broadcaster `0x99535D20d9BD4E75d0fF75e191b43ac96edE8Fc5`, lender agent `0x2937389c49282881be60E0823D010BE77140e1cd`. Sandbox label `sandbox-a9ccea9ec950`, settlement `0xfbe9057b843b71ca6875d4fb1b7ff421b78cf1dc`, governed `0x73343A6816D33DFdF833Dd74d8263a3D61e5FF43`, treasury `0xA85d37c1FCb9ea3F0CCcC753924C2fd134ffB215` (holds 0.0003 test WETH). Both labels' pointers delegate to agent-a and advertise the public Railway MCP; `previewAppointment` returns `appointed` for both. |
 
 RPCs: reads `https://ethereum-sepolia-rpc.publicnode.com`; heavy simulations `https://sepolia.gateway.tenderly.co`. Reference mint precedent: tx `0x456ea5945df3b43b898293ed8aa723801a30b1c51a5a2b730a55570889e804da` sent the SDK 100M gas floor, used 76,738,267 gas, cost 0.0000947 ETH at 1.23 gwei. Sepolia block gas limit is 200M.
 
@@ -322,7 +398,8 @@ RPCs: reads `https://ethereum-sepolia-rpc.publicnode.com`; heavy simulations `ht
 - `/root/.agentic-bloxchain-CLpJrV/roles.env` — reference lender roles.
 - `/root/.invoice-public-registrar/signer.env` — `INVOICE_REGISTRAR_KEY`.
 - `/root/.invoice-delegates-VKpko4/roles.env`, `/root/.invoice-setup-bundle.json.agent.env`, other `/root/.invoice-setup-*`, `/root/.invoice-ens-CQT3S9/`, `/root/.invoice-close-demo.json` + journals, `/root/.invoice-root-registration-mE7Kmm/`, `/root/.invoice-registrar-grant-wNSme6`, `/root/.invoice-registrar-funding-alOsEv`.
-- `/root/.invoice-release-cc97d7c8/` — **release wallets** (`keys.env`, 0600/0700, never print) + `issuer.env` (fresh demo issuer secret, never print) + non-secret run artifacts: `profile.json`, `funding.json`, `initial-bundle.json`, `stage-a-receipts.json`, `stage-a-verification.json`, `stage-b-agents.json`, `stage-b-agents-receipts.json`. The agent receipt journal includes Agent B's mined registry tx `0x6c5f49fc…9213`.
+- `/root/.invoice-release-cc97d7c8/` — **release wallets** (`keys.env`, 0600/0700, never print) + `issuer.env` (fresh demo issuer secret, never print) + non-secret run artifacts: `profile.json`, `funding.json`, `initial-bundle.json`, `stage-a-receipts.json`, `stage-a-verification.json`, `stage-b-agents.json`, `stage-b-agents-receipts.json`. The agent receipt journal includes Agent B's mined registry tx `0x6c5f49fc…9213`. This file's `keys.env` is address-keyed: it also holds the outside-agent keys (agent-a at `0xc0cfB542…`), which the fresh close acceptance signature uses.
+- `/tmp/scoped-fresh-release.vycNgl/` — **fresh scoped-profile staging root (private; 0600 keys; tmpfs — do not print, commit or relocate)**: `profile.json`, `signers.json` + `keys.env`, `issuer.env`, `treasury.env`, top-up journals 39–49, and `close-stage/` (deals.sqlite, close.sqlite, quote-review.json). The BYO close debugging scripts live here (`stage-byo-close.cjs`, `debug-close-sim.cjs`). If tmpfs is lost, keys are unrecoverable — journal full hashes before relying on it.
 - Demo issuer key is an env var (`INVOICE_DEMO_ISSUER_KEY`, 32-byte hex, no `0x`); generate fresh per deployment and keep it stable for the pairing's lifetime.
 
 ## 7. THE approval boundary (stop here without explicit user approval)
@@ -330,8 +407,8 @@ RPCs: reads `https://ethereum-sepolia-rpc.publicnode.com`; heavy simulations `ht
 Standing user direction is "complete the phase in one go, stop stopping" — for **implementation**. `AGENTS.md` gates every outward write.
 
 - **Stage A — DONE and user-authorized** ("as you execute each stage, remember to update the handoff"): funding nonces 26–37 + six staged writes, all verified; see `evidence/public-invoice-release-stage-a.md`. Mint fee cap was tightened from 2 gwei to 0.02 gwei before execution (worst case 0.002 ETH per mint instead of 0.2; caps are ceilings, this lowers them). Real mint cost ~0.00015 ETH.
-- **Stage B — IN PROGRESS**: registrar top-up, all agent and tenant registrations, both settlement deployments, BYO funding, the sandbox treasury reserve, and both lender policies and settlement allowances are verified. Remaining: public endpoint records, delegate appointments, deal-scoped sandbox recovery, allowance and funding, and final verification.
-- **Stage C — authorized in the same bundle scope**: fresh deals both modes, close broadcasts (broadcaster pays, ~8.3M inner gas historical), then independent-agent replacement on the same quote/proof (Agent A denied after rotation, Agent B closes).
+- **Stage B — COMPLETE for both fresh profiles (verified 20:00 UTC)**: registrar top-up, all agent and tenant registrations, both settlement deployments, BYO funding, the treasury wrap, both lender policies and settlement allowances, delegates, ENS pointers, and appointment discovery are verified. Sandbox still needs its treasury→governed 0.0001 WETH transfer.
+- **Stage C — authorized in the same bundle scope, in progress**: the fresh BYO close deal was staged but its exact simulation failed `Denied()` — root cause and fix recorded in the 20:00 UTC entry at the top. Next: re-stage with `recipient = config.payout`, simulate to `approval_required`, broadcast, then the sandbox deal and close, then independent-agent rotation if the bundle plan still calls for it.
 
 Discipline for every remaining write: stage + simulate first (fail-closed), one send per envelope, journal every hash, verify effects on-chain, update this file + `evidence/ledger.json`.
 
@@ -339,9 +416,10 @@ Sandbox hard limits: 1 test USDC advance / 0.0001 WETH input per run, fixed trea
 
 ## 8. Next steps, in order
 
-1. **Resume Stage B without duplicating mined writes**: all four agent proxy receipts, both agent registration hashes, and both settlement deployments are journaled. Resolve public MCP hosting; policies and funding planning can proceed independently. Group exact approvals where simulations allow, then complete endpoint records, delegates, policy, funding and deal-scoped recovery. Update handoff + ledger after each group.
-2. **Stage C**: onboard both tenants through `participant-server.cjs`; run both fresh payouts (BYO + sandbox) and the outside-agent rotation (Agent A denied after delegate rotation, Agent B closes on the same quote/proof) with independent explorer verification.
-3. Phase exit per spec = both payouts verified + independent agent + live ENS discovery. Only then: UI phase (read the UI skill first), hosted link, walkthrough, feedback artifacts — each a separate approval.
+1. **BYO close (fresh profile)**: run `/tmp/scoped-fresh-release.vycNgl/stage-byo-close.cjs` (payout fix applied; moves the stale `quote-review.json` aside first) to stage a fresh deal, confirm the exact sim reaches `approval_required`, then announce and broadcast the close (broadcaster `0x99535D20…`, maxFee 0.02 gwei, inner gas 12M) and verify the 1 test USDC payout to `0x71069028…` plus governed remainder on two providers. Journal hash + evidence before the sandbox leg.
+2. **Sandbox leg**: send the treasury→`0x73343A68…` 0.0001 test WETH transfer (250k gas — recipient account creation pricing), stage the sandbox deal (satisfy the `mode:'sandbox'` reservation or reuse the byo-style `lookupPairing`), simulate, then broadcast and verify the same way.
+3. **Commit verified work; extend `evidence/public-invoice-fresh-bundle.md` + ledger** with policies, funding, appointments, and both closes; keep this handoff current after each group (standing user direction).
+4. Phase exit per spec = both payouts verified + live ENS discovery. Only then: UI/release artifacts and submissions — each a separate approval.
 
 ## 9. Gotchas
 
@@ -352,3 +430,8 @@ Sandbox hard limits: 1 test USDC advance / 0.0001 WETH input per run, fixed trea
 - Do not regenerate proof assets expecting the same verifier address; `/tmp/tmp.4jSFebpuf9/proof` is tmpfs — if it disappears, rebuild proofs and re-verify against the pinned verifier before any close.
 - Preserve `invoice-financing/InvoiceClose.sol`, the demo receipts, and the older sponsor CLI (`scripts/pay-agent.cjs`, `sponsor-plans.cjs`, `submit-sepolia.cjs`).
 - npm audit: ~91 dev advisories historically — development-only; no privileged CI keys.
+- **Bloxchain meta-tx signature shape (2026-12-06)**: the `MetaTransaction.signature` struct field passed to `requestAndApproveExecution` is **raw 65-byte hex**, not a `{v,r,s}` object — encoding `{v,r,s}` fails inside viem `padHex` ("hex_.startsWith is not a function"). The close() `Signature` ABI type, by contrast, **is** a `{v,r,s}` tuple. Instrument viem's `padHex` (require-cache monkeypatch) to find such type mismatches fast.
+- **`send funding` re-plans and re-sends unchanged stages** if nonces/digests moved — original-hash recovery keys on the digest, so an advanced nonce mines a duplicate wrap (seen live: lender holds 0.0002 WETH from a harmless double wrap). Never re-plan a stage already mined.
+- **Fresh settlement payout ≠ lender owner**: `InvoiceClose.close()` requires `terms.recipient == config.payout` (private config, storage slot 3), and the release staging sets payout = exporter controller. The advance goes to the exporter; the governed keeps the swap remainder. Deal staging must read slot 3 — do not copy the reference recipe's `recipient:lenderOwner` (the demo makes all roles one address).
+- **1rpc intermittently 400s; Tenderly virtual RPC 400s on these reads; drpc/Ankr/llamarpc unusable** — two-provider verification currently means PublicNode + 1rpc (retry) or Blockscout for receipts.
+- Script/scratch `.cjs` files must live inside the worktree for `require('viem')` to resolve, and dynamic `import('@bloxchain/sdk')` from `/tmp` fails the same way — import the absolute `dist/index.js` path instead.
