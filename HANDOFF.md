@@ -1,5 +1,72 @@
 # Handoff: Public Sepolia invoice financing — Stage B in progress
 
+**Agent A → B appointment and discovery verified (2026-12-06 17:30 UTC):**
+[Sepolia pointer update](https://sepolia.etherscan.io/tx/0x0153d14982f0652f9ab850e70c6c7ebafbaae5ed9ec68f453d06baa914630416),
+block `12283611`. PublicNode and Tenderly both resolved Agent B as the
+matching ENS signer and registry/settlement delegate. The fresh stale
+acceptance has not been broadcast, and the sandbox deal remains funded
+but unpaid. Its quote expires 2026-12-06 21:08:12 UTC.
+
+**Agent B registered (2026-12-06 17:26 UTC):**
+[Sepolia transaction](https://sepolia.etherscan.io/tx/0xe5530baeaa87bc13adc114cd6855d86701cf67cfc5f5bb84bb3f6b15a360bfd2),
+block `12283598`. Two providers verified B as the current delegate.
+At that receipt block, discovery returned `authority_changed` because
+the pointer still named A. The later pointer update is recorded above.
+
+**Agent A revoked (2026-12-06 17:24 UTC):**
+[Sepolia transaction](https://sepolia.etherscan.io/tx/0x4c5ef036084f3f1ed1c7843585edfb7f5ab3158bff1121fe4e6e2e666233a69b),
+block `12283586`. Two providers verified no current delegate; the ENS
+pointer still named A and discovery returned `authority_changed`. Agent B
+was later registered as noted above.
+
+**Sandbox treasury funding confirmed (2026-12-06 17:22 UTC):**
+[Sepolia transaction](https://sepolia.etherscan.io/tx/0xeb30166ae5cc7f848971052a4f14a010c64f258f9f83c6b98a4575c04f855da0),
+block `12283574`. Both RPC providers confirmed 0.0001 test WETH in the
+governed account and 0.0002 test WETH left in the treasury. Persistent budget
+state is `funded`. Delegate changes and close still require exact approval.
+
+**Sandbox recovery allowance confirmed (2026-12-06 17:13 UTC):**
+[Sepolia transaction](https://sepolia.etherscan.io/tx/0xa84618784ecf20e0f7aaabf24e5c964264d05ad7af412ff9692c8d1086652728),
+block `12283535`, set 0.0001 test WETH from the sandbox governed account
+to the deal-scoped recovery contract. Two providers verified it. The
+[exact treasury transfer](/root/agentic/evidence/public-invoice-sandbox-rotation-staging.md#treasury-transfer-mined-and-reconciled)
+was subsequently approved and mined as noted above.
+
+**Sandbox recovery deployed (2026-12-06 17:11 UTC):** Sepolia contract
+[`0x4137a0545006B0B5796B9B4b0E0E10e5c44F2372`](https://sepolia.etherscan.io/address/0x4137a0545006B0B5796B9B4b0E0E10e5c44F2372),
+verified against the [deployment transaction](https://sepolia.etherscan.io/tx/0xe097ad8382425fbcfcab706256f7e3619aaf95320a843364cdf7f903ec65e45c)
+at block `12283526`. The [bounded allowance review](evidence/public-invoice-sandbox-rotation-staging.md#recovery-deployed-bounded-allowance-staged)
+passed simulation and awaits exact approval. No other write was sent.
+
+**Sandbox and rotation staging (2026-12-06 17:09 UTC):** A fresh sandbox
+quote and proof verified and Agent A signed its acceptance locally.
+The per-deal recovery deployment and the first ENS rotation step each
+passed exact simulation; neither was sent. See the [review and plan
+gap](evidence/public-invoice-sandbox-rotation-staging.md).
+
+**Fresh BYO close confirmed (2026-12-06 17:03 UTC):** The authorized
+[Sepolia transaction](https://sepolia.etherscan.io/tx/0x0b757b13cc8d4f358c51e237be39a520874dd5bd48f0c0d461eaefb459090c95)
+paid the exporter 1 test USDC at block `12283489` via settlement
+`0x4E6C44Fb459e2C8d468c7B8e861942ff3D3080f4`. Two RPC providers also
+verified the swap, consumed quote and invoice tag, and zero remaining
+allowance. See the [receipt verification](evidence/public-invoice-byo-close-rehearsal.md#approved-broadcast-and-confirmed-payout).
+Fresh sandbox settlement and agent rotation remain open.
+
+**Fresh BYO rehearsal (2026-12-06 17:00 UTC):** A replacement quote and
+Groth16 proof passed verification. The exact close simulated a 1 test
+USDC payout and stopped at `approval_required`. See the [sanitized
+review](evidence/public-invoice-byo-close-rehearsal.md) for the expiring
+quote, local hash, signer, nonce and gas cap. No chain or Railway write.
+The user reported the hackathon submission is complete.
+
+**Two-minute walkthrough (2026-12-06 16:50 UTC):** The local
+[Scoped walkthrough MP4](agent-explainer/renders/scoped-demo-walkthrough.mp4)
+is ready for manual upload. The [export evidence](evidence/scoped-demo-walkthrough.md)
+records 120.000 s, 1080p30, and original-rate Wade narration without music
+or sound effects. It shows the wallet-free production replay, both
+historical Sepolia outcomes, and the separate ENS discovery checkpoint.
+No upload, submission, or new chain transaction was made.
+
 **Explainer (2026-12-06 15:37 UTC):** The
 [90-second MP4](agent-explainer/renders/give-the-agent-the-task.mp4) and
 [editable HyperFrames project](agent-explainer/README.md) are local.

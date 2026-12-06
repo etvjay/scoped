@@ -1,6 +1,138 @@
 {
   "checks": [
     {
+      "id": "public-invoice-sandbox-agent-b-pointer-mined",
+      "claim": "The sandbox ENS pointer now resolves the appointed Agent B.",
+      "procedure": "After exact approval run the private revoke helper in send pointer-b mode, then verify pointer-b against PublicNode and Tenderly.",
+      "revision": "ad8351a with private appointment helper; Node 24.19.0 and viem 2.58.10.",
+      "checked_at": "2026-12-06T17:30:02.337Z",
+      "expected": "Canonical receipt and Agent B as ENS pointer target, delegate, and resolved discovery signer.",
+      "observed": "Both providers verified transaction 0x0153d14982f0652f9ab850e70c6c7ebafbaae5ed9ec68f453d06baa914630416 at block 12283611; discovery resolved agent-b.invoice-financing-sandbox.eth. No acceptance was broadcast.",
+      "status": "passed",
+      "artifact": "evidence/public-invoice-sandbox-rotation-staging.md"
+    },
+    {
+      "id": "public-invoice-sandbox-agent-b-registered",
+      "claim": "Agent B is the sandbox delegate, and discovery fails closed while the pointer still names A.",
+      "procedure": "After exact approval run the private revoke helper in send register-b mode, then verify register-b on both providers.",
+      "revision": "ad8351a with private appointment helper; Node 24.19.0 and viem 2.58.10.",
+      "checked_at": "2026-12-06T17:26:52.087Z",
+      "expected": "Canonical receipt, B as registry and settlement delegate, and authority_changed while the pointer still names A.",
+      "observed": "PublicNode and Tenderly verified transaction 0xe5530baeaa87bc13adc114cd6855d86701cf67cfc5f5bb84bb3f6b15a360bfd2 at block 12283598. Both returned authority_changed.",
+      "status": "passed",
+      "artifact": "evidence/public-invoice-sandbox-rotation-staging.md"
+    },
+    {
+      "id": "public-invoice-sandbox-agent-a-revoked",
+      "claim": "The sandbox delegate was revoked and discovery fails closed while the pointer still names Agent A.",
+      "procedure": "After exact approval use the private revoke helper in send mode, then verify the original hash and call resolveAgent at the receipt block on both providers.",
+      "revision": "ad8351a with private revocation helper; Node 24.19.0 and viem 2.58.10.",
+      "checked_at": "2026-12-06T17:24:27.279Z",
+      "expected": "Canonical receipt, zero registry and settlement delegate, unchanged ENS pointer, and authority_changed.",
+      "observed": "PublicNode and Tenderly verified transaction 0x4c5ef036084f3f1ed1c7843585edfb7f5ab3158bff1121fe4e6e2e666233a69b at block 12283586. Both returned authority_changed. No stale acceptance was broadcast.",
+      "status": "passed",
+      "artifact": "evidence/public-invoice-sandbox-rotation-staging.md"
+    },
+    {
+      "id": "public-invoice-sandbox-treasury-funding-mined",
+      "claim": "One exact sandbox treasury transfer was mined and the reservation reconciled.",
+      "procedure": "After exact approval run the private recovery helper in fund-send mode, then fund-verify against PublicNode and Tenderly.",
+      "revision": "ad8351a with private recovery helper; Node 24.19.0 and viem 2.58.10.",
+      "checked_at": "2026-12-06T17:22:02.271Z",
+      "expected": "Canonical confirmed receipt, reviewed transaction, 0.0001 test WETH transfer and funded reservation.",
+      "observed": "Both providers verified transaction 0xeb30166ae5cc7f848971052a4f14a010c64f258f9f83c6b98a4575c04f855da0 at block 12283574. Governed balance 0.0001 and treasury balance 0.0002 test WETH; fee 274301163468 wei. Budget state funded.",
+      "status": "passed",
+      "artifact": "evidence/public-invoice-sandbox-rotation-staging.md"
+    },
+    {
+      "id": "public-invoice-sandbox-recovery-allowance-mined",
+      "claim": "The exact sandbox recovery allowance was set and verified on Sepolia.",
+      "procedure": "Run the private recovery helper in send-allowance mode after exact approval, then use verify-allowance against PublicNode and Tenderly.",
+      "revision": "ad8351a with private recovery helper; Node 24.19.0 and viem 2.58.10.",
+      "checked_at": "2026-12-06T17:13:39.511Z",
+      "expected": "Canonical receipt, successful inner result, exact Approval event and 0.0001 test WETH allowance.",
+      "observed": "Both providers verified transaction 0xa84618784ecf20e0f7aaabf24e5c964264d05ad7af412ff9692c8d1086652728 at block 12283535. Internal ID 4/status 5 and exact allowance to 0x4137a0545006B0B5796B9B4b0E0E10e5c44F2372 matched; fee 2886334887229 wei.",
+      "status": "passed",
+      "artifact": "evidence/public-invoice-sandbox-rotation-staging.md"
+    },
+    {
+      "id": "public-invoice-sandbox-treasury-funding-simulation",
+      "claim": "The sandbox runtime gated and staged the bounded treasury transfer.",
+      "procedure": "Run the private recovery helper in fund-preview mode, then inspect the exact simulated WETH Transfer log.",
+      "revision": "ad8351a with private recovery helper; Node 24.19.0 and viem 2.58.10.",
+      "checked_at": "2026-12-06T17:14:12.988Z",
+      "expected": "Valid local reservation and a simulated transfer of exactly 0.0001 test WETH to the sandbox governed account.",
+      "observed": "Reservation and transfer simulation passed at block 12283537. Digest 0x6f83584fb0c8c965affcc4d41ad462f878feecdb3542cbfe865b98d80787df82. Not broadcast.",
+      "status": "simulated",
+      "artifact": "evidence/public-invoice-sandbox-rotation-staging.md"
+    },
+    {
+      "id": "public-invoice-sandbox-recovery-mined",
+      "claim": "The exact approved sandbox recovery deployment mined and its deployed scope was independently verified.",
+      "procedure": "Recheck and broadcast the exact approved deployment once; run node /tmp/scoped-sandbox-stage.uUTOB3Kj/recovery.cjs verify on PublicNode and Tenderly.",
+      "revision": "ad8351a with private recovery helper; Node 24.19.0, viem 2.58.10.",
+      "checked_at": "2026-12-06T17:11:26.162Z",
+      "expected": "Both providers match canonical receipt, creation envelope, expected recovery scope and code.",
+      "observed": "Confirmed on both providers at block 12283526, gas 2558372 and fee 3998487273916 wei. No later write sent.",
+      "status": "passed",
+      "artifact": "evidence/public-invoice-sandbox-rotation-staging.md"
+    },
+    {
+      "id": "public-invoice-sandbox-recovery-allowance-simulation",
+      "claim": "The staged Bloxchain envelope simulates setting the bounded recovery allowance.",
+      "procedure": "Run the allowance mode of the private recovery helper; confirm Bloxchain internal outcome and exact WETH Approval log.",
+      "revision": "ad8351a with private recovery helper; Node 24.19.0, viem 2.58.10.",
+      "checked_at": "2026-12-06T17:11:50.409Z",
+      "expected": "Bloxchain internal status 5 and exact approval of 100000000000000 WETH units to the deployed recovery contract.",
+      "observed": "Both checks passed at PublicNode block 12283529. Nonce 3, exact review digest 0xe182f5b9feaa877a52a049a54b5239a20524f0e2ec66f65fe619900387525bff. Not sent.",
+      "status": "simulated",
+      "artifact": "evidence/public-invoice-sandbox-rotation-staging.md"
+    },
+    {
+      "id": "public-invoice-sandbox-recovery-rotation-staging",
+      "claim": "The fresh sandbox quote verifies and the first recovery deployment and delegate removal envelopes pass simulation.",
+      "procedure": "Replay the private staging helper against PublicNode; verify the sandbox deployment, funding and ENS state; verify the quote and proof and simulate each envelope with eth_simulateV1 validation:true.",
+      "revision": "ad8351a and private staging helper; Node 24.19.0 and viem 2.58.10.",
+      "checked_at": "2026-12-06T17:09:50Z",
+      "expected": "A matching quote and proof and successful simulations for recovery deployment and sandbox delegate unregister, with no chain writes.",
+      "observed": "Quote and proof verified at Sepolia block 12283511, and deployment and unregister simulated successfully at blocks 12283515 and 12283517. The treasury holds 0.0003 test WETH, the governed account holds zero; no change to either.",
+      "status": "simulated",
+      "artifact": "evidence/public-invoice-sandbox-rotation-staging.md"
+    },
+    {
+      "id": "public-invoice-fresh-byo-close-mined",
+      "claim": "The exact approved fresh BYO close mined on Sepolia and paid the exporter 1 test USDC.",
+      "procedure": "Recheck and send the approved envelope once using the local broadcast.cjs helper, then run node /tmp/scoped-byo-stage.Lr6KeGE9/broadcast.cjs verify against PublicNode and Tenderly.",
+      "revision": "ad8351a with private exact-close helper; Node 24.19.0 and viem 2.58.10.",
+      "checked_at": "2026-12-06T17:03:43.456Z",
+      "expected": "Exact hash and canonical receipt agree across two readers, internal close succeeds, quote and invoice tag are consumed, and the exporter receives 1 test USDC.",
+      "observed": "Hash 0x0b757b13cc8d4f358c51e237be39a520874dd5bd48f0c0d461eaefb459090c95 confirmed at block 12283489 on chain 11155111. Settlement 0x4E6C44Fb459e2C8d468c7B8e861942ff3D3080f4; internal ID 4/status 5, exact payout and consumed state verified, swap output 4669704 raw test USDC, allowance zero. Gas fee 6095824111035 wei.",
+      "status": "passed",
+      "artifact": "evidence/public-invoice-byo-close-rehearsal.md"
+    },
+    {
+      "id": "public-invoice-fresh-byo-exact-close-simulation",
+      "claim": "A fresh BYO quote and proof support an exact simulated close with a 1 test USDC exporter payout.",
+      "procedure": "Run the private BYO staging helper using the retained proof artifacts, PublicNode Sepolia, and an always-false broadcast policy; inspect the exact draft via review-close.cjs.",
+      "revision": "ad8351a with private staging helper; Node 24.19.0 and viem 2.58.10.",
+      "checked_at": "2026-12-06T17:00:25Z",
+      "expected": "The live delegate and funding match, proof verifies, Bloxchain simulation shows internal success and exact payout, and the pipeline stops at approval_required.",
+      "observed": "Fresh quote verified at block 12283474, exact simulation passed, and approval_required was returned for nonce 3 with a 648724400000000 wei gas cap. No broadcast.",
+      "status": "simulated",
+      "artifact": "evidence/public-invoice-byo-close-rehearsal.md"
+    },
+    {
+      "id": "scoped-demo-walkthrough-export",
+      "claim": "The local two-minute walkthrough shows the recorded Sepolia replay with the provisioned Wade narration only, at its original speech rate.",
+      "procedure": "Run capture.cjs, the pinned HyperFrames check/snapshot/render, the existing 120-second export check, and verify-voice.py. Review the decoded MP4 frames and compare the two historical outcomes with the read-only Sepolia reference check.",
+      "revision": "Local walkthrough media worktree on ad8351a; HyperFrames 0.10.15 and FFmpeg 8.1.2.",
+      "checked_at": "2026-12-06T16:50:24Z",
+      "expected": "Real replay and receipt states, 120.000 s and 3,600 H.264 1080p30 frames, matching Wade takes at the original sample positions, quiet gaps, and audible unclipped AAC.",
+      "observed": "Export checks passed. 120.000 s, 3,600 frames, AAC, -17.73 LUFS, -1.80 dBTP, worst Wade source correlation 0.999869 and zero measured gap peak. Decoded receipt frames match the verified denial and payout. No upload or chain write.",
+      "status": "passed",
+      "artifact": "evidence/scoped-demo-walkthrough.md"
+    },
+    {
       "id": "public-invoice-exporter-pointers-mined",
       "claim": "Both exporter pointers resolve to Agent A and the live public MCP previews the fresh BYO deal.",
       "procedure": "Check both Tenderly receipts and mined digests; read invoice-financing.agent at block 12282801. Connect the MCP SDK over HTTPS and call resolve_deal and preview_close as documented in the artifact.",
@@ -629,6 +761,16 @@
     }
   ],
   "deployments": [
+    {
+      "id": "public-invoice-sandbox-recovery",
+      "network": "Ethereum Sepolia",
+      "chain_id": "11155111",
+      "address": "0x4137a0545006B0B5796B9B4b0E0E10e5c44F2372",
+      "transaction_id": "0xe097ad8382425fbcfcab706256f7e3619aaf95320a843364cdf7f903ec65e45c",
+      "block": "12283526",
+      "proof": "https://sepolia.etherscan.io/tx/0xe097ad8382425fbcfcab706256f7e3619aaf95320a843364cdf7f903ec65e45c",
+      "check_id": "public-invoice-sandbox-recovery-mined"
+    },
     {
       "id": "public-invoice-root-registry",
       "network": "Ethereum Sepolia",
