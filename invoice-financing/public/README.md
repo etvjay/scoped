@@ -81,6 +81,12 @@ onboarding signature above. Treat it as private until its deadline.
 | `/participant/issue` | `pairingId`, `face` | Private synthetic credential for the authenticated exporter |
 | `/participant/quote` | `pairingId`, `terms` | EIP-712 quote and a pinned v3 market preview |
 | `/participant/attach` | `pairingId`, `dealId`, `terms`, `lenderSignature`, `proof` | Verified public quote and proof stored for the agent |
+| `/participant/close-preview` | `dealId` | Current authority, unused quote/tag and funding readiness at one pinned block |
+| `/participant/close-result` | `dealId` | Original journal result, or unavailable when no close journal is configured |
+
+The two close views require authorization for the stored exporter and
+name. Set `INVOICE_CLOSE_DB` to the agent's absolute close journal path to
+reconcile results. Neither route signs or submits a close.
 
 Quote terms are `recipient`, `amountIn`, `advance`, `deadline`, and `nonce`.
 Amounts and other wide integers are decimal strings. The lender signs the

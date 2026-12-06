@@ -1,19 +1,10 @@
 const {createServer}=require('node:http');
-const {parseAbi}=require('viem');
 const {readFileSync}=require('node:fs');
 const {join}=require('node:path');
 const {agentMcpHttpHandler}=require('./agent-mcp.cjs');
 const {agentApi}=require('./agent-api.cjs');
 const {loadPublicCatalog}=require('./public-catalog.cjs');
-const {createSepoliaReader,sepoliaReaders}=require('./sepolia-agent-reader.cjs');
-
-const consumptionAbi=parseAbi(['function usedQuote(uint256) view returns(bool)','function financed(uint256) view returns(bool)']);
-async function readOpen(client,deal,blockNumber){
-  const results=await Promise.all([['usedQuote',deal.terms.nonce],['financed',deal.proof.signals[0]]].map(
-    ([functionName,id])=>client.readContract({address:deal.config.settlement,abi:consumptionAbi,functionName,args:[id],blockNumber})));
-  if(results.some(result=>typeof result!=='boolean'))throw Error('Could not verify deal consumption');
-  return results.every(result=>!result);
-}
+const {createSepoliaReader,sepoliaReaders,readOpen}=require('./sepolia-agent-reader.cjs');
 
 function createPublicMcpServer({publicHost='',entries=[],getHead,readersFor,isOpen}={}){
   const loadDeal=loadPublicCatalog(entries);

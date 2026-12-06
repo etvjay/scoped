@@ -27,11 +27,17 @@ const quoteStatus=byId('quote-status'), quoteView=byId('quote-view'), proofContr
 const proofForm=byId('proof-form'), proofFields=byId('proof-fields');
 const appointmentPanel=byId('appointment'), appointmentForm=byId('appointment-form');
 const appointmentFields=byId('appointment-fields'), appointmentStatus=byId('appointment-status'), appointmentView=byId('appointment-view');
+const closePanel=byId('close'), closeForm=byId('close-form'), closeFields=byId('close-fields');
+const closeDealId=byId('close-deal-id'), closeStatus=byId('close-status'), closeView=byId('close-view');
+let closeBusy=false;
 let quoteEpoch=0, quoteBusy=false, quoteReview, pairedSettlement;
 let review;
 const resetReview=()=>{review=undefined;submitStep.hidden=true;};
 function clearAppointment(){
   appointmentStatus.textContent='';appointmentView.hidden=true;appointmentView.textContent='';
+}
+function clearClose(){
+  closeStatus.textContent='';closeView.hidden=true;closeView.textContent='';
 }
 function clearQuoteReview(){
   quoteEpoch++;quoteReview=undefined;quoteStatus.textContent='';
@@ -56,6 +62,7 @@ function resetPairing(){
 const clearOnboarding=()=>{
   session++;authorization=undefined;resetReview();stepView.hidden=true;stepView.textContent='';
   registered=false;pairingPanel.hidden=true;pairingForm.reset();resetPairing();
+  closePanel.hidden=true;closeForm.reset();clearClose();
   byId('resume-id').value='';byId('resume-hash').value='';
   status.textContent='Choose a funding mode to continue.';
 };
@@ -66,6 +73,7 @@ function updateControls(){
   quoteControls.disabled=invoiceControls.disabled||!privateCredential||quoteBusy;
   proofFields.disabled=quoteControls.disabled||!quoteReview||quoteReview.attached;
   appointmentFields.disabled=quoteControls.disabled||!quoteReview?.attached;
+  closeFields.disabled=controls.disabled||!registered||closeBusy;
   roles.disabled=roles.hidden=accountView?.mode!=='byo';
 }
 
@@ -104,6 +112,7 @@ async function reviewOnboarding(resume){
   const id=session, label=labelInput.value.trim(), account=accountView.account;
   onboardingBusy=true;updateControls();status.textContent='Checking onboarding…';
   registered=false;pairingPanel.hidden=true;resetPairing();
+  closePanel.hidden=true;clearClose();
   resetReview();
   stepView.hidden=true;stepView.textContent='';
   try{
@@ -129,6 +138,7 @@ async function reviewOnboarding(resume){
     if(id!==session)return;
     const {state,step,hash,previewId,digest}=result;
     registered=state==='registered';pairingPanel.hidden=!registered;
+    closePanel.hidden=!registered;
     status.textContent=state==='registered'?'Exporter name registered.':
       state==='success'?'Transaction verified. Review the next step.':
       state==='wallet_review'?'Review the exact unsigned step. No transaction was sent.':
@@ -294,6 +304,7 @@ proofForm.addEventListener('submit',event=>{
     if(result.dealId!==saved.dealId||result.quoteDigest!==saved.result.quoteDigest)throw Error('Could not verify the attachment response.');
     saved.attached=true;proofForm.reset();
     appointmentPanel.hidden=false;
+    closeDealId.value=saved.dealId;clearClose();
     quoteStatus.textContent=`Proof verified. Deal ID: ${saved.dealId}. No payment has been sent.`;
   });
 });
@@ -316,6 +327,45 @@ appointmentForm.addEventListener('submit',event=>{
     }
   },appointmentStatus);
 });
+
+const closeMessages={
+  unavailable:'Close journal is not configured.',
+  not_submitted:'No close has been journaled for this deal.',
+  approval_required:'Awaiting operator approval. No payout has been verified.',
+  submitted:'Close submitted. Payout is not yet verified.',
+  unverified:'Original transaction outcome is unverified. Do not resend.',
+  denied:'Close denied. No payout was verified.',
+  confirmed:'Payout verified on Sepolia.'
+};
+async function checkClose(action){
+  if(closeFields.disabled||!closeForm.reportValidity())return;
+  const generation=session, dealId=closeDealId.value.trim(), {account}=accountView;
+  const current=()=>generation===session&&registered&&dealId===closeDealId.value.trim();
+  closeBusy=true;updateControls();clearClose();closeStatus.textContent='Checking the deal…';
+  try{
+    const auth=Number(authorization?.request.deadline)>Date.now()/1000+10
+      ?authorization:await onboarding.authorize(account,labelInput.value.trim());
+    if(!current())return;
+    authorization=auth;
+    const result=await participant.close(auth,dealId,action);
+    if(!current())return;
+    if(action==='preview'){
+      if(result.dealId!==dealId||!['ready','not_ready'].includes(result.funding))throw Error('Close preview could not be verified.');
+      closeStatus.textContent=result.funding==='ready'?'Funding is ready at the displayed block. No payment was sent.':
+        'Funding is not ready at the displayed block.';
+    }else{
+      if(!Object.hasOwn(closeMessages,result.state))throw Error('Unknown close result.');
+      closeStatus.textContent=closeMessages[result.state];
+    }
+    closeView.textContent=JSON.stringify(result,null,2);closeView.hidden=false;
+  }catch(error){
+    if(current())closeStatus.textContent=error.message==='authority_changed'?'Agent authority changed. Recheck the named appointment.':
+      error.message||'Could not verify the close.';
+  }finally{closeBusy=false;updateControls();}
+}
+closeForm.addEventListener('submit',event=>{event.preventDefault();void checkClose('preview');});
+closeDealId.addEventListener('input',clearClose);
+byId('check-close').addEventListener('click',()=>void checkClose('result'));
 
 if(!wallet){
   connect.disabled=true;

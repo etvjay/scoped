@@ -95,5 +95,12 @@ the current signer, endpoint, and verified block. It does not submit
 appointment transactions or open the endpoint. Recheck after any
 separately reviewed write; a failed recheck clears the previous result.
 
-Next: connect funding and close status. See the
+The close panel checks current ENS authority, quote and proof usage, and
+funding readiness. With `INVOICE_CLOSE_DB` set to the same close journal
+the agent process uses, **Check original result** can distinguish a
+denied close from a confirmed payout. Save your deal ID and use the same
+exporter wallet and label to recover the result after a reload. These
+are reads, not a transaction or a request to pay.
+
+Next: connect funding transactions and wallet reviews. See the
 [release plan](../../../docs/superpowers/plans/2026-12-06-public-invoice-financing.md).

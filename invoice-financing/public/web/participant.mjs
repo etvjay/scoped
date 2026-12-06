@@ -85,6 +85,11 @@ export function createParticipantFlow({post=postJson}={}){
     async appointment(authorization,agentName){
       if(typeof agentName!=='string'||!agentName||agentName.length>253)throw Error('Enter the agent ENS name.');
       return post('/participant/appointment',{authorization,agentName});
+    },
+    async close(authorization,dealId,action){
+      if(typeof dealId!=='string'||!/^[a-zA-Z0-9_-]{1,128}$/.test(dealId))throw Error('Enter a valid deal ID.');
+      if(action!=='preview'&&action!=='result')throw Error('Unknown close read.');
+      return post('/participant/close-'+action,{authorization,dealId});
     }
   };
 }

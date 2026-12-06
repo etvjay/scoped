@@ -20,8 +20,13 @@ and the lender signature. Chromium rejected a witness-bearing file before
 sending it; the separate participant API integration test runs the actual
 local CLI prover. The named-agent panel reviews an unsigned appointment
 step or shows the verified ENS appointment at a pinned block; Chromium
-also exercised a failed recheck that cleared the earlier result. Browser
-pairing writes, sandbox funding and close are not wired into the page.
+also exercised a failed recheck that cleared the earlier result. The
+close panel reads current authority, replay state and funding readiness
+at a pinned block. With the operator's close journal configured, it can
+recover the original close outcome by deal ID. Chromium distinguished
+stale authority, a denied close and a payout on fixtures, including a
+reload. Browser pairing writes, funding transactions and close submission
+are not wired into the page.
 No live transaction was sent.
 The Railway MCP was not changed; it still returns `Quote expired` for
 `sep-byo-12282750`. Neither mined rehearsal deal may be reused as an

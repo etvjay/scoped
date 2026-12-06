@@ -6,6 +6,14 @@ const ENDPOINT_KEY='agent-endpoint[mcp]';
 const resolver=v.parseAbi(['function resolve(bytes,bytes) view returns(bytes,address)']);
 const record=v.parseAbi(['function addr(bytes32,uint256) view returns(bytes)','function text(bytes32,string) view returns(string)']);
 const close=v.parseAbi(['function currentDelegate() view returns(address)']);
+const consumption=v.parseAbi(['function usedQuote(uint256) view returns(bool)','function financed(uint256) view returns(bool)']);
+
+async function readOpen(client,deal,blockNumber){
+  const results=await Promise.all([['usedQuote',deal.terms.nonce],['financed',deal.proof.signals[0]]].map(
+    ([functionName,id])=>client.readContract({address:deal.config.settlement,abi:consumption,functionName,args:[id],blockNumber})));
+  if(results.some(result=>typeof result!=='boolean'))throw Error('Could not verify deal consumption');
+  return results.every(result=>!result);
+}
 
 // Supply a client with CCIP off; this adapter only trusts on-chain records.
 function sepoliaReaders(client,{exporterName,settlement}){
@@ -39,4 +47,4 @@ function createSepoliaReader(url){
   return v.createPublicClient({ccipRead:false,transport:v.http(url,{retryCount:0,timeout:12000})});
 }
 
-module.exports={UNIVERSAL_RESOLVER,POINTER_KEY,ENDPOINT_KEY,sepoliaReaders,createSepoliaReader};
+module.exports={UNIVERSAL_RESOLVER,POINTER_KEY,ENDPOINT_KEY,sepoliaReaders,createSepoliaReader,readOpen};

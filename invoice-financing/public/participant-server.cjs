@@ -10,6 +10,11 @@ const {createPairingLookup}=require('./pairing.cjs');
 const {openDealStore}=require('./deal-store.cjs');
 const {createDealIntake}=require('./deal-intake.cjs');
 const {previewAppointment}=require('./discovery-plan.cjs');
+const {agentApi}=require('./agent-api.cjs');
+const {sepoliaReaders,readOpen}=require('./sepolia-agent-reader.cjs');
+const {openCloseJournal}=require('./close-journal.cjs');
+const {reconcileClose}=require('./close-worker.cjs');
+const {createVerifiedParticipantFunding}=require('./participant-backend.cjs');
 
 const roles=['lenderOwner','lenderAgent','broadcaster','recovery'];
 const fields=(obj,keys)=>obj&&typeof obj==='object'&&!Array.isArray(obj)&&
@@ -18,6 +23,7 @@ const requireInput=ok=>{if(!ok)throw Error('Invalid participant input');};
 const string=(x,pattern)=>typeof x==='string'&&pattern.test(x);
 const address=x=>{requireInput(typeof x==='string'&&v.isAddress(x));return v.getAddress(x);};
 const hash=x=>{requireInput(typeof x==='string'&&v.isHash(x));return x.toLowerCase();};
+const dealIdFormat=/^[a-zA-Z0-9_-]{1,128}$/;
 const uint=(x,bits=256)=>{
   requireInput(string(x,/^(0|[1-9][0-9]{0,77})$/));
   const n=BigInt(x);
@@ -35,6 +41,10 @@ function parse(body,path){
   const authorization={request:{exporter:address(auth.request.exporter),label:auth.request.label,
     nonce:hash(auth.request.nonce),deadline:uint(auth.request.deadline,64)},signature:auth.signature};
   const input={authorization};
+  if(path==='close-preview'||path==='close-result'){
+    requireInput(fields(body,['authorization','dealId'])&&string(body.dealId,dealIdFormat));
+    return {...input,dealId:body.dealId};
+  }
   if(path==='appointment'){
     requireInput(fields(body,['authorization','agentName'])&&typeof body.agentName==='string'&&body.agentName.length<=253);
     return {...input,agentName:body.agentName};
@@ -57,7 +67,7 @@ function parse(body,path){
     deadline:uint(t.deadline,64),nonce:uint(t.nonce)};
   if(path==='attach'){
     const {lenderSignature:s,proof:p,dealId}=body;
-    requireInput(string(dealId,/^[a-zA-Z0-9_-]{1,128}$/)&&fields(s,['v','r','s'])&&[27,28].includes(s.v)&&
+    requireInput(string(dealId,dealIdFormat)&&fields(s,['v','r','s'])&&[27,28].includes(s.v)&&
       fields(p,['a','b','c','signals']));
     Object.assign(input,{dealId,lenderSignature:{v:s.v,r:hash(s.r),s:hash(s.s)},
       proof:{a:tuple(p.a,2,uint),b:tuple(p.b,2,row=>tuple(row,2,uint)),c:tuple(p.c,2,uint),signals:tuple(p.signals,9,uint)}});
@@ -66,15 +76,33 @@ function parse(body,path){
 }
 
 function participantAction(req){
-  return req.method==='POST'?req.url?.match(/^\/participant\/(pair|settlement|appointment|issue|quote|attach)$/)?.[1]:undefined;
+  return req.method==='POST'?req.url?.match(/^\/participant\/(pair|settlement|appointment|issue|quote|attach|close-preview|close-result)$/)?.[1]:undefined;
 }
 
-function createParticipantHandler({client,onboarding,pairs,issuer,registrar,artifact,deals,limits,sandbox,lookupPairing}){
+function createParticipantHandler({client,onboarding,pairs,issuer,registrar,artifact,deals,limits,sandbox,lookupPairing,
+  closeViews={}}){
   const lookup=lookupPairing??createPairingLookup({client,registrar,artifact,getRecord:id=>pairs.getRecord(id)});
   // The claim is constructed here after wallet recovery. Never accept a claim supplied by the caller.
   const pairing=createPairingWorkflow({client,store:pairs,artifact,issuer:issuer.publicKey,registrar,
     authenticate:claim=>claim,limits,sandbox});
   const intake=createDealIntake({client,authenticate:claim=>claim.exporter,issuer,store:deals,lookupPairing:lookup});
+  const verifiedFunding=closeViews.verifiedFunding??createVerifiedParticipantFunding({client,lookupPairing:lookup});
+  async function closeView(path,{authorization:{exporter,label},dealId}){
+    const deal=await deals.get(dealId);
+    if(!deal||deal.id!==dealId||deal.exporterName!==label+'.'+ROOT.name||
+      !v.isAddressEqual(deal.terms.recipient,exporter))throw Error('No verified deal for exporter');
+    if(path==='close-result'&&!closeViews.readResult)return {state:'unavailable'};
+    const invoke=agentApi({loadDeal:()=>deal,getHead:()=>client.getBlock(),
+      readersFor:closeViews.readersFor??(item=>sepoliaReaders(client,{exporterName:item.exporterName,settlement:item.config.settlement})),
+      readResult:closeViews.readResult,
+      async assertPreviewOpen(item,blockNumber){
+        if(!await readOpen(client,item,blockNumber))throw Error('Deal already consumed');
+      }});
+    if(path==='close-result')return invoke('get_execution_result',{dealId});
+    const preview=await invoke('preview_close',{dealId});
+    const funded=await verifiedFunding({deal,blockNumber:preview.blockNumber});
+    return {...preview,funding:funded===true?'ready':'not_ready'};
+  }
   return async(req,res)=>{
     function send(status,payload){
       res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});
@@ -108,11 +136,15 @@ function createParticipantHandler({client,onboarding,pairs,issuer,registrar,arti
         case 'issue':result={credential:await intake.issue(input)};break;
         case 'quote':result=await intake.quote(input);break;
         case 'attach':result=agentContext(await intake.attach(input));break;
+        case 'close-preview':
+        case 'close-result':result=await closeView(path,input);break;
       }
       return send(200,{result});
     }catch(error){
-      if(error.message==='No verified pairing for exporter')return send(403,{error:'No verified pairing for exporter'});
-      if(error.message==='Sandbox pairing is disabled')return send(409,{error:'Sandbox pairing is disabled'});
+      if(['No verified pairing for exporter','No verified deal for exporter'].includes(error.message))return send(403,{error:error.message});
+      if(['Sandbox pairing is disabled','authority_changed','Deal already consumed','Quote expired'].includes(error.message)){
+        return send(409,{error:error.message});
+      }
       return send(422,{error:'Participant action could not be verified'});
     }
   };
@@ -123,7 +155,7 @@ function createParticipantServer(options){
 }
 
 async function openParticipantHandler({client,onboarding,registrar,env=process.env}){
-  const {INVOICE_PAIR_DB,INVOICE_DEAL_DB,INVOICE_DEMO_ISSUER_KEY}=env;
+  const {INVOICE_PAIR_DB,INVOICE_DEAL_DB,INVOICE_DEMO_ISSUER_KEY,INVOICE_CLOSE_DB}=env;
   if(!string(INVOICE_DEMO_ISSUER_KEY,/^[0-9a-fA-F]{64}$/))throw Error('Invalid demo issuer configuration');
   const artifact=require('../../out/TenantClose.sol/TenantClose.json');
   const issuer=await createDemoIssuer(Buffer.from(INVOICE_DEMO_ISSUER_KEY,'hex'));
@@ -132,8 +164,13 @@ async function openParticipantHandler({client,onboarding,registrar,env=process.e
   try{
     const pairs=openPairingStore(INVOICE_PAIR_DB);resources.push(pairs);
     const deals=openDealStore(INVOICE_DEAL_DB);resources.push(deals);
+    let closeViews;
+    if(INVOICE_CLOSE_DB!==undefined){
+      const journal=openCloseJournal(INVOICE_CLOSE_DB);resources.push(journal);
+      closeViews={readResult:deal=>reconcileClose({client,journal,deal})};
+    }
     return {close,handler:createParticipantHandler({client,onboarding,pairs,issuer,registrar,artifact,deals,
-      limits:{maxFeePerGas:100000000n,maxPriorityFeePerGas:1000000n,maxCost:10000000000000000n}})};
+      limits:{maxFeePerGas:100000000n,maxPriorityFeePerGas:1000000n,maxCost:10000000000000000n},closeViews})};
   }catch(error){close();throw error;}
 }
 

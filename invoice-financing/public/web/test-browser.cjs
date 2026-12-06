@@ -16,6 +16,7 @@ async function main(){
   const pairingId='0x'+'89'.repeat(32);
   const settlement='0x'+'33'.repeat(20),quoteDigest='0x'+'aa'.repeat(32);
   let reviewedTerms,attached=0,appointmentChecks=0;
+  let attachedId,previewChecks=0,resultChecks=0;
   const verify=async ({request,signature})=>assert.equal(
     await recoverTypedDataAddress({...onboardingData(request),signature}),account.address);
   const server=createOnboardingServer({
@@ -56,11 +57,25 @@ async function main(){
     }
     if(req.url==='/participant/attach'){
       attached++;
+      attachedId=roles.dealId;
       assert.deepEqual(Object.keys(roles).sort(),['dealId','lenderSignature','pairingId','proof','terms']);
       assert.deepEqual(roles.terms,reviewedTerms);
       assert.deepEqual(Object.keys(roles.proof).sort(),['a','b','c','signals']);
       res.writeHead(200,{'Content-Type':'application/json'});
       return res.end(JSON.stringify({result:{dealId:roles.dealId,quoteDigest}}));
+    }
+    if(req.url==='/participant/close-preview'||req.url==='/participant/close-result'){
+      assert.deepEqual(roles,{dealId:attachedId});
+      const preview=req.url==='/participant/close-preview';
+      if(preview&&++previewChecks===2){
+        res.writeHead(409,{'Content-Type':'application/json'});
+        return res.end(JSON.stringify({error:'authority_changed'}));
+      }
+      const result=preview?{dealId:attachedId,blockNumber:'42',funding:'not_ready',signer:account.address}:
+        ++resultChecks===1?{state:'denied',hash,bloxStatus:6,internalId:'5',blockNumber:'43'}:
+        {state:'confirmed',hash,bloxStatus:5,internalId:'6',blockNumber:'44',payout:'1000000'};
+      res.writeHead(200,{'Content-Type':'application/json'});
+      return res.end(JSON.stringify({result}));
     }
     if(req.url==='/participant/appointment'){
       assert.deepEqual(roles,{agentName:'independent-agent.eth'});
@@ -232,10 +247,25 @@ async function main(){
     await evalJs(`document.querySelector('#review-appointment').click()`);
     await wait(`document.querySelector('#appointment-status').textContent.includes('could not be verified')`);
     assert.equal(await evalJs(`document.querySelector('#appointment-view').hidden`),true);
+    await wait(`document.querySelector('#close-deal-id')?.value===${JSON.stringify(attachedId)}`);
+    await evalJs(`document.querySelector('#preview-close').click()`);
+    await wait(`document.querySelector('#close-status').textContent.includes('Funding is not ready')`);
+    await evalJs(`document.querySelector('#preview-close').click()`);
+    await wait(`document.querySelector('#close-status').textContent.includes('authority changed')`);
+    assert.equal(await evalJs(`document.querySelector('#close-view').hidden`),true);
+    await evalJs(`document.querySelector('#check-close').click()`);
+    await wait(`document.querySelector('#close-status').textContent.includes('denied')`);
+    assert.match(await evalJs(`document.querySelector('#close-view').textContent`),/bloxStatus": 6/);
+    await enter('byo');
+    await wait(`document.querySelector('#close')?.hidden===false`);
+    await evalJs(`document.querySelector('#close-deal-id').value=${JSON.stringify(attachedId)};document.querySelector('#check-close').click()`);
+    await wait(`document.querySelector('#close-status').textContent.includes('Payout verified')`);
+    assert.match(await evalJs(`document.querySelector('#close-view').textContent`),/payout": "1000000"/);
+    assert.equal(await evalJs(`walletCalls.includes('eth_sendTransaction')`),false);
     await evalJs(`document.querySelector('[value=sandbox]').click()`);
     assert.equal(await evalJs(`document.querySelector('#pairing-step').hidden`),true);
     assert.equal(await evalJs(`document.querySelector('#invoice').hidden && !document.querySelector('#invoice-copy').textContent`),true);
-    console.log('Chromium: original-hash recovery, sandbox fallback, private invoice print and credential export, proof-only attachment, and named appointment recheck.');
+    console.log('Chromium: original-hash recovery, sandbox fallback, private invoice print and export, proof-only attachment, appointment recheck, stale authority, denied and paid close fixtures, and deal-ID recovery after reload.');
   }finally{ws?.close();browser.kill();server.close();}
 }
 
