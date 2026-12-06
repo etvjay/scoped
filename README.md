@@ -31,6 +31,12 @@ flowchart LR
 - **Permission:** ENSv2 names support agent discovery. The [settlement](invoice-financing/InvoiceClose.sol) checks the current delegate, not just the discovery record. The lender's governed Bloxchain account is scoped to the close action.
 - **Settlement:** The demo uses a pinned Uniswap v3 WETH-to-test-USDC route. The exporter gets the exact signed advance, and any excess swap output goes back to the governed lender in the same transaction.
 
+**Uniswap integration pointers for reviewers:**
+
+- Swap execution and surplus return: [`InvoiceClose.sol` `_payout`, lines 111–124](invoice-financing/InvoiceClose.sol#L111-L124). Pulls the bounded WETH input, approves exactly that amount, calls `exactInputSingle` with `amountOutMinimum` set to the signed advance, resets the approval, pays the exporter the exact advance, and returns any surplus to the governed lender in the same transaction.
+- Quote and terms binding: [`InvoiceClose.sol`, lines 101–106](invoice-financing/InvoiceClose.sol#L101-L106). The proof's public signals bind to the signed quote hash, chain, tokens, and advance. The invoice tag and quote nonce are consumed before the swap, so a second close reverts.
+- Route and quote pinning: [`settlement-plan.cjs`, lines 4–8 and 32–40](invoice-financing/public/settlement-plan.cjs#L4-L40). The Sepolia v3 router and quoter addresses, the 0.05% WETH/test-USDC pool, and a quote check that rejects any estimated output below the signed advance.
+
 ## One recorded run
 
 The [wallet-free replay](https://invoice-financing-demo.vercel.app/demo.html) shows a real historical Sepolia run with a synthetic invoice. It does not initiate transactions.
