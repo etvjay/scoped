@@ -11,8 +11,12 @@ The loopback service can recheck completed receipts if the reply was lost.
 After exporter registration, the page now reviews a BYO pairing and
 checks the original settlement deployment hash. Chromium exercised
 sandbox-disabled fallback and pending BYO settlement recovery on the
-loopback fixture. No live transaction was sent. Browser pairing writes,
-invoice issuance, sandbox funding and close are not wired into the page.
+loopback fixture. After a verified pairing, the page issues a synthetic
+invoice, prints a separate review, and offers explicit download of the
+private credential for the local CLI. Chromium verified the print view
+and the download payload on a fixture. Browser pairing writes, quote and
+proof attachment, sandbox funding and close are not wired into the page.
+No live transaction was sent.
 The Railway MCP was not changed; it still returns `Quote expired` for
 `sep-byo-12282750`. Neither mined rehearsal deal may be reused as an
 open offer. A fresh catalog entry and independent live close remain open.

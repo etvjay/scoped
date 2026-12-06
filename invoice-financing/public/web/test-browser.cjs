@@ -12,7 +12,8 @@ async function main(){
   const executable=process.env.CHROMIUM_BIN;
   if(!executable)throw Error('Set CHROMIUM_BIN to a Chromium executable');
   const account=privateKeyToAccount(generatePrivateKey()),hash='0x'+'56'.repeat(32),calls=[];
-  let settled=false;
+  let settled=false, paired=false;
+  const pairingId='0x'+'89'.repeat(32);
   const verify=async ({request,signature})=>assert.equal(
     await recoverTypedDataAddress({...onboardingData(request),signature}),account.address);
   const server=createOnboardingServer({
@@ -35,6 +36,13 @@ async function main(){
     for await(const chunk of req)chunks.push(chunk);
     const {authorization,mode,hash:original,...roles}=JSON.parse(Buffer.concat(chunks));
     await verify({...authorization,request:{...authorization.request,deadline:BigInt(authorization.request.deadline)}});
+    if(req.url==='/participant/issue'){
+      assert.deepEqual(roles,{pairingId,face:'1250000'});
+      assert.equal(mode,undefined);
+      res.writeHead(200,{'Content-Type':'application/json'});
+      return res.end(JSON.stringify({result:{credential:{invoiceId:'95138',business:'52219',face:roles.face,
+        asset:'0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238',s:'803214837'}}}));
+    }
     if(mode==='sandbox'){
       assert.deepEqual(roles,{});
       res.writeHead(409,{'Content-Type':'application/json'});
@@ -46,7 +54,8 @@ async function main(){
     res.writeHead(200,{'Content-Type':'application/json'});
     if(req.url==='/participant/settlement'){
       assert.equal(original,hash);
-      return res.end(JSON.stringify({result:{state:'pending',hash}}));
+      return res.end(JSON.stringify({result:{state:paired?'paired':'pending',hash,pairingId,
+        ...(paired&&{settlement:'0x'+'33'.repeat(20)})}}));
     }
     assert.equal(req.url,'/participant/pair');
     return res.end(JSON.stringify({result:{state:'wallet_review',step:{stage:'deploy_tenant_settlement',from:account.address}}}));
@@ -139,9 +148,30 @@ async function main(){
     await evalJs(`document.querySelector('#settlement-hash').value=${JSON.stringify(hash)};document.querySelector('#check-settlement').click()`);
     await wait(`document.querySelector('#pairing-status').textContent.includes('pending')`);
     assert.equal(await evalJs(`walletCalls.includes('eth_sendTransaction')`),false);
+    paired=true;
+    await evalJs(`document.querySelector('#check-settlement').click()`);
+    await wait(`document.querySelector('#invoice')?.hidden===false`);
+    await evalJs(`document.querySelector('#invoice-face').value='1.25';document.querySelector('#issue-invoice').click()`);
+    await wait(`document.querySelector('#invoice-copy').textContent.includes('1.25 test USDC')`);
+    assert.equal(await evalJs(`document.body.textContent.includes('803214837') || JSON.stringify(localStorage).includes('803214837')`),false);
+    await evalJs(`window.print=()=>{window.printed=true;};document.querySelector('#print-invoice').click()`);
+    assert.equal(await evalJs('window.printed'),true);
+    await evalJs(`URL.createObjectURL=blob=>{window.privateDownload=blob.text();return 'blob:fixture';};
+      HTMLAnchorElement.prototype.click=function(){window.downloadName=this.download;};
+      document.querySelector('#download-credential')?.click()`);
+    assert.deepEqual(await evalJs(`window.privateDownload?.then(text=>({
+      name:window.downloadName, keys:Object.keys(JSON.parse(text).result),
+      face:JSON.parse(text).result.credential.face
+    }))`),{name:'credential.json',keys:['credential'],face:'1250000'});
+    await send('Emulation.setEmulatedMedia',{media:'print'});
+    assert.equal(await evalJs(`getComputedStyle(document.querySelector('#invoice-copy')).display!=='none' &&
+      getComputedStyle(document.querySelector('#pairing')).display==='none' &&
+      getComputedStyle(document.querySelector('#invoice-form')).display==='none'`),true);
+    await send('Emulation.setEmulatedMedia',{media:''});
     await evalJs(`document.querySelector('[value=sandbox]').click()`);
     assert.equal(await evalJs(`document.querySelector('#pairing-step').hidden`),true);
-    console.log('Chromium: signed review, original-hash proxy recovery without duplicate send, sandbox fallback, BYO pairing review and pending settlement recovery without a wallet send.');
+    assert.equal(await evalJs(`document.querySelector('#invoice').hidden && !document.querySelector('#invoice-copy').textContent`),true);
+    console.log('Chromium: original-hash proxy recovery without duplicate send, sandbox fallback, BYO pairing recovery, private invoice print and explicit local credential export.');
   }finally{ws?.close();browser.kill();server.close();}
 }
 

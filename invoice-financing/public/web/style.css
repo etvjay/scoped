@@ -14,3 +14,8 @@ details { margin-top: .75rem; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85rem; }
 .eyebrow { letter-spacing: .14em; color: #a2ffdf; font-weight: 700; font-size: .78rem; }
 .note { color: #c1cce1; font-size: .9rem; }
+@media print {
+  main:has(#invoice-copy:not([hidden])) > :not(#invoice), #invoice > :not(#invoice-copy) { display: none; }
+  :root, #invoice { color: #000; background: #fff; }
+  #invoice-copy { font-size: 11pt; }
+}

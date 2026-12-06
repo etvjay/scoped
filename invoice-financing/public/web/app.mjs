@@ -1,7 +1,7 @@
 import {createWalletFlow} from './wallet.mjs';
 import {createOnboardingFlow} from './onboarding.mjs';
 import {createSubmission} from './submission.mjs';
-import {createParticipantFlow} from './participant.mjs';
+import {createParticipantFlow,invoiceReview} from './participant.mjs';
 
 const provider=window.ethereum, wallet=provider&&createWalletFlow(provider);
 const byId=id=>document.getElementById(id);
@@ -18,12 +18,25 @@ const participant=createParticipantFlow(), pairingPanel=byId('pairing'), pairing
 const pairingControls=byId('pairing-controls'), roles=byId('byo-roles');
 const pairingStatus=byId('pairing-status'), pairingStep=byId('pairing-step'), settlementHash=byId('settlement-hash');
 let pairingSession=0, pairingBusy=false, registered=false;
+const invoicePanel=byId('invoice'), invoiceForm=byId('invoice-form'), invoiceControls=byId('invoice-controls');
+const invoiceStatus=byId('invoice-status'), invoiceCopy=byId('invoice-copy'), printInvoice=byId('print-invoice');
+const downloadCredential=byId('download-credential');
+let pairedId, invoiceBusy=false, privateCredential;
 let review;
 const resetReview=()=>{review=undefined;submitStep.hidden=true;};
+function clearInvoiceCopy(){
+  privateCredential=undefined;downloadCredential.hidden=true;
+  invoiceCopy.hidden=true;invoiceCopy.textContent='';printInvoice.hidden=true;
+}
+function resetInvoice(){
+  pairedId=undefined;invoicePanel.hidden=true;invoiceForm.reset();invoiceStatus.textContent='';
+  clearInvoiceCopy();
+}
 function resetPairing(){
   pairingSession++;
   pairingStep.hidden=true;pairingStep.textContent='';settlementHash.value='';
   pairingStatus.textContent='';
+  resetInvoice();
 }
 const clearOnboarding=()=>{
   session++;authorization=undefined;resetReview();stepView.hidden=true;stepView.textContent='';
@@ -34,6 +47,7 @@ const clearOnboarding=()=>{
 function updateControls(){
   controls.disabled=onboardingBusy||accountView?.state!=='ready'||!accountView.mode;
   pairingControls.disabled=controls.disabled||!registered||pairingBusy;
+  invoiceControls.disabled=pairingControls.disabled||!pairedId||invoiceBusy;
   roles.disabled=roles.hidden=accountView?.mode!=='byo';
 }
 
@@ -137,10 +151,11 @@ labelInput.addEventListener('input',()=>{clearOnboarding();});
 
 async function reviewPairing(action){
   if(pairingControls.disabled)return;
-  const id=pairingSession, {mode,account}=accountView, label=labelInput.value.trim();
+  const id=++pairingSession, {mode,account}=accountView, label=labelInput.value.trim();
   const selected=Object.fromEntries([...roles.querySelectorAll('input')].map(input=>[input.name,input.value.trim()]));
   const original=settlementHash.value.trim();
   pairingBusy=true;updateControls();
+  resetInvoice();
   pairingStep.hidden=true;pairingStep.textContent='';pairingStatus.textContent='Checking pairing…';
   try{
     const auth=Number(authorization?.request.deadline)>Date.now()/1000+10
@@ -159,6 +174,7 @@ async function reviewPairing(action){
       pairingStep.textContent=JSON.stringify({pairingId,step,hash,settlement},null,2);pairingStep.hidden=false;
     }
     if(hash)settlementHash.value=hash;
+    if(state==='paired'&&pairingId){pairedId=pairingId;invoicePanel.hidden=false;}
   }catch(error){
     if(id!==pairingSession)return;
     pairingStatus.textContent=mode==='sandbox'&&error.message==='Sandbox pairing is disabled'
@@ -168,6 +184,39 @@ async function reviewPairing(action){
 pairingForm.addEventListener('submit',event=>{event.preventDefault();void reviewPairing('pair');});
 byId('check-settlement').addEventListener('click',()=>{if(pairingForm.reportValidity())void reviewPairing('settlement');});
 roles.addEventListener('input',resetPairing);
+
+invoiceForm.addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(invoiceControls.disabled)return;
+  const id=pairingSession, pair=pairedId, {account}=accountView;
+  const face=byId('invoice-face').value.trim();
+  invoiceBusy=true;updateControls();
+  clearInvoiceCopy();
+  invoiceStatus.textContent='Requesting a synthetic invoice…';
+  try{
+    const auth=Number(authorization?.request.deadline)>Date.now()/1000+10
+      ?authorization:await onboarding.authorize(account,labelInput.value.trim());
+    if(id!==pairingSession||pair!==pairedId)return;
+    authorization=auth;
+    const {credential}=await participant.issue(auth,pair,face);
+    if(id!==pairingSession||pair!==pairedId)return;
+    invoiceCopy.textContent=invoiceReview(credential);
+    privateCredential=credential;
+    invoiceCopy.hidden=false;printInvoice.hidden=false;downloadCredential.hidden=false;
+    invoiceStatus.textContent='Synthetic invoice issued. Keep the printable copy and credential private.';
+  }catch(error){
+    if(id===pairingSession&&pair===pairedId)invoiceStatus.textContent=error.message||'Invoice is unavailable.';
+  }finally{invoiceBusy=false;updateControls();}
+});
+printInvoice.addEventListener('click',()=>{if(!invoicePanel.hidden&&!invoiceCopy.hidden)window.print();});
+downloadCredential.addEventListener('click',()=>{
+  if(invoicePanel.hidden||!privateCredential)return;
+  const file=new Blob([JSON.stringify({result:{credential:privateCredential}})],{type:'application/json'});
+  const url=URL.createObjectURL(file);
+  const link=document.createElement('a');
+  link.href=url;link.download='credential.json';link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
 
 if(!wallet){
   connect.disabled=true;

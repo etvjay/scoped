@@ -44,7 +44,7 @@
     </form>
     <p id="onboarding-status" role="status">Choose a funding mode to continue.</p>
     <pre id="onboarding-step" hidden></pre>
-    <p class="note">Only exporter proxy steps can be sent from this page, after review in your wallet. Registrar steps require operator approval. This page does not create invoices, reserve funds, or close a deal.</p>
+    <p class="note">Only exporter proxy steps can be sent from this page, after review in your wallet. Registrar steps require operator approval. This page does not reserve funds or close a deal.</p>
   </section>
   <section id="pairing" aria-labelledby="pairing-title" hidden>
     <h2 id="pairing-title">4. Pair the exporter and lender</h2>
@@ -69,6 +69,20 @@
     <p id="pairing-status" role="status"></p>
     <pre id="pairing-step" hidden></pre>
     <p class="note">Pairing review does not send transactions or reserve funds. Check the signer in the review; the lender owner may not be the exporter.</p>
+  </section>
+  <section id="invoice" aria-labelledby="invoice-title" hidden>
+    <h2 id="invoice-title">5. Issue a synthetic invoice</h2>
+    <form id="invoice-form">
+      <fieldset id="invoice-controls">
+        <legend>Sepolia demonstration only</legend>
+        <label>Face value in test USDC <input id="invoice-face" inputmode="decimal" maxlength="21" autocomplete="off" required></label>
+        <button id="issue-invoice" type="submit">Issue invoice</button>
+      </fieldset>
+    </form>
+    <p id="invoice-status" role="status"></p>
+    <pre id="invoice-copy" hidden></pre>
+    <button id="print-invoice" type="button" hidden>Print private copy</button>
+    <button id="download-credential" type="button" hidden>Download private credential for local proof</button>
   </section>
 </main>
 </html>

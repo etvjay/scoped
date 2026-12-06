@@ -69,6 +69,15 @@ BYO option if sandbox is unavailable.
 The Chromium fixture (December 6, 2026, Chromium 158) also observed
 sandbox-disabled fallback, unsigned BYO review, and a pending settlement
 receipt checked with the original hash. It did not use a live wallet or
-verify a mined settlement. Next: connect funding, invoice/print, local
-proof generation, authority and close status. See the
+verify a mined settlement. After a verified pairing, enter a face value in
+test USDC and select **Issue invoice**. **Print private copy** prints only
+the synthetic invoice review, without the issuer signature. **Download private
+credential for local proof** exports the CLI-compatible `credential.json`;
+move it to a private directory and do not share it with an agent. The page
+does not persist the credential in browser storage and clears it when the
+wallet or pairing changes. Chromium checked the print layout and the
+explicit download payload using a fixture.
+
+Next: connect funding, quote and local proof attachment, authority and
+close status. See the
 [release plan](../../../docs/superpowers/plans/2026-12-06-public-invoice-financing.md).
