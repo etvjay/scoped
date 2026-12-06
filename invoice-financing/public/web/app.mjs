@@ -5,8 +5,33 @@ import {createParticipantFlow,invoiceReview} from './participant.mjs';
 
 const provider=window.ethereum, wallet=provider&&createWalletFlow(provider);
 const byId=id=>document.getElementById(id);
+const panels=[byId('financing'),byId('walkthrough')];
+const badges=[byId('live-badge'),byId('replay-badge')];
+const viewLinks=panels.map(panel=>document.querySelector(`#app-nav a[href="#${panel.id}"]`));
+function showView(focus=false){
+  const current=location.hash==='#walkthrough'?1:0;
+  const changed=panels[current].hidden;
+  panels.forEach((panel,index)=>{
+    const active=index===current;
+    panel.hidden=badges[index].hidden=!active;
+    if(active)viewLinks[index].setAttribute('aria-current','page');
+    else viewLinks[index].removeAttribute('aria-current');
+  });
+  if(focus&&changed){
+    const heading=panels[current].querySelector('h1');
+    heading.tabIndex=-1;
+    heading.focus({preventScroll:true});
+    window.scrollTo(0,0);
+  }
+}
+showView();
+window.addEventListener('hashchange',()=>showView(true));
+document.querySelector('.skip').addEventListener('click',event=>{
+  event.preventDefault();
+  byId('main').focus();
+});
 const connect=byId('connect'), switchChain=byId('switch'), modes=byId('modes');
-const walletStatus=byId('wallet-status'), fundingStatus=byId('funding-status');
+const walletStatus=byId('wallet-status'), fundingModeStatus=byId('funding-mode-status'), fundingStatus=byId('funding-status');
 let active=0;
 let accountView, onboardingBusy=false, session=0, authorization;
 const onboarding=provider&&createOnboardingFlow({wallet:provider});
@@ -19,6 +44,36 @@ const settlementSubmission=walletJournal&&createSettlementSubmission(walletJourn
 const mintSubmission=walletJournal&&createMintSubmission(walletJournal);
 const fundingSubmission=walletJournal&&createFundingSubmission(walletJournal);
 const appointmentSubmission=walletJournal&&createAppointmentSubmission(walletJournal);
+const recoveryPanel=byId('wallet-recovery'),recoveryForm=byId('wallet-recovery-form');
+const recoveryHash=byId('wallet-recovery-hash'),recoveryStatus=byId('wallet-recovery-status');
+let recoveryChoice,recoveryBusy=false;
+function updateRecovery(){
+  const account=accountView?.state==='ready'?accountView.account:null;
+  const flow=account&&[fundingSubmission,appointmentSubmission].find(item=>item?.pending({account})?.reviewed);
+  if(account!==recoveryChoice?.account||flow!==recoveryChoice?.flow){
+    recoveryHash.value=flow?.pending({account})?.hash??'';
+  }
+  recoveryChoice=flow?{account,flow}:undefined;
+  recoveryPanel.hidden=!flow;
+  recoveryForm.querySelector('button').disabled=recoveryBusy;
+}
+recoveryForm.addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(!recoveryChoice||recoveryBusy)return;
+  const {account,flow}=recoveryChoice;
+  recoveryBusy=true;updateRecovery();
+  const current=()=>accountView?.account===account&&accountView?.state==='ready';
+  try{
+    const outcome=await flow.recover({account},recoveryHash.value.trim());
+    if(current())recoveryStatus.textContent={
+      unknown:'Original transaction was not found. Do not resend.',
+      pending:'Original transaction is pending. Do not resend.',
+      success:'Original transaction mined successfully. Recheck funding or appointment state.',
+      reverted:'Original transaction reverted. Review the current state before trying again.'
+    }[outcome];
+  }catch(error){if(current())recoveryStatus.textContent=error.message;}
+  finally{recoveryBusy=false;updateControls();}
+});
 const participant=createParticipantFlow(), pairingPanel=byId('pairing'), pairingForm=byId('pairing-form');
 const pairingControls=byId('pairing-controls'), roles=byId('byo-roles');
 const pairingStatus=byId('pairing-status'), pairingStep=byId('pairing-step'), settlementHash=byId('settlement-hash');
@@ -36,6 +91,11 @@ let pairedId, invoiceBusy=false, privateCredential;
 const quotePanel=byId('quote'), quoteForm=byId('quote-form'), quoteControls=byId('quote-controls');
 const quoteStatus=byId('quote-status'), quoteView=byId('quote-view'), proofControls=byId('proof-controls');
 const proofForm=byId('proof-form'), proofFields=byId('proof-fields');
+const generateProof=byId('generate-proof');
+let proofWorker;
+fetch('./proof/manifest.json').then(response=>{
+  if(response.ok&&response.headers.get('content-type')?.startsWith('application/json'))generateProof.hidden=false;
+}).catch(()=>{});
 const appointmentPanel=byId('appointment'), appointmentForm=byId('appointment-form');
 const appointmentFields=byId('appointment-fields'), appointmentStatus=byId('appointment-status'), appointmentView=byId('appointment-view');
 const submitAppointment=byId('submit-appointment');
@@ -56,7 +116,7 @@ function confirmPassedAppointment(result){
     const key=localStorage.key(i);
     if(!key?.startsWith('scoped:sepolia:appointment-pending:'))continue;
     const row=JSON.parse(localStorage.getItem(key));
-    if(row?.hash&&row.agentName!==undefined&&
+    if(row?.hash&&!row.reviewed&&row.agentName!==undefined&&
       (result.state==='appointed'||result.step?.stage!==row.stage)){
       appointmentSubmission.confirm({account:key.slice('scoped:sepolia:appointment-pending:'.length),
         agentName:row.agentName,stage:row.stage},row.hash);
@@ -67,6 +127,7 @@ function clearClose(){
   closeStatus.textContent='';closeView.hidden=true;closeView.textContent='';
 }
 function clearQuoteReview(){
+  proofWorker?.cancel();
   quoteEpoch++;quoteReview=undefined;quoteStatus.textContent='';
   quoteView.hidden=true;quoteView.textContent='';proofControls.hidden=true;proofForm.reset();
   appointmentPanel.hidden=true;appointmentForm.reset();clearAppointment();
@@ -101,6 +162,7 @@ const clearOnboarding=(preserveMint=false)=>{
   status.textContent='Choose a funding mode to continue.';
 };
 function updateControls(){
+  updateRecovery();
   controls.disabled=onboardingBusy||accountView?.state!=='ready'||!accountView.mode;
   pairingControls.disabled=controls.disabled||!registered||pairingBusy;
   invoiceControls.disabled=pairingControls.disabled||!pairedId||invoiceBusy;
@@ -125,7 +187,7 @@ function confirmPassedFunding(dealId,state){
     const key=localStorage.key(i);
     if(!key?.startsWith('scoped:sepolia:funding-pending:'))continue;
     const row=JSON.parse(localStorage.getItem(key));
-    if(row?.hash&&row.fundingKey?.startsWith(dealId+':')){
+    if(row?.hash&&!row.reviewed&&row.fundingKey?.startsWith(dealId+':')){
       const stage=row.fundingKey.slice(dealId.length+1);
       if((stage==='wrap_weth'?'wrap_required':'transfer_required')!==state){
         fundingSubmission.confirm({account:key.slice('scoped:sepolia:funding-pending:'.length),dealId,stage},row.hash);
@@ -144,7 +206,7 @@ function render({state,account,mode}){
   for(const input of modes.querySelectorAll('input'))input.checked=input.value===mode;
   walletStatus.textContent=state==='ready'?`Connected to Sepolia as ${account}.`:
     state==='wrong_network'?'Wrong network. Switch to Sepolia to continue.':'Connect a browser wallet to continue.';
-  fundingStatus.textContent=mode==='sandbox'?'Sandbox selected. No funds have been reserved.':
+  fundingModeStatus.textContent=mode==='sandbox'?'Sandbox selected. No funds have been reserved.':
     mode==='byo'?'Bring your own selected. No funds have moved.':'No mode selected.';
 }
 
@@ -408,13 +470,46 @@ async function readUpload(id,max){
   if(!file||file.size>max)throw Error('Select the requested small JSON file.');
   try{return JSON.parse(await file.text());}catch{throw Error('Select a valid JSON file.');}
 }
+generateProof.addEventListener('click',()=>{
+  if(proofFields.disabled||!quoteReview||!privateCredential)return;
+  const saved=quoteReview,credential=privateCredential,epoch=quoteEpoch;
+  quoteBusy=true;updateControls();
+  quoteStatus.textContent='Generating proof on this device…';
+  void (async()=>{
+    try{
+      saved.localProof=await new Promise((resolve,reject)=>{
+        const worker=new Worker('./proof-worker.js');
+        const finish=(proof)=>{
+          worker.terminate();
+          clearTimeout(timer);
+          proofWorker=undefined;
+          if(proof)resolve(proof);
+          else reject(Error('Could not generate a proof for this quote. Check the terms or use the local CLI.'));
+        };
+        const timer=setTimeout(()=>finish(),120000);
+        proofWorker={cancel:()=>finish()};
+        worker.onmessage=({data})=>finish(data.id===epoch?data.proof:undefined);
+        worker.onerror=()=>finish();
+        worker.postMessage({id:epoch,credential,deal:{asset:credential.asset,business:credential.business,
+          issuerX:credential.issuerX,issuerY:credential.issuerY,advance:saved.result.typed.message.advance,
+          quoteDigest:saved.result.quoteDigest}});
+      });
+      if(epoch===quoteEpoch){
+        byId('proof-file').value='';
+        quoteStatus.textContent='Local proof ready. Add the lender signature to attach it.';
+      }
+    }catch(error){if(epoch===quoteEpoch)quoteStatus.textContent=error.message;}
+    finally{quoteBusy=false;updateControls();}
+  })();
+});
 proofForm.addEventListener('submit',event=>{
   event.preventDefault();
   if(proofFields.disabled||!quoteReview)return;
   const saved=quoteReview;
   quoteStatus.textContent='Checking the proof and lender signature…';
   void withQuoteContext(async({auth,pair,current})=>{
-    const [proof,lenderSignature]=await Promise.all([readUpload('proof-file',4096),readUpload('lender-signature',512)]);
+    const [proof,lenderSignature]=await Promise.all([byId('proof-file').files.length||!saved.localProof
+      ?readUpload('proof-file',4096):saved.localProof,readUpload('lender-signature',512)]);
     if(!current())return;
     const result=await participant.attach(auth,pair,saved.result,saved.dealId,lenderSignature,proof);
     if(!current())return;

@@ -29,6 +29,6 @@ function show(i) {
   heading.focus();
 }
 back.onclick = () => show(step - 1);
-next.onclick = () => step === steps.length - 1 ? location.assign('receipt.html') : show(step + 1);
+next.onclick = () => step === steps.length - 1 ? location.assign(document.querySelector('.fixed-deal a').href) : show(step + 1);
 restart.onclick = () => show(0);
 document.querySelector('#replay-controls').hidden = false;

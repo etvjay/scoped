@@ -9,10 +9,16 @@ const {onboardingData}=require('../onboarding.cjs');
 const {createOnboardingServer}=require('../onboarding-http.cjs');
 const {planGovernedMint}=require('../governed-provision.cjs');
 const {planDiscoveryRecords}=require('../discovery-plan.cjs');
+const {createDemoIssuer}=require('../credential.cjs');
 
 async function main(){
   const executable=process.env.CHROMIUM_BIN;
   if(!executable)throw Error('Set CHROMIUM_BIN to a Chromium executable');
+  const proofDir=process.env.INVOICE_PROOF_DIR;
+  const issuer=proofDir&&await createDemoIssuer(Buffer.alloc(32,12));
+  const asset='0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238';
+  const credential=issuer?Object.fromEntries(Object.entries(issuer.issue({business:52219n,asset,face:1250000n}))
+    .map(([key,value])=>[key,String(value)])):{invoiceId:'95138',business:'52219',face:'1250000',asset,s:'803214837'};
   const account=privateKeyToAccount(generatePrivateKey()),hash='0x'+'56'.repeat(32),calls=[];
   const byo={lenderOwner:'0x'+'44'.repeat(20),lenderAgent:'0x'+'11'.repeat(20),broadcaster:'0x'+'22'.repeat(20),recovery:'0x'+'33'.repeat(20)};
   let settled=false, paired=false;
@@ -49,7 +55,7 @@ async function main(){
       calls.push('receipt');
       return {state:settled?'success':'pending',hash};
     }
-  },{serveWeb:true,participant:async(req,res)=>{
+  },{serveWeb:true,proofDir,participant:async(req,res)=>{
     const chunks=[];
     for await(const chunk of req)chunks.push(chunk);
     const {authorization,mode,hash:original,...roles}=JSON.parse(Buffer.concat(chunks));
@@ -58,8 +64,7 @@ async function main(){
       assert.deepEqual(roles,{pairingId,face:'1250000'});
       assert.equal(mode,undefined);
       res.writeHead(200,{'Content-Type':'application/json'});
-      return res.end(JSON.stringify({result:{credential:{invoiceId:'95138',business:'52219',face:roles.face,
-        asset:'0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238',s:'803214837'}}}));
+      return res.end(JSON.stringify({result:{credential}}));
     }
     if(req.url==='/participant/quote'){
       assert.equal(roles.pairingId,pairingId);
@@ -76,6 +81,8 @@ async function main(){
       assert.deepEqual(Object.keys(roles).sort(),['dealId','lenderSignature','pairingId','proof','terms']);
       assert.deepEqual(roles.terms,reviewedTerms);
       assert.deepEqual(Object.keys(roles.proof).sort(),['a','b','c','signals']);
+      if(proofDir)assert.deepEqual(roles.proof.signals.slice(2,7),
+        [credential.issuerX,credential.issuerY,'52219',String(BigInt(asset)),'1000000']);
       res.writeHead(200,{'Content-Type':'application/json'});
       return res.end(JSON.stringify({result:{dealId:roles.dealId,quoteDigest}}));
     }
@@ -147,7 +154,7 @@ async function main(){
     }}}));
   }});
   server.listen(0,'127.0.0.1');await once(server,'listening');
-  const browser=spawn(executable,['--no-sandbox','--remote-debugging-port=0','about:blank'],{stdio:['ignore','ignore','pipe']});
+  const browser=spawn(executable,['--headless','--no-sandbox','--remote-debugging-port=0','about:blank'],{stdio:['ignore','ignore','pipe']});
   let ws;
   try{
     const endpoint=await new Promise((resolve,reject)=>{
@@ -180,8 +187,9 @@ async function main(){
       assert.ok(!result.exceptionDetails,result.exceptionDetails?.exception?.description);
       return result.result.value;
     };
-    const wait=async expression=>{
-      for(let i=0;i<60;i++){if(await evalJs(expression))return;await delay(40);}
+    const wait=async (expression,timeout=2400)=>{
+      const deadline=Date.now()+timeout;
+      do{if(await evalJs(expression))return;await delay(40);}while(Date.now()<deadline);
       throw Error(`Browser state not reached: ${expression}`);
     };
     await send('Page.enable');
@@ -189,6 +197,8 @@ async function main(){
       window.walletCalls=[];
       let chain='0x1',connected=${JSON.stringify(account.address)};
       const listeners={};
+      const mined={};
+      const blockHash='0x'+'15'.repeat(32);
       window.switchFixtureWallet=next=>{connected=next;listeners.accountsChanged?.([next]);};
       window.ethereum={on:(event,handler)=>{listeners[event]=handler;},request:async({method,params})=>{
         walletCalls.push(method);
@@ -196,12 +206,20 @@ async function main(){
         if(method==='wallet_switchEthereumChain'){chain=params[0].chainId;return null;}
         if(method==='eth_getTransactionCount')return '0x7';
         if(['eth_accounts','eth_requestAccounts'].includes(method))return [connected];
+        if(method==='eth_getTransactionByHash')return mined[params[0]]??null;
+        if(method==='eth_getTransactionReceipt'){
+          const tx=mined[params[0]];
+          return tx?{transactionHash:tx.hash,from:tx.from,to:tx.to,blockHash,status:'0x1'}:null;
+        }
         if(method==='eth_signTypedData_v4')return new Promise(resolve=>{window.typed=JSON.parse(params[1]);window.finish=resolve;});
         if(method==='eth_sendTransaction'){
           window.transaction=params[0];
           if(params[0].data.startsWith('0x38c1cb58'))return ${JSON.stringify(mintHash)};
-          if(params[0].data.startsWith('0xa9059cbb'))return ${JSON.stringify(fundingHash)};
-          if(params[0].data.startsWith('0xc7279f88'))return ${JSON.stringify(appointmentHash)};
+          if(params[0].data.startsWith('0xa9059cbb')||params[0].data.startsWith('0xc7279f88')){
+            const hash=params[0].data.startsWith('0xa9059cbb')?${JSON.stringify(fundingHash)}:${JSON.stringify(appointmentHash)};
+            mined[hash]={...params[0],hash,input:params[0].data,blockHash,chainId:chain};
+            throw Error('Wallet transport lost the response after sending');
+          }
           return params[0].to?${JSON.stringify(hash)}:${JSON.stringify(deploymentHash)};
         }
         throw Error(method);
@@ -322,7 +340,13 @@ async function main(){
     };window.setProof(true)`);
     await wait(`document.querySelector('#quote-status').textContent.includes('public proof.json')`);
     assert.equal(attached,0);
-    await evalJs('window.setProof(false)');
+    if(proofDir){
+      await evalJs(`document.querySelector('#generate-proof').click()`);
+      await wait(`/Local proof ready|Could not generate a proof/.test(document.querySelector('#quote-status').textContent)`,20000);
+      assert.match(await evalJs(`document.querySelector('#quote-status').textContent`),/Local proof ready/);
+      assert.equal(await evalJs(`document.querySelector('#proof-file').files.length`),0);
+      await evalJs(`document.querySelector('#attach-proof').click()`);
+    }else await evalJs('window.setProof(false)');
     await wait(`document.querySelector('#quote-status').textContent.includes('Proof verified')`);
     assert.equal(attached,1);
     await evalJs(`window.privateDownload=undefined;document.querySelector('#download-agent-handoff')?.click()`);
@@ -334,10 +358,13 @@ async function main(){
     await wait(`document.querySelector('#appointment-view').textContent.includes('set_agent_pointer')`);
     assert.equal(await evalJs(`document.querySelector('#submit-appointment')?.hidden`),false);
     await evalJs(`document.querySelector('#submit-appointment').click()`);
-    await wait(`document.querySelector('#appointment-status').textContent.includes('Submitted')`);
+    await wait(`document.querySelector('#appointment-status').textContent.includes('outcome unknown')`);
     assert.equal(await evalJs(`window.transaction.to===${JSON.stringify(appointmentResolver)} &&
       window.transaction.data.startsWith('0xc7279f88') && window.transaction.value==='0x0' &&
       window.transaction.from===${JSON.stringify(account.address)}`),true);
+    await evalJs(`document.querySelector('#wallet-recovery-hash').value=${JSON.stringify(appointmentHash)};
+      document.querySelector('#wallet-recovery-form button').click()`);
+    await wait(`document.querySelector('#wallet-recovery-status').textContent.includes('mined successfully')`);
     await evalJs(`document.querySelector('#review-appointment').click()`);
     await wait(`document.querySelector('#appointment-status').textContent.includes('Appointment verified')`);
     assert.equal(await evalJs(`document.querySelector('#appointment-view').textContent.includes('https://example.com/mcp') &&
@@ -361,6 +388,9 @@ async function main(){
     assert.equal(await evalJs(`window.transaction.from===${JSON.stringify(byo.lenderOwner)} &&
       window.transaction.to==='0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14' &&
       window.transaction.data.startsWith('0xa9059cbb') && window.transaction.value==='0x0'`),true);
+    await evalJs(`document.querySelector('#wallet-recovery-hash').value=${JSON.stringify(fundingHash)};
+      document.querySelector('#wallet-recovery-form button').click()`);
+    await wait(`document.querySelector('#wallet-recovery-status').textContent.includes('mined successfully')`);
     fundingSent=true;
     await enter('byo');
     await wait(`!document.querySelector('#close').hidden`);

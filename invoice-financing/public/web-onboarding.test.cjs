@@ -34,7 +34,18 @@ test('the opt-in preview serves only the browser files and existing onboarding r
   server.listen(0,'127.0.0.1');await once(server,'listening');
   t.after(()=>new Promise(resolve=>server.close(resolve)));
   const url=`http://127.0.0.1:${server.address().port}`;
-  assert.match(await (await fetch(url)).text(),/Exporter name/);
+  const page=await fetch(url);
+  const html=await page.text();
+  assert.match(html,/Exporter name/);
+  assert.match(html,/<html lang="en" data-theme="dark">/);
+  assert.match(html,/<aside class="sidebar">/);
+  assert.match(html,/<main id="main" tabindex="-1" class="workspace">/);
+  assert.match(html,/href="styles.css"/);
+  assert.match(html,/src="theme.js"/);
+  assert.match(page.headers.get('Content-Security-Policy'),/font-src 'self'/);
+  for(const asset of ['styles.css','site.css','theme.js','site.js','style.css','vendor/Geist.woff2','vendor/GeistMono.woff2']){
+    assert.equal((await fetch(url+'/'+asset)).status,200,asset);
+  }
   const script=await fetch(url+'/onboarding.mjs');
   assert.match(script.headers.get('Content-Type'),/javascript/);
   assert.match(script.headers.get('Content-Security-Policy'),/connect-src 'self'/);

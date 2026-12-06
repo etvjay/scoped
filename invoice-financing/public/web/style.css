@@ -1,21 +1,44 @@
-:root { color-scheme: dark; font: 17px/1.55 system-ui, sans-serif; background: #131a25; color: #f2f5ff; }
-body { margin: 0; }
-main { max-width: 45rem; padding: 2rem 1rem 4rem; margin: auto; }
-h1 { font-size: clamp(2.4rem, 9vw, 4rem); line-height: 1.05; margin: .4em 0; letter-spacing: -.045em; }
-h2 { margin-top: 0; }
-a { color: #a2ffdf; }
-section { margin-top: 1.25rem; padding: 1rem 1.25rem; background: #1f2938; border-radius: .75rem; }
-button { border: 1px solid #a2ffdf; background: #a2ffdf; color: #102318; border-radius: .4rem; padding: .45rem .8rem; font: inherit; }
-button:disabled { opacity: .55; }
-:focus-visible { outline: 3px solid #f9cb83; outline-offset: 3px; }
-label { display: block; margin: .25rem 0; }
-input:not([type="radio"]) { font: inherit; max-width: 100%; box-sizing: border-box; }
-details { margin-top: .75rem; }
-pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85rem; }
-.eyebrow { letter-spacing: .14em; color: #a2ffdf; font-weight: 700; font-size: .78rem; }
-.note { color: #c1cce1; font-size: .9rem; }
+.live-flow > section {
+  margin-block: 14px; padding: clamp(16px, 3vw, 28px); background: var(--card);
+  border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow-sm);
+}
+.live-flow h2 { font-size: clamp(23px, 3vw, 34px); margin-bottom: 12px; }
+.funding-guide {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 10px;
+}
+.funding-guide > div { padding: 14px; border: 1px solid var(--line2); border-radius: 14px; }
+.funding-guide h3 { margin-bottom: 6px; font-size: 19px; }
+#financing:not([data-sandbox-unconfigured]) .sandbox-unconfigured { display: none; }
+.live-flow fieldset {
+  min-inline-size: 0; margin: 12px 0; padding: 12px;
+  border: 1px solid var(--line2); border-radius: 14px;
+}
+.live-flow legend, .live-flow .note { color: var(--ink2); font-size: 13px; }
+.live-flow label { display: block; margin-block: 8px; }
+.live-flow input:not([type="radio"]) {
+  display: block; inline-size: min(100%, 32rem); min-height: 44px; margin-top: 5px; padding: 8px 12px;
+  border: 1px solid var(--line2); border-radius: 11px; background: var(--float); color: var(--ink); font: inherit;
+}
+.live-flow input[type="radio"] { accent-color: var(--primary); }
+.live-flow .button { margin-block: 4px; max-inline-size: 100%; white-space: normal; }
+.live-flow :is(.button, input):disabled { cursor: default; opacity: .6; }
+.live-flow .button:not(.primary):disabled:hover { background: var(--card); }
+.live-flow details { margin-top: 12px; }
+.live-flow summary { cursor: pointer; }
+.live-flow [role="status"]:not(:empty), .live-flow .note { margin-top: 10px; overflow-wrap: anywhere; }
+.live-flow pre {
+  padding: 12px; background: var(--float); border-radius: 14px;
+  white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.5 var(--mono);
+}
 @media print {
-  main:has(#invoice-copy:not([hidden])) > :not(#invoice), #invoice > :not(#invoice-copy) { display: none; }
-  :root, #invoice { color: #000; background: #fff; }
+  .app:has(#financing:not([hidden]) #invoice-copy:not([hidden])) { display: block; }
+  .app:has(#financing:not([hidden]) #invoice-copy:not([hidden])) > :not(main),
+  .workspace:has(#financing:not([hidden]) #invoice-copy:not([hidden])) > :not(#financing),
+  .live-flow:has(#invoice-copy:not([hidden])) > :not(#invoice),
+  #invoice:has(#invoice-copy:not([hidden])) > :not(#invoice-copy) { display: none; }
+  .app:has(#financing:not([hidden]) #invoice-copy:not([hidden])), .workspace:has(#financing:not([hidden]) #invoice-copy:not([hidden])),
+  .live-flow #invoice:has(#invoice-copy:not([hidden])), #invoice-copy:not([hidden]) {
+    color: #000; background: #fff; border: 0; box-shadow: none; margin: 0; padding: 0;
+  }
   #invoice-copy { font-size: 11pt; }
 }

@@ -1,5 +1,276 @@
 # Handoff: Public Sepolia invoice financing — Stage B in progress
 
+**Public read-only release (2026-12-06T22:10:17Z):** The [public site](https://invoice-financing-demo.vercel.app/)
+now includes the updated landing, [read-only workspace](https://invoice-financing-demo.vercel.app/workspace.html),
+[interactive replay](https://invoice-financing-demo.vercel.app/demo.html), and
+[historical receipt](https://invoice-financing-demo.vercel.app/receipt.html).
+The workspace explains Sandbox and Bring your own funding but has no wallet,
+invoice submission, or payout controls. This is a static web deployment,
+not a contract deployment. No Sepolia transaction was sent.
+
+- [Active Vercel deployment](https://vercel.com/jaydearcadians-projects/invoice-financing-demo/8SXToBVUCYh7z5pH9tVchQaDqTBD)
+  (`dpl_8SXToBVUCYh7z5pH9tVchQaDqTBD`); previous production
+  [rollback deployment](https://vercel.com/jaydearcadians-projects/invoice-financing-demo/Le3GsXFQPd4ocGFQcj7XbKV11ZH7)
+  (`dpl_Le3GsXFQPd4ocGFQcj7XbKV11ZH7`). Built with Node 24.19.0
+  from release worktree base `2758047` plus uncommitted UI changes.
+  Rebuild with `SCOPED_PUBLIC_READ_ONLY=1 node invoice-financing/ui/build.cjs "$STAGE/.vercel/output/static"`
+  in a **fresh** staging directory and put `{"version":3}` in
+  `$STAGE/.vercel/output/config.json`. The audited upload had 16 static
+  files, no functions, no rewrites, and no repository source or environment
+  files. Vercel CLI 68.6.0 uploaded it with `deploy --prebuilt --prod --skip-domain`,
+  then `promote` activated the public domain. Do not use the repository-root
+  Vercel proxy configuration for this release.
+- Anonymous production GETs returned 200 and matched all 16 audited files
+  byte for byte. `/api/workspace`, `/participant/pair`, `/onboarding/next`,
+  `/app.mjs`, `/wallet.mjs`, `/proof/manifest.json`, and `/proof-worker.js`
+  each returned 404. The previous protected Preview returned 302, the VPS
+  returned 403, and GET on the unchanged MCP endpoint returned 405.
+  The short-lived development OIDC token returned 403 against the unpromoted
+  production candidate; the byte check ran anonymously after promotion.
+- `npm test` passed 2/2. The default loopback Chromium suite passed 5/5.
+  The public Chromium suite (`INVOICE_UI_TEST_URL=https://invoice-financing-demo.vercel.app/
+  node --test invoice-financing/ui/read-only-browser.test.cjs`) passed 5/5
+  on Chromium 158.0.8127.88. It covered both themes at 390 and 1440 px,
+  keyboard navigation, Back/Forward with the same sidebar, direct walkthrough
+  links, the recorded no-payout outcome and receipt, and the no-JavaScript
+  receipt path. It found no axe violations in the tested workspace and
+  walkthrough states and no wallet access or client API requests.
+  Screenshots: `invoice-financing/ui/dist/public-release-review/`.
+- The wallet-enabled release is still gated on browser-to-fork payouts
+  for both funding modes and exact hosted transaction approval. No branch
+  was pushed or merged.
+
+**Hosted rehearsal and production preflight (2026-12-06T21:57:37Z):** The VPS
+workspace service is active. The protected Preview still requires
+authentication (302), the VPS rejects anonymous traffic (403), and
+the public replay returns 200. The running service configuration has
+no Sandbox roles or budget and no registrar approvals. The
+[workspace runbook](invoice-financing/public/docs/workspace-hosting.md)
+now records the proposed single-deal Sandbox configuration, exact
+transaction review requirements, and the staging edge-policy checks.
+No edge rule or signer was installed. No transaction was sent, and the
+Preview was not promoted. The browser-to-fork payout gate for both
+funding paths remains open. Fresh onboarding, participant funding,
+and proxy checks passed 8/8; these check guards, not payouts.
+
+**Landing context from the GitHub README (2026-12-06T21:43:32Z):**
+The [protected Preview](https://invoice-financing-demo-cd0mdlz6t-jaydearcadians-projects.vercel.app)
+leads with delegating work without handing over sensitive records or
+granting broad wallet permission. Invoice financing is the first example.
+The landing follows one signed offer through the proof, the separate
+permission check, and the exact payout. It names the issuer and public
+settlement boundaries, and connects the recorded old-agent denial and
+replacement's 1 test USDC payout to the existing receipt.
+[Vercel deployment](https://vercel.com/jaydearcadians-projects/invoice-financing-demo/CrXWPJ9PSXiNXgKT8EW4crkAGsPU).
+`npm test` passed; `node --test invoice-financing/ui/browser.test.cjs`
+passed 5/5 against a loopback build. The protected browser check
+(`node invoice-financing/ui/workspace-design-browser.test.cjs` with
+`SCOPED_DESIGN_PREVIEW` and a short-lived OIDC token on stdin) passed 2/2
+at 390px and 1440px. Screenshots: `invoice-financing/ui/dist/context-review/`.
+Production returned 200 and the anonymous Preview returned 302.
+This deployment did not change the VPS, wallet flow, or chain state.
+
+**Separate problem and privacy sections (2026-12-06T21:27:24Z):**
+The [protected Preview](https://invoice-financing-demo-qroyikzhp-jaydearcadians-projects.vercel.app)
+uses the [Wrackline landing](https://wrackline-rosy.vercel.app/landing/) as a
+structural reference. The problem, invoice example, privacy boundaries,
+and agent replacement each get their own section. Privacy distinguishes
+the quote and proof the agent sees, the details the issuer attests to,
+and the public Sepolia payout. The wallet and VPS were not changed.
+[Vercel deployment](https://vercel.com/jaydearcadians-projects/invoice-financing-demo/3nGw6hzsLWL6J3HZAp8bx9T6GAJJ).
+The local build and Chromium suite passed (5/5 browser cases). The
+protected Preview browser check passed at 390px and 1440px, including
+accessibility, no horizontal overflow, and the workspace and replay
+fixture. Production returned 200 and anonymous Preview returned 302.
+Screenshots: `invoice-financing/ui/dist/privacy-review/`.
+
+**Landing copy and funding guide (2026-12-06T21:20:21Z):**
+The [protected Preview](https://invoice-financing-demo-gmmmj0fe2-jaydearcadians-projects.vercel.app)
+explains the delegation problem, invoice-financing use case, and why
+Scoped checks the proof separately from the agent's permission. It links
+to the recorded transaction receipt. The workspace compares Sandbox
+and Bring your own before wallet connection, explains the shared
+Sepolia gas requirement, and reports that this workspace has no
+Sandbox funding configured. No funding configuration or wallet
+behavior changed. The `better-writing` skill was installed and used.
+
+A 16-file allowlisted Preview upload (173,349 bytes) passed the Vercel
+dry run. The [deployment](https://vercel.com/jaydearcadians-projects/invoice-financing-demo/81pMT18VgQpSsMsY9ZHP9E73vgjE)
+is Preview-only and still protected. The VPS retained the same four
+SQLite files and permissions after restart. Rollback copy:
+`/tmp/scoped-funding-copy-backup.9Tu2oF`. No production deployment
+or Sepolia write. Chromium checked the final Preview on mobile (390px)
+and desktop (1440px), including axe checks, the guide before wallet
+connection, and the wallet and walkthrough fixtures (2/2).
+Command: `node invoice-financing/ui/workspace-design-browser.test.cjs`
+with `SCOPED_DESIGN_PREVIEW` and the short-lived Preview OIDC token on
+stdin. Screenshots: `invoice-financing/ui/dist/copy-review/`.
+
+**Recorded walkthrough stays in the workspace (2026-12-06T21:13:41Z):**
+The [protected walkthrough](https://invoice-financing-demo-aoedtqyso-jaydearcadians-projects.vercel.app/workspace.html#walkthrough)
+switches only the main content. Neither the sidebar nor the connected
+wallet form is recreated. The public replay and receipt remain separate.
+`node invoice-financing/ui/workspace-design-browser.test.cjs` reproduced
+the unwanted `/demo.html` navigation at both widths, then passed 2/2
+locally and 2/2 against the updated protected preview. The check covers
+the exact click, sidebar DOM identity, wallet draft and funding choice,
+Back/Forward, a fresh deep link, and stepping through the recorded outcome.
+The full local wallet fixture also passed. The VPS restarted with the same
+four database files and permissions. No new Vercel deployment or chain
+write. Rollback copy: `/tmp/scoped-walkthrough-backup.qROv3o`.
+
+**Original in-app design restored in the protected preview (2026-12-06T21:08:52Z):**
+[Start on Sepolia](https://invoice-financing-demo-aoedtqyso-jaydearcadians-projects.vercel.app/workspace.html)
+now renders the same sidebar, Geist fonts, light/dark palette, moon art,
+and controls as the original [in-app replay](https://invoice-financing-demo.vercel.app/demo.html).
+The existing live forms are rendered as content in the shared shell. Only
+four VPS rendering files changed; the same Vercel deployment, production
+replay, wallet logic and MCP remain in place. The service restarted using
+the same four SQLite files and permissions. Rollback copy:
+`/tmp/scoped-preview-ui-backup.WIpOzf`.
+
+`node invoice-financing/ui/workspace-design-browser.test.cjs` passed 2/2
+locally and 2/2 against the protected preview using `SCOPED_DESIGN_PREVIEW`
+and the same project's short-lived OIDC token on stdin. Chromium compared
+the live workspace against the original at 390px and 1440px in both themes,
+and exercised sidebar collapse, keyboard skip, theme persistence,
+no-wallet guidance, the fixture wallet's network switch and both funding
+choices. No axe violations, overflow, or page errors were observed in the
+hosted check. Captures are under `invoice-financing/ui/dist/design-review/`.
+The focused HTTP, wallet, build and proxy suite passed 13/13, and
+`CHROMIUM_BIN=/snap/bin/chromium INVOICE_PROOF_DIR=/tmp/tmp.4jSFebpuf9/proof
+node invoice-financing/public/web/test-browser.cjs` passed the full local
+wallet fixture. This update did not exercise live payouts or send chain
+transactions. Production replay returned 200; anonymous Preview and direct
+VPS requests remained protected (302 and 403).
+
+**Protected Vercel Preview connected (2026-12-06T21:02:04Z):**
+[Open the preview](https://invoice-financing-demo-aoedtqyso-jaydearcadians-projects.vercel.app)
+with Vercel project access. [Deployment details](https://vercel.com/jaydearcadians-projects/invoice-financing-demo/Boo7UGpEtT2ydSgagJ17qJXYtTxr).
+Deployed the allowlisted frontend and proxy snapshot from release worktree
+base `2758047` with Vercel CLI 68.6.0, `--environment preview`, and a
+Preview-only sensitive proxy token. Deployment Protection stayed on.
+With the same project's short-lived OIDC credential, landing, workspace,
+manifest, WASM (3,322,893 bytes) and zkey (5,386,560 bytes) returned 200.
+Both binary SHA-256 digests matched `ui/prepare-proof-assets.cjs`.
+An empty same-origin participant POST reached the VPS and returned 400;
+missing and foreign Origin each returned 403. Without Vercel credentials,
+the preview returned 302 to authentication; direct unauthenticated VPS
+returned 403 and the existing production site returned 200.
+Playwright Core opened the protected landing, followed Start on Sepolia,
+observed no-wallet guidance and the disabled connect button, then connected
+an injected Sepolia fixture wallet and observed the chain check. The
+browser got the expected 400 from the API and recorded no page errors.
+No wallet signatures, chain writes, or payouts were exercised. No push,
+merge, production alias change, or MCP change. Both fresh browser-to-fork
+payouts and the public abuse-control review remain release gates.
+
+**Vercel preview prepared, not deployed (2026-12-06T20:56:07Z):** The proxy
+validates the exact preview deployment origin and forwards the configured
+backend origin on the authenticated hop. The local proxy and static build
+checks passed (3/3). Vercel CLI 68.6.0 listed no existing Preview variables
+for `jaydearcadians-projects/invoice-financing-demo`. The deployment dry
+run reviewed 15 files (171,260 bytes) in
+`/tmp/scoped-vercel-preview.YAJlLZ`, with a dependency-free Node 24.x
+package and no credentials, proofs, or backend state in the upload.
+Reproduce with `vercel deploy --dry --environment preview --project
+invoice-financing-demo --scope jaydearcadians-projects --json` from that
+directory. Actual preview deployment, hosted browser checks, large proof
+asset delivery, and both browser-to-fork payout paths remain unverified.
+
+**VPS HTTPS route verified:** The dedicated backend serves HTTPS and the
+Node process binds only to loopback. TLS verified with normal certificate
+validation; the direct request and wrong-origin POST returned 403, while
+the authenticated workspace and proof manifest returned 200. The existing
+VPS site still returned 200. The proxy credential lives only in a protected
+local environment file; no Vercel environment or deployment was changed.
+The public frontend is not yet connected, and neither payout path has been
+verified end to end through the browser.
+
+**VPS staging:** The workspace service is enabled and running with
+restricted access to its persistent state.
+The workspace and pinned proof manifest returned 200; a foreign browser
+Origin returned 403. The service restarted and reopened the same four
+database files. It uses a dedicated synthetic issuer with no registrar,
+treasury, or close signing keys. Caddy, Vercel, and Railway were not
+changed. Public HTTPS routing and fresh browser payout verification remain open.
+
+**Local hosting account preflight:** The authenticated Railway CLI
+identified the existing `sepolia-invoice-mcp` project's production
+environment. Its only service is the read-only `invoice-mcp`; do not
+replace it with the workspace. No local Vercel project link was found.
+A local Vercel-mode build generated the correct `workspace.html` link
+and the local rewrite targets the workspace proxy. No hosting
+resources were modified.
+
+The missing browser-to-fork step is not a Vercel routing issue:
+the workspace reports `policy_required` for an unconfigured lender
+and `sandbox_approval_required` for an unreserved Sandbox deal.
+The browser has no operator submit endpoint. The acceptance harness
+must run the real exact-approval operator path against the same local
+fork before checking the payout in the browser. Do not substitute
+the fixture's paid response or expose the public catalog as a signer.
+
+**Hosting preflight, local:** The dedicated `railway.workspace.json` uses
+the pinned TenantClose build, which compiled from source with Solidity
+0.8.28. The hosted backend caps proxied POSTs at 60 per minute per
+process and returns `429` with `Retry-After`. The 21-test routing and
+SQLite suite passed, including reopening onboarding, pairing, sandbox
+funding and close state. Chromium passed the wallet fixture. This is
+local evidence, not a Railway volume restart or a fresh browser payout.
+Vercel authorization and a separate Railway target are not verified.
+No hosted service was created or updated.
+
+**Hosted workspace routing, local only:** Added the Vercel routing
+adapter and explicit authenticated Railway backend mode. The frontend
+forwards only known routes to one configured upstream; the backend
+rejects direct unauthenticated requests. The local integration test
+streams the workspace through the proxy and sends a participant request
+to the guarded backend. See [hosting setup and release gates](invoice-financing/public/docs/workspace-hosting.md).
+No Vercel or Railway deployment was created. Persistent hosted packaging,
+public request limits and both complete browser-to-fork payouts remain
+release gates. No push or merge.
+
+**Playwright original-hash recovery, 2026-12-06 UTC:** Funding and
+appointment now save the reviewed transaction before prompting the
+wallet. The original signer can paste the hash after a lost response
+or reload. The browser checks signer, target, calldata, value, nonce
+and mined receipt before clearing a new journal entry. The full
+Chromium fixture lost both responses and recovered both. A separate
+Playwright run recovered an actual WETH wrap on a local Sepolia fork,
+with a 0.0001 WETH balance increase and one send. See the
+[reproduction and fork receipt](evidence/scoped-wallet-recovery.md).
+This covers the recovery regression, not a fresh browser-to-fork
+invoice payout in both modes. No public chain write or release action.
+
+**Release verification checkpoint, 2026-12-06 20:20 UTC:**
+[Commands and results](evidence/scoped-release-checkpoint.md): 11 pinned
+Sepolia fork tests passed, including fresh BYO and Sandbox contract
+tenants after rotation. The loopback Chromium fixture and 17 operator
+tests passed; separately launched agent CLI processes with no inherited
+operator credentials proved the fixture rotation flow. The live public
+MCP still lists four read tools and returns `Quote expired` for the
+historical BYO preview. The deployed historical verifier matched the
+compiled runtime and accepted the original proof. The browser and fork
+checks were separate, so fresh end-to-end browser settlement is still
+unverified. Funding and appointment recovery after a wallet response
+with no hash still require work. The public operator service is not
+deployed. Nothing was pushed, merged, or written to Sepolia.
+
+**Product landing and loopback browser proof, 2026-12-06 UTC:** In
+`scoped/self-serve-release` (base `2758047`), the rebuilt landing explains
+proof versus permission, links to a clearly labelled static workspace
+fallback, and keeps the replay and receipt wallet-free. The optional
+loopback prover serves only digest-pinned reference assets. Chromium
+generated a Groth16 proof at the 80% cap, rejected an over-cap advance
+and changed issuer binding, and sent no witness over the network. A
+separate verification rejected the proof against changed quote signals.
+The wallet fixture also clicked **Generate proof on this device** and
+attached only the public proof with the lender signature. See
+[local commands and limitations](evidence/scoped-local-browser-proof.md).
+This does not verify a fresh end-to-end browser settlement or authorize
+a Sepolia broadcast. The worktree is not hosted, pushed, or merged.
+
 **Fresh profile staged end-to-end; BYO close `Denied()` root-caused (2026-12-06 20:00 UTC):**
 Every fresh-profile chain step for the scoped self-serve release is now
 mined and verified on two RPC providers (full hashes in

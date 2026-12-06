@@ -7,7 +7,7 @@ Invoice financing is the first test. A business seeks an advance without sharing
 > Give the agent proof of what it needs to know and permission to do only what it needs to do.
 
 **Chain:** Ethereum Sepolia (11155111), test tokens only  
-**Start here:** [Site](https://invoice-financing-demo.vercel.app/) · [Recorded demo](https://invoice-financing-demo.vercel.app/demo.html) · [Transaction receipt](https://invoice-financing-demo.vercel.app/receipt.html)
+**Start here:** [Hosted replay site](https://invoice-financing-demo.vercel.app/) · [Recorded demo](https://invoice-financing-demo.vercel.app/demo.html) · [Transaction receipt](https://invoice-financing-demo.vercel.app/receipt.html) · [Local Sepolia workspace](invoice-financing/public/web/README.md)
 
 ## The problem
 
@@ -60,8 +60,10 @@ Open [the local site](http://127.0.0.1:8123/). This checks the replay build and 
 | Status | Scope |
 | --- | --- |
 | Recorded on Sepolia | Agent replacement, denied old acceptance, and exact replacement payout in the reference run. |
-| Hosted | Static replay and receipt on Vercel; a separate read-only deal-discovery MCP. The newer exporter checkpoint is separate from the historical payout. |
-| Not demonstrated | A fresh public-tenant payout, mainnet use, real credit decisions, or proof that an invoice is genuine. The issuer sees the underlying data; settlement amounts and addresses are public. |
+| Later recorded payouts | [Bring Your Own](evidence/public-invoice-byo-close-rehearsal.md) and [Sandbox](evidence/public-invoice-sandbox-rotation-staging.md) each paid 1 test USDC on Sepolia. These are evidence, not open deals. |
+| Hosted | Static replay and receipt on Vercel, and a separate read-only deal-discovery MCP. Neither hosts the self-serve settlement flow. |
+| Local browser workspace | Same-origin loopback preview with wallet review, synthetic invoice issuance, on-device proving when the reference assets are configured, and recovery by original hash. Browser fixtures are not live payouts. |
+| Not demonstrated | A fresh end-to-end run in the hosted browser, mainnet use, real credit decisions, invoice authenticity, legal assignment, or global duplicate-financing protection. The demo issuer sees the fields it attests to; settlement amounts and addresses are public. |
 | Next | Apply the proof-and-permission pattern to other tasks and deals that depend on sensitive records. Those workflows are not implemented. |
 
 ## Documentation and attribution

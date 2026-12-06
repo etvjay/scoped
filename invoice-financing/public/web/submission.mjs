@@ -111,6 +111,8 @@ function createWriteJournal({wallet,storage,locks},kind){
       }
       await checkWallet();checkPending();
       const row={[identity]:id,hash:null,...(mint&&{exporter:context.exporter}),
+        ...((funding||appointment)&&{reviewed:{from:step.from,to:step.to,data:step.data,
+          value:hex(step.value),nonce:hex(step.nonce)}}),
         ...(appointment&&{agentName:context.agentName,stage:step.stage})};
       if(mint)storage.setItem(mintLink(context.exporter),account);
       storage.setItem(key(context),JSON.stringify(row));
@@ -135,7 +137,46 @@ function createWriteJournal({wallet,storage,locks},kind){
     const locked=()=>locks?locks.request(`scoped:sepolia:wallet-submit:${account.toLowerCase()}`,execute):execute();
     return mint&&locks?locks.request(`scoped:sepolia:mint-exporter:${context.exporter.toLowerCase()}`,locked):locked();
   }
-  return {pending,...(mint&&{pendingFor}),send,confirm(context,hash){
+  async function recover(context,hash){
+    const {account}=context;
+    if(!address.test(account??'')||!txHash.test(hash??''))throw Error('Enter the original transaction hash.');
+    hash=hash.toLowerCase();
+    const checkWallet=async()=>{
+      const [current]=await wallet.request({method:'eth_accounts'});
+      if(!same(current,account)||await wallet.request({method:'eth_chainId'})!=='0xaa36a7'){
+        throw Error('Reconnect the original signer on Sepolia.');
+      }
+    };
+    const check=async()=>{
+      const row=pending(context);
+      if(!row?.reviewed)throw Error('No recoverable review is saved for this wallet.');
+      if(row.hash&&row.hash!==hash)throw Error('Use the original transaction hash.');
+      await checkWallet();
+      const get=method=>wallet.request({method,params:[hash]});
+      const tx=await get('eth_getTransactionByHash');
+      if(!tx)return 'unknown';
+      const r=row.reviewed;
+      const quantity=(value,expected)=>typeof value==='string'&&/^0x[0-9a-f]+$/i.test(value)&&BigInt(value)===BigInt(expected);
+      if(!same(tx.hash,hash)||!same(tx.from,r.from)||!same(tx.to,r.to)||!same(tx.input,r.data)||
+        !quantity(tx.value,r.value)||!quantity(tx.nonce,r.nonce)||
+        (tx.chainId!=null&&!quantity(tx.chainId,'0xaa36a7'))){
+        throw Error('Transaction does not match the original reviewed step.');
+      }
+      const receipt=await get('eth_getTransactionReceipt');
+      await checkWallet();
+      if(receipt){
+        if(!same(receipt.transactionHash,hash)||!same(receipt.from,r.from)||!same(receipt.to,r.to)||
+          !txHash.test(receipt.blockHash??'')||!same(tx.blockHash,receipt.blockHash)||
+          !['0x0','0x1'].includes(receipt.status))throw Error('Receipt does not match the original reviewed step.');
+        storage.removeItem(key(context));
+        return receipt.status==='0x1'?'success':'reverted';
+      }
+      storage.setItem(key(context),JSON.stringify({...row,hash}));
+      return 'pending';
+    };
+    return locks.request(`scoped:sepolia:wallet-submit:${account.toLowerCase()}`,check);
+  }
+  return {pending,...(mint&&{pendingFor}),...((funding||appointment)&&{recover}),send,confirm(context,hash){
     const row=pending(context),id=funding?context.dealId+':'+context.stage:context[identity];
     if(row?.[identity]===id&&txHash.test(hash)&&(!row.hash||row.hash===hash.toLowerCase())&&
       (!mint||same(row.exporter,context.exporter))&&(!appointment||(same(row.agentName,context.agentName)&&row.stage===context.stage))){

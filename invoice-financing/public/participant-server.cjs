@@ -189,7 +189,7 @@ async function openParticipantHandler({client,onboarding,registrar,env=process.e
       const journal=openCloseJournal(INVOICE_CLOSE_DB);resources.push(journal);
       closeViews={readResult:deal=>reconcileClose({client,journal,deal})};
     }
-    return {close,handler:createParticipantHandler({client,onboarding,pairs,issuer,registrar,artifact,deals,sandbox,budget,sandboxCap,simulationClient,
+    return {close,sandboxConfigured:!!budget,handler:createParticipantHandler({client,onboarding,pairs,issuer,registrar,artifact,deals,sandbox,budget,sandboxCap,simulationClient,
       limits:{maxFeePerGas:100000000n,maxPriorityFeePerGas:1000000n,maxCost:10000000000000000n},closeViews})};
   }catch(error){close();throw error;}
 }

@@ -1,6 +1,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {once}=require('node:events');
+const {request}=require('node:http');
 const {privateKeyToAccount,generatePrivateKey}=require('viem/accounts');
 const {openOnboardingStore,onboardingData,createOnboardingWorkflow}=require('./onboarding.cjs');
 const {mkdtempSync,rmSync}=require('node:fs');
@@ -45,4 +46,71 @@ test('loopback onboarding checks signed JSON and only reconciles the original re
   assert.deepEqual(await post('/onboarding/receipt',requestReceipt),[200,{result:{state:'success',hash}}]);
   assert.deepEqual(await post('/onboarding/receipt',requestReceipt),[200,{result:{state:'success',hash}}]);
   assert.equal((await post('/onboarding/receipt',{...requestReceipt,hash:'0x'+'35'.repeat(32)}))[0],409);
+});
+
+test('workspace dispatches browser POSTs only from its exact origin',async t=>{
+  let calls=0;
+  const server=createOnboardingServer({next:()=>{calls++;}},{
+    serveWeb:true,participant:(req,res)=>{calls++;res.writeHead(204).end();}
+  });
+  server.listen(0,'127.0.0.1');
+  await once(server,'listening');
+  t.after(()=>new Promise(resolve=>server.close(resolve)));
+  const origin='http://127.0.0.1:'+server.address().port;
+  const post=(path,headers)=>fetch(origin+path,{method:'POST',headers:{'Content-Type':'application/json',...headers},body:'{}'});
+  assert.equal((await post('/participant/issue',{Origin:'https://unrelated.example'})).status,403);
+  assert.equal((await post('/onboarding/next',{Origin:'null'})).status,403);
+  const wrongHost=await new Promise((resolve,reject)=>{
+    const req=request(origin+'/participant/issue',{
+      method:'POST',headers:{Host:'unrelated.example',Origin:origin,'Content-Type':'application/json'}
+    },res=>{res.resume();resolve(res.statusCode);});
+    req.on('error',reject).end('{}');
+  });
+  assert.equal(wrongHost,403);
+  assert.equal(calls,0);
+  assert.equal((await post('/participant/issue',{Origin:origin})).status,204);
+  assert.equal(calls,1);
+});
+
+test('hosted backend rejects direct requests before dispatch',async t=>{
+  const origin='https://scoped.example',token='z'.repeat(40);
+  let calls=0;
+  const server=createOnboardingServer({},{
+    serveWeb:true,hosting:{origin,token},participant:(req,res)=>{calls++;res.writeHead(204).end();}
+  });
+  server.listen(0,'127.0.0.1');
+  await once(server,'listening');
+  t.after(()=>new Promise(resolve=>server.close(resolve)));
+  const backend='http://127.0.0.1:'+server.address().port;
+  const post=(headers)=>fetch(backend+'/participant/issue',{method:'POST',headers,body:'{}'});
+  assert.equal((await fetch(backend)).status,403);
+  assert.equal((await post({Origin:origin})).status,403);
+  assert.equal((await post({Origin:'https://wrong.example','x-scoped-proxy-token':token})).status,403);
+  assert.equal(calls,0);
+  assert.equal((await post({Origin:origin,'x-scoped-proxy-token':token})).status,204);
+  assert.equal((await fetch(backend,{headers:{'x-scoped-proxy-token':token}})).status,200);
+  assert.equal(calls,1);
+});
+
+test('hosted backend limits authenticated write requests before dispatch',async t=>{
+  const origin='https://scoped.example',token='z'.repeat(40);
+  let now=1000,calls=0;
+  const server=createOnboardingServer({},{
+    serveWeb:true,hosting:{origin,token,requestsPerMinute:1,now:()=>now},
+    participant:(req,res)=>{calls++;res.writeHead(204).end();}
+  });
+  server.listen(0,'127.0.0.1');
+  await once(server,'listening');
+  t.after(()=>new Promise(resolve=>server.close(resolve)));
+  const backend='http://127.0.0.1:'+server.address().port;
+  const post=()=>fetch(backend+'/participant/issue',{method:'POST',
+    headers:{Origin:origin,'x-scoped-proxy-token':token,'Content-Type':'application/json'},body:'{}'});
+  assert.equal((await post()).status,204);
+  const limited=await post();
+  assert.equal(limited.status,429);
+  assert.equal(limited.headers.get('retry-after'),'60');
+  assert.equal(calls,1);
+  now+=60000;
+  assert.equal((await post()).status,204);
+  assert.equal(calls,2);
 });

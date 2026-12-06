@@ -109,7 +109,7 @@ a:hover .arrow svg { transform: rotate(45deg); }
 .panel { padding: clamp(16px, 2.2vw, 28px); overflow-wrap: anywhere; }
 .panel.dark { background: var(--dark); border-color: var(--dark-edge); }
 .evidence-grid p { margin-top: 10px; color: var(--ink2); }
-.dark .quiet, .dark p:not(.eyebrow) { color: var(--on-dark2); }
+.dark .quiet, .dark p:not(.eyebrow), .evidence-grid .dark > .eyebrow { color: var(--on-dark2); }
 .disc { width: 40px; height: 40px; padding: 9px; margin-bottom: 18px; border-radius: 50%; background: var(--ring-soft); }
 .faq { display: grid; gap: 8px; max-width: 920px; }
 .faq details { padding: 0 16px; border: 1px solid var(--line); background: var(--card); border-radius: 15px; }

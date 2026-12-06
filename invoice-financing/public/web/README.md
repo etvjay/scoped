@@ -1,6 +1,14 @@
 # Self-serve wallet and onboarding preview
 
-This page is the first browser milestone, not a complete financing flow.
+This is the local Sepolia workspace. It is not hosted on the public replay site.
+
+If a funding or appointment send loses its response, reconnect the
+original signer on Sepolia, copy the original transaction hash from
+wallet activity, and use **Verify original wallet transaction**. A
+pending or unavailable receipt does not unlock another send. Once
+the receipt is verified, recheck funding or appointment before
+reviewing the next action. Reviews created before this recovery
+feature lack the exact envelope and cannot use this panel.
 It uses an injected EIP-1193 wallet, gates both funding choices on Sepolia,
 and clears the selection when the wallet account or network changes.
 The onboarding panel requests a short-lived wallet signature to review
@@ -27,6 +35,15 @@ service](../README.md#local-exporter-onboarding-api) and start it with
 `INVOICE_ONBOARDING_WEB=1 node invoice-financing/public/onboarding-http.cjs`.
 Open `http://127.0.0.1:8788/` and choose a funding mode. Enter an exporter
 label and sign the onboarding request to review the exact unsigned step.
+
+Set `INVOICE_UI_PROOF_DIR` to the absolute directory containing the matching
+reference `invoice.zkey`, `invoice_js/invoice.wasm`, and `verification.json`
+before starting the loopback service. It rejects a different setup. After
+issuing a synthetic invoice and reviewing the quote, select **Generate
+proof on this device**. The credential stays in memory for the worker;
+the app sends only the public proof and lender quote signature when you
+select **Attach local proof**. Without the matching bundle, use the local
+CLI and import the public proof JSON instead.
 Keep its preview ID. If you choose to send the reviewed proxy transaction,
 confirm the matching transaction in your wallet. A local journal blocks
 another submission until the original hash is verified. It persists the

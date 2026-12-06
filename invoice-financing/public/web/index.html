@@ -1,30 +1,36 @@
-<!doctype html>
-<html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Scoped | Sepolia invoice financing</title>
-<link rel="stylesheet" href="./style.css">
-<script type="module" src="./app.mjs"></script>
-<main>
-  <p class="eyebrow">SCOPED / SEPOLIA TESTNET</p>
-  <h1>Replace the agent.<br>Keep the deal.</h1>
-  <p>Explore synthetic invoice financing with a scoped agent. No real payment is due and no real credit is offered.</p>
-  <a href="https://sepolia.etherscan.io/tx/0x2ed291d36164cf5c387fbf3632b35596a62bb4bc5673adb75ac57eb9b5c376ad">View the verified example without a wallet</a>
+<div class="workspace-inner live-flow">
+  <header class="page-head">
+    <p class="eyebrow">Invoice financing</p>
+    <h1><span>Sepolia</span> workspace</h1>
+    <p>Give an agent proof and narrow permission to close a synthetic invoice deal. Use test assets only. No real payment is due and no real credit is offered.</p>
+    <a class="text-link" href="https://sepolia.etherscan.io/tx/0x2ed291d36164cf5c387fbf3632b35596a62bb4bc5673adb75ac57eb9b5c376ad">View the verified example without a wallet</a>
+  </header>
   <section aria-labelledby="wallet-title">
     <h2 id="wallet-title">1. Connect a wallet</h2>
-    <button id="connect" type="button">Connect wallet</button>
-    <button id="switch" type="button" hidden>Switch to Sepolia</button>
+    <button class="button primary" id="connect" type="button">Connect wallet</button>
+    <button class="button" id="switch" type="button" hidden>Switch to Sepolia</button>
     <p id="wallet-status" role="status">Connect a browser wallet to continue.</p>
   </section>
   <section aria-labelledby="funding-title">
     <h2 id="funding-title">2. Choose funding</h2>
-    <p>Both modes require Sepolia test ETH for user transactions. Choosing a mode does not send a transaction.</p>
+    <div class="funding-guide">
+      <div>
+        <h3>Sandbox</h3>
+        <p>Try the flow without supplying your own test WETH. An operator must approve funding from a limited, shared pool of test WETH. There is no guarantee of capacity.</p>
+        <p class="note sandbox-unconfigured">Sandbox funding is not configured in this workspace. Use Bring your own to review lender-funded setup, or open the Recorded walkthrough for a wallet-free example.</p>
+      </div>
+      <div>
+        <h3>Bring your own</h3>
+        <p>The lender supplies the test WETH and configures the lender and agent roles. There are extra setup steps: the lender approves the exact amount the settlement can use and funds its account.</p>
+      </div>
+    </div>
+    <p class="note">Both modes require Sepolia test ETH for gas when you send a transaction. Choosing a mode does not move funds or reserve Sandbox capacity.</p>
     <fieldset id="modes" disabled>
       <legend>Funding mode</legend>
       <label><input type="radio" name="mode" value="sandbox"> Sandbox, limited pre-funded test WETH</label>
       <label><input type="radio" name="mode" value="byo"> Bring your own test WETH</label>
     </fieldset>
-    <p id="funding-status" role="status">No mode selected.</p>
+    <p id="funding-mode-status" role="status">No mode selected.</p>
   </section>
   <section aria-labelledby="onboarding-title">
     <h2 id="onboarding-title">3. Set up your exporter name</h2>
@@ -32,13 +38,13 @@
       <fieldset id="onboarding-controls" disabled>
         <legend>Exporter name and transaction review</legend>
         <label>Exporter label <input id="exporter-label" maxlength="63" autocomplete="off" required></label>
-        <button id="review" type="submit">Review next step</button>
-        <button id="submit-step" type="button" hidden>Send reviewed proxy transaction</button>
+        <button class="button primary" id="review" type="submit">Review next step</button>
+        <button class="button" id="submit-step" type="button" hidden>Send reviewed proxy transaction</button>
         <details>
           <summary>Resume a submitted step</summary>
           <label>Preview ID <input id="resume-id" inputmode="numeric" autocomplete="off"></label>
           <label>Original transaction hash <input id="resume-hash" maxlength="66" autocomplete="off"></label>
-          <button id="resume" type="button">Check original transaction</button>
+          <button class="button" id="resume" type="button">Check original transaction</button>
         </details>
       </fieldset>
     </form>
@@ -58,17 +64,17 @@
           <label>Broadcaster <input name="broadcaster" maxlength="42" autocomplete="off" required></label>
           <label>Recovery wallet <input name="recovery" maxlength="42" autocomplete="off" required></label>
         </fieldset>
-        <button id="review-pairing" type="submit">Review pairing</button>
-        <button id="submit-settlement" type="button" hidden>Send reviewed settlement deployment</button>
+        <button class="button primary" id="review-pairing" type="submit">Review pairing</button>
+        <button class="button" id="submit-settlement" type="button" hidden>Send reviewed settlement deployment</button>
         <details>
           <summary>Check a governed mint</summary>
           <label>Original mint transaction hash <input id="mint-hash" maxlength="66" autocomplete="off"></label>
-          <button id="check-mint" type="button">Check governed mint receipt</button>
+          <button class="button" id="check-mint" type="button">Check governed mint receipt</button>
         </details>
         <details>
           <summary>Check a settlement deployment</summary>
           <label>Original settlement transaction hash <input id="settlement-hash" maxlength="66" autocomplete="off"></label>
-          <button id="check-settlement" type="button">Check settlement receipt</button>
+          <button class="button" id="check-settlement" type="button">Check settlement receipt</button>
         </details>
       </fieldset>
     </form>
@@ -80,7 +86,7 @@
     <h2 id="mint-title">Lender owner: send the reviewed mint</h2>
     <p id="mint-status" role="status"></p>
     <pre id="mint-step"></pre>
-    <button id="submit-mint" type="button" hidden>Send reviewed governed mint</button>
+    <button class="button" id="submit-mint" type="button" hidden>Send reviewed governed mint</button>
   </section>
   <section id="invoice" aria-labelledby="invoice-title" hidden>
     <h2 id="invoice-title">5. Issue a synthetic invoice</h2>
@@ -88,13 +94,13 @@
       <fieldset id="invoice-controls">
         <legend>Sepolia demonstration only</legend>
         <label>Face value in test USDC <input id="invoice-face" inputmode="decimal" maxlength="21" autocomplete="off" required></label>
-        <button id="issue-invoice" type="submit">Issue invoice</button>
+        <button class="button primary" id="issue-invoice" type="submit">Issue invoice</button>
       </fieldset>
     </form>
     <p id="invoice-status" role="status"></p>
     <pre id="invoice-copy" hidden></pre>
-    <button id="print-invoice" type="button" hidden>Print private copy</button>
-    <button id="download-credential" type="button" hidden>Download private credential for local proof</button>
+    <button class="button" id="print-invoice" type="button" hidden>Print private copy</button>
+    <button class="button" id="download-credential" type="button" hidden>Download private credential for local proof</button>
   </section>
   <section id="quote" aria-labelledby="quote-title" hidden>
     <h2 id="quote-title">6. Review the quote and attach a local proof</h2>
@@ -103,21 +109,22 @@
         <legend>Quote terms (expires in 30 minutes)</legend>
         <label>Advance in test USDC <input id="quote-advance" inputmode="decimal" maxlength="21" required></label>
         <label>WETH input in wei <input id="quote-input" inputmode="numeric" maxlength="15" value="100000000000000" required></label>
-        <button id="review-quote" type="submit">Review quote</button>
+        <button class="button primary" id="review-quote" type="submit">Review quote</button>
       </fieldset>
     </form>
     <p id="quote-status" role="status"></p>
-    <button id="download-agent-handoff" type="button" hidden>Download agent handoff</button>
+    <button class="button" id="download-agent-handoff" type="button" hidden>Download agent handoff</button>
     <pre id="quote-view" hidden></pre>
     <div id="proof-controls" hidden>
-      <button id="download-quote" type="button">Download quote.json</button>
-      <p class="note">The lender owner signs this exact typed quote on their own device. Generate proof.json locally with the CLI and your private credential. Do not upload the credential or witness.</p>
+      <button class="button" id="download-quote" type="button">Download quote.json</button>
+      <p class="note">The lender owner signs this exact typed quote on their own device. Generate the proof here if browser proving is configured, or import public proof.json from the local CLI. Do not upload the credential or witness.</p>
       <form id="proof-form">
         <fieldset id="proof-fields">
           <legend>Send only the public proof and signature</legend>
-          <label>Public proof JSON <input id="proof-file" type="file" accept=".json" required></label>
+          <button class="button" id="generate-proof" type="button" hidden>Generate proof on this device</button>
+          <label>Public proof JSON <input id="proof-file" type="file" accept=".json"></label>
           <label>Lender signature JSON (v, r, s) <input id="lender-signature" type="file" accept=".json" required></label>
-          <button id="attach-proof" type="submit">Attach local proof</button>
+          <button class="button" id="attach-proof" type="submit">Attach local proof</button>
         </fieldset>
       </form>
     </div>
@@ -128,10 +135,10 @@
       <fieldset id="appointment-fields">
         <legend>ENS agent name</legend>
         <label>Agent name <input id="agent-name" maxlength="253" autocomplete="off" required></label>
-        <button id="review-appointment" type="submit">Review or recheck appointment</button>
+        <button class="button primary" id="review-appointment" type="submit">Review or recheck appointment</button>
       </fieldset>
     </form>
-    <button id="submit-appointment" type="button" hidden>Send reviewed appointment step</button>
+    <button class="button" id="submit-appointment" type="button" hidden>Send reviewed appointment step</button>
     <p id="appointment-status" role="status"></p>
     <pre id="appointment-view" hidden></pre>
     <p class="note">Review only. Submit any required delegate or pointer step separately, then check again. The page never opens the agent endpoint.</p>
@@ -142,21 +149,29 @@
       <fieldset id="close-fields">
         <legend>Verified deal ID</legend>
         <label>Deal ID <input id="close-deal-id" maxlength="128" autocomplete="off" required></label>
-        <button id="review-funding" type="button">Review next funding step</button>
-        <button id="preview-close" type="submit">Preview close</button>
-        <button id="check-close" type="button">Check original result</button>
+        <button class="button" id="review-funding" type="button">Review next funding step</button>
+        <button class="button primary" id="preview-close" type="submit">Preview close</button>
+        <button class="button" id="check-close" type="button">Check original result</button>
       </fieldset>
     </form>
     <p id="close-status" role="status"></p>
     <pre id="close-view" hidden></pre>
     <p class="note">Read only. These checks do not reserve funds or submit transactions. Save your deal ID to check the original journaled transaction after reloading.</p>
   </section>
-  <section id="funding-panel" aria-labelledby="funding-title" hidden>
-    <h2 id="funding-title">Lender owner: send the reviewed funding step</h2>
+  <section id="funding-panel" aria-labelledby="funding-send-title" hidden>
+    <h2 id="funding-send-title">Lender owner: send the reviewed funding step</h2>
     <p id="funding-status" role="status"></p>
     <pre id="funding-step" hidden></pre>
-    <button id="submit-funding" type="button" hidden>Send reviewed WETH funding step</button>
+    <button class="button" id="submit-funding" type="button" hidden>Send reviewed WETH funding step</button>
     <p class="note">Only the exact reviewed wrap or transfer can be sent, once per original hash. The page never signs a second funding step until the reviewed one clears.</p>
   </section>
-</main>
-</html>
+  <section id="wallet-recovery" aria-labelledby="wallet-recovery-title" hidden>
+    <h2 id="wallet-recovery-title">Recover a wallet transaction</h2>
+    <p>Use the original hash from this wallet’s activity. Do not resend while the outcome is unknown.</p>
+    <form id="wallet-recovery-form">
+      <label>Original transaction hash <input id="wallet-recovery-hash" autocomplete="off" maxlength="66" required></label>
+      <button class="button" type="submit">Verify original wallet transaction</button>
+    </form>
+  </section>
+  <p id="wallet-recovery-status" role="status"></p>
+</div>

@@ -824,6 +824,72 @@
       "observed": "Top-ups 39-42 from 0x687428a6fC5dCfE76eE602373b4960035fe2D8e3 mined at blocks 12283957, 12283959, 12283961, 12283963 (0x6a04cbe2a22c76403dafffac90e517cbd98bb03cb5b71ad28922bfcf0ab78caf, 0x165bcfbfa9ed0f42137b3a04211de8e4267ba7d92931a624236db361239c287c, 0xea9cd0e6e8aa25c58f5a7951ffe237a7eb8cca60eef80c9d441666716a04c173, 0x76eeb95967c730dd78aeda924decc47fb238852bfe445082e88dcb42b36f6268). All six writes mined and verified on both RPCs: BYO registry 0x37Fd523b2d39a8118e9DB0030d7E2e1507d1043D at 12283971 (0x270caff4ccee2bc26dc4adfd489fbeba986deda2fd1c286094b7840e3d09d68e), BYO resolver 0xfDAdC42B83CbA23A186472951dE4078d63c7Cb73 at 12283981 (0xed59478f83fa342d7adf579cdfffb6122165ae85273da32a99399db5f501d4eb), BYO governed 0x6a117FA47030b447CFcCE5Fe10118f8D25235310 at 12283985 (0x5ccc6fbfe96f3463b624acecc161a74399d829158ad0a77b0c8ea580e6dc85dc), sandbox registry 0xa5fa5B90286C91bB3FA12fd673C4930ef01e247E at 12283987 (0x5db110abf298ea7681fd0ddf833a3c68adab550e78294046275b8c45ca7cc167), sandbox resolver 0xCe9a4d75208e21d8c4b100ad9Cd740Dd31FE5948 at 12283989 (0xfa5b5d359536a834ac591c46eda27f343aa9a5cb286157e83d1d691abf298e1b), sandbox governed 0x73343A6816D33DFdF833Dd74d8263a3D61e5FF43 at 12283992 (0x0559cf443ccb015c2598d34b146d8da7cc449f66f4c392eb7eb4ca87339955ca).",
       "status": "passed",
       "artifact": "evidence/public-invoice-fresh-bundle.md"
+    },
+    {
+      "id": "scoped-loopback-operator",
+      "claim": "Loopback origin, operator approvals and original-hash recovery",
+      "procedure": "Run the eight named Node suites and Chromium workspace fixture in the checkpoint.",
+      "revision": "scoped/self-serve-release at 2758047 plus local changes",
+      "checked_at": "2026-12-06T20:20:19Z",
+      "expected": "17 operator tests pass; Chromium fixture passes.",
+      "observed": "17 passed, zero failures or skips; Chromium fixture passed.",
+      "status": "passed",
+      "artifact": "evidence/scoped-release-checkpoint.md"
+    },
+    {
+      "id": "scoped-fresh-contract-fork",
+      "claim": "Fresh Sandbox and BYO contract tenants settle after rotation",
+      "procedure": "Run pinned Forge acceptance at Sepolia block 12281608 from the checkpoint.",
+      "revision": "scoped/self-serve-release at 2758047 plus local changes",
+      "checked_at": "2026-12-06T20:20:19Z",
+      "expected": "11 contract tests pass, both tenant modes included.",
+      "observed": "11 passed, zero failures or skips. No browser wallet drove the fork.",
+      "status": "passed",
+      "artifact": "evidence/scoped-release-checkpoint.md"
+    },
+    {
+      "id": "scoped-outside-agent-fixture",
+      "claim": "An outside agent needs only deal context and its own key in the fixture",
+      "procedure": "Run agent-api.test.cjs with env -i as documented in the checkpoint.",
+      "revision": "scoped/self-serve-release at 2758047 plus local changes",
+      "checked_at": "2026-12-06T20:20:19Z",
+      "expected": "Old acceptance rejected, unchanged quote and proof accepted for replacement.",
+      "observed": "Three tests passed; payout and ENS effects are fixtures.",
+      "status": "simulated",
+      "artifact": "evidence/scoped-release-checkpoint.md"
+    },
+    {
+      "id": "scoped-catalog-verifier-read",
+      "claim": "Public catalog is read-only and historical reference verifier still matches",
+      "procedure": "Run the live MCP handshake, both read tools and historical proof and bytecode checks in the checkpoint.",
+      "revision": "scoped/self-serve-release at 2758047 plus local changes",
+      "checked_at": "2026-12-06T20:20:19Z",
+      "expected": "Four read tools, expired preview, matching runtime and original proof accepted.",
+      "observed": "All observed via Railway or Tenderly; PublicNode did not return the requested historical read.",
+      "status": "passed",
+      "artifact": "evidence/scoped-release-checkpoint.md"
+    },
+    {
+      "id": "scoped-browser-fork-unverified",
+      "claim": "Both fresh wallet paths complete browser-to-fork settlement",
+      "procedure": "Drive the browser workspace against a fork from wallet connection through verified payment.",
+      "revision": "scoped/self-serve-release at 2758047 plus local changes",
+      "checked_at": "2026-12-06T20:20:19Z",
+      "expected": "Both payouts verified through the actual browser entry point.",
+      "observed": "Separate browser fixture and contract fork checks passed; combined workflow not run.",
+      "status": "skipped",
+      "artifact": "evidence/scoped-release-checkpoint.md"
+    },
+    {
+      "id": "scoped-wallet-original-hash-recovery",
+      "claim": "Browser recovers exact funding and appointment transactions without resending.",
+      "procedure": "Run the Playwright, Node and Chromium commands in scoped-wallet-recovery.md on the pinned Anvil fork and loopback fixtures.",
+      "revision": "scoped/self-serve-release at 2758047 plus local recovery changes",
+      "checked_at": "2026-12-06T20:25:00Z",
+      "expected": "Wrong nonce rejected, pending persisted, matching receipt clears journal, and fork WETH increases once.",
+      "observed": "Two Playwright checks and seven wallet tests passed. Full Chromium fixture recovered both lost responses. One fork-only WETH wrap increased balance by 0.0001 WETH.",
+      "status": "passed",
+      "artifact": "evidence/scoped-wallet-recovery.md"
     }
   ],
   "deployments": [
@@ -1025,7 +1091,7 @@
       "transaction_id": "0x270caff4ccee2bc26dc4adfd489fbeba986deda2fd1c286094b7840e3d09d68e",
       "block": "12283971",
       "proof": "https://sepolia.etherscan.io/tx/0x270caff4ccee2bc26dc4adfd489fbeba986deda2fd1c286094b7840e3d09d68e",
-      "check_id": "public-invoice-fresh-provisioning"
+      "check_id": "public-invoice-fresh-provisioning-mined"
     },
     {
       "id": "public-invoice-fresh-byo-resolver",
@@ -1035,7 +1101,7 @@
       "transaction_id": "0xed59478f83fa342d7adf579cdfffb6122165ae85273da32a99399db5f501d4eb",
       "block": "12283981",
       "proof": "https://sepolia.etherscan.io/tx/0xed59478f83fa342d7adf579cdfffb6122165ae85273da32a99399db5f501d4eb",
-      "check_id": "public-invoice-fresh-provisioning"
+      "check_id": "public-invoice-fresh-provisioning-mined"
     },
     {
       "id": "public-invoice-fresh-byo-governed",
@@ -1045,7 +1111,7 @@
       "transaction_id": "0x5ccc6fbfe96f3463b624acecc161a74399d829158ad0a77b0c8ea580e6dc85dc",
       "block": "12283985",
       "proof": "https://sepolia.etherscan.io/tx/0x5ccc6fbfe96f3463b624acecc161a74399d829158ad0a77b0c8ea580e6dc85dc",
-      "check_id": "public-invoice-fresh-provisioning"
+      "check_id": "public-invoice-fresh-provisioning-mined"
     },
     {
       "id": "public-invoice-fresh-sandbox-registry",
@@ -1055,7 +1121,7 @@
       "transaction_id": "0x5db110abf298ea7681fd0ddf833a3c68adab550e78294046275b8c45ca7cc167",
       "block": "12283987",
       "proof": "https://sepolia.etherscan.io/tx/0x5db110abf298ea7681fd0ddf833a3c68adab550e78294046275b8c45ca7cc167",
-      "check_id": "public-invoice-fresh-provisioning"
+      "check_id": "public-invoice-fresh-provisioning-mined"
     },
     {
       "id": "public-invoice-fresh-sandbox-resolver",
@@ -1065,7 +1131,7 @@
       "transaction_id": "0xfa5b5d359536a834ac591c46eda27f343aa9a5cb286157e83d1d691abf298e1b",
       "block": "12283989",
       "proof": "https://sepolia.etherscan.io/tx/0xfa5b5d359536a834ac591c46eda27f343aa9a5cb286157e83d1d691abf298e1b",
-      "check_id": "public-invoice-fresh-provisioning"
+      "check_id": "public-invoice-fresh-provisioning-mined"
     },
     {
       "id": "public-invoice-fresh-sandbox-governed",
@@ -1075,7 +1141,7 @@
       "transaction_id": "0x0559cf443ccb015c2598d34b146d8da7cc449f66f4c392eb7eb4ca87339955ca",
       "block": "12283992",
       "proof": "https://sepolia.etherscan.io/tx/0x0559cf443ccb015c2598d34b146d8da7cc449f66f4c392eb7eb4ca87339955ca",
-      "check_id": "public-invoice-fresh-provisioning"
+      "check_id": "public-invoice-fresh-provisioning-mined"
     },
     {
       "id": "public-invoice-fresh-byo-registration",

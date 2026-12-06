@@ -6,6 +6,7 @@
     "test": "tests"
   },
   "scripts": {
+    "build:workspace-contract": "forge build invoice-financing/public/contracts/TenantClose.sol --via-ir --optimize --use 0.8.28",
     "test": "node --test invoice-financing/ui/build.test.cjs",
     "test:workspace": "node scripts/smoke-toolchains.cjs && python3 -m unittest discover -s tests -v && python3 scripts/check_evidence.py",
     "audit:build": "npm audit --audit-level=high",

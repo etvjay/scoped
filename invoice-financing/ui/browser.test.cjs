@@ -37,7 +37,23 @@ for(const width of [390,1440])for(const theme of ['light','dark']){
     assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
     if(theme==='light')await page.getByRole('button',{name:'Light theme'}).click();
     await inspect('home');
-    await page.getByRole('link',{name:'Open demo'}).click();
+    for(const name of [/an agent needs to check the deal/i,/get paid before an invoice is due/i,/two separate checks/i,/keep the invoice private/i,/replace the agent.*keep the deal/i]){
+      assert.ok(await page.getByRole('region',{name}).isVisible(),String(name));
+    }
+    if(width===1440){
+      await page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'How it works'}).click();
+      assert.match(page.url(),/#walkthrough$/);
+    }
+    const checks=page.getByRole('region',{name:/two separate checks/i});
+    for(const name of ['Prove the limit','Check who can accept','Pay the signed amount']){
+      assert.ok(await checks.getByRole('heading',{name,exact:true}).isVisible());
+    }
+    assert.ok(await page.getByRole('region',{name:/keep the invoice private/i})
+      .getByText(/genuine or collectible/).isVisible());
+    assert.ok(await page.getByRole('link',{name:'See the transaction receipt'}).isVisible());
+    await page.getByRole('main').getByRole('link',{name:'Start on Sepolia'}).click();
+    await page.getByText('This static site can’t connect a wallet.',{exact:false}).waitFor();
+    await page.getByRole('main').getByRole('link',{name:'Watch the replay'}).click();
     await inspect('demo');
     await page.getByRole('button',{name:'Collapse sidebar'}).click();
     assert.equal(await page.getByRole('button',{name:'Expand sidebar'}).getAttribute('aria-expanded'),'false');
