@@ -3,10 +3,13 @@
 This guide is for Sepolia synthetic invoices. It does not give you a real
 credit product, an issuer credential or any operator key. The public
 [read-only Railway MCP endpoint](https://invoice-mcp-production-00f5170d.up.railway.app/mcp)
-supports Streamable HTTP and serves `sep-byo-12282750` via
-`get_quote_and_proof`. For `resolve_deal`, supply the deal ID and
-`acme.invoice-financing-sandbox.eth`. `preview_close` uses the deal ID and
-checks the current delegate before returning the unsigned acceptance.
+supports Streamable HTTP. The previously published `sep-byo-12282750`
+is a historical example, not an offer to close. Ask the exporter for a
+current deal ID and exporter name. Use `get_quote_and_proof` to inspect
+the deal and `resolve_deal` to check the namespace. On the updated
+read-only server, `preview_close` checks the current delegate, deadline,
+and on-chain quote nonce and invoice tag before returning an unsigned
+acceptance. A preview is not funding confirmation or a payout.
 The operator backend is not public. You can exercise the full interaction locally
 with the separate-process rehearsal:
 
@@ -71,7 +74,7 @@ For a stdio MCP client, configure command `node` with arguments
 the same five tools. Do not pass `INVOICE_AGENT_KEY` to the MCP process.
 Use your own wallet or offline signer to produce the acceptance.
 
-Stop on `authority_changed` or `Quote expired`. For `unverified` or
+Stop on `authority_changed`, `Quote expired`, or `Deal already consumed`. For `unverified` or
 `submitted`, check `get_execution_result` instead of asking for a new
 broadcast. `denied` is not a payout even when the outer chain receipt
 succeeded. Only `confirmed` indicates a verified exact payout.

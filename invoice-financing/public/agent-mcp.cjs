@@ -12,7 +12,7 @@ const descriptions={
 };
 const safeErrors=new Set(['Invalid agent tool input','Deal not found','Deal namespace mismatch',
   'authority_changed','Quote expired','Reviewed quote does not match','Close submission is disabled',
-  'Execution results are not published']);
+  'Execution results are not published','Deal already consumed']);
 const errorText=error=>safeErrors.has(error?.message)?error.message:'Agent tool unavailable';
 const stringify=value=>JSON.stringify(value,(_,x)=>typeof x==='bigint'?String(x):x);
 

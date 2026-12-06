@@ -15,7 +15,7 @@ function resultOnly(result){
 }
 
 // Callbacks operate on trusted stored deals, not arbitrary submitted targets.
-function agentApi({loadDeal,getHead,readersFor,submitClose,readResult}){
+function agentApi({loadDeal,getHead,readersFor,submitClose,readResult,assertPreviewOpen}){
   return async (method,input)=>{
     if(!validateToolInput(method,input))throw Error('Invalid agent tool input');
     const deal=await loadDeal(input.dealId);
@@ -31,8 +31,11 @@ function agentApi({loadDeal,getHead,readersFor,submitClose,readResult}){
     const context=agentContext(deal);
     if(context.terms.deadline<=head.timestamp)throw Error('Quote expired');
     const acceptance=acceptanceData({...context,invoiceTag:context.proof.signals[0]});
-    if(method==='preview_close')return {dealId:deal.id,quoteDigest:context.quoteDigest,blockNumber:head.number,
-      signer:identity.signer,acceptance,terms:context.terms};
+    if(method==='preview_close'){
+      if(assertPreviewOpen)await assertPreviewOpen(deal,head.number);
+      return {dealId:deal.id,quoteDigest:context.quoteDigest,blockNumber:head.number,
+        signer:identity.signer,acceptance,terms:context.terms};
+    }
     if(input.quoteDigest.toLowerCase()!==context.quoteDigest.toLowerCase())throw Error('Reviewed quote does not match');
     try{await verifySignature(acceptance,input.signature,identity.signer);}
     catch{throw Error('authority_changed');}

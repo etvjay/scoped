@@ -8,6 +8,23 @@ const {StreamableHTTPClientTransport}=require('@modelcontextprotocol/sdk/client/
 
 const endpoint=process.env.INVOICE_PUBLIC_MCP_TEST_URL;
 const expectedCatalog=process.env.INVOICE_PUBLIC_MCP_EXPECTED_CATALOG;
+
+test('public preview checks the quote nonce and proof tag at the same block',async()=>{
+  const {readOpen}=require('./public-mcp-server.cjs');
+  const settlement='0x0000000000000000000000000000000000000003';
+  const deal={config:{settlement},terms:{nonce:3n},proof:{signals:[7n]}};
+  let consumed, reads=[];
+  const client={readContract:async({address,blockNumber,functionName,args})=>{
+    assert.equal(address,settlement);assert.equal(blockNumber,42n);
+    reads.push([functionName,args[0]]);
+    return functionName===consumed;
+  }};
+  for(const [state,expected] of [[undefined,true],['usedQuote',false],['financed',false]]){
+    consumed=state;reads=[];
+    assert.equal(await readOpen(client,deal,42n),expected);
+    assert.deepEqual(reads,[['usedQuote',3n],['financed',7n]]);
+  }
+});
 // Node's Fetch replaces Host with the URL authority. The local probe needs
 // control of this header to mimic Railway and check the server's allowlist.
 function localFetch(url,{headers,method,body,signal}={}){
@@ -48,8 +65,13 @@ test('published quote stays unchanged across rotation; unavailable execution is 
   const proof={a:['1','2'],b:[['3','4'],['5','6']],c:['7','8'],signals:['9','10','11','12','13','14',
     terms.advance,String(BigInt(quoteDigest)>>128n),String(BigInt.asUintN(128,BigInt(quoteDigest)))]};
   const lenderSignature={v:27,r:'0x'+'01'.repeat(32),s:'0x'+'02'.repeat(32)};
-  let delegate=signerA, resolved=signerA, timestamp=5n;
+  let delegate=signerA, resolved=signerA, timestamp=5n, capacity='open';
   const {url,headers,send}=await target(t,{entries:[{chainId:11155111,exporterName,dealId,terms,proof,quoteDigest,settlement,lenderSignature}],
+    isOpen:async(deal,at)=>{
+      assert.equal(deal.id,dealId);assert.equal(at,20n);
+      if(capacity==='unverified')throw Error('Provider unavailable');
+      return capacity==='open';
+    },
     getHead:async()=>({number:20n,timestamp}),readersFor:()=>({
       getChainId:async()=>11155111,
       readPointer:async(_,at)=>{assert.equal(at,20n);return resolved===signerA?'agent-a.demo.eth':'agent-b.demo.eth';},
@@ -73,6 +95,12 @@ test('published quote stays unchanged across rotation; unavailable execution is 
   assert.equal(rotated.signer,signerB);
   assert.deepEqual(rotated.acceptance,first.acceptance);
   assert.deepEqual(await read('get_quote_and_proof'),quote);
+  capacity='consumed';
+  assert.equal((await call('preview_close')).content[0].text,'Deal already consumed');
+  assert.deepEqual(await read('get_quote_and_proof'),quote);
+  capacity='unverified';
+  assert.equal((await call('preview_close')).content[0].text,'Agent tool unavailable');
+  capacity='open';
   timestamp=600n;
   assert.equal((await call('preview_close')).content[0].text,'Quote expired');
   const result=await call('get_execution_result');
