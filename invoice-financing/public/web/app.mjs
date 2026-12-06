@@ -25,12 +25,18 @@ let pairedId, invoiceBusy=false, privateCredential;
 const quotePanel=byId('quote'), quoteForm=byId('quote-form'), quoteControls=byId('quote-controls');
 const quoteStatus=byId('quote-status'), quoteView=byId('quote-view'), proofControls=byId('proof-controls');
 const proofForm=byId('proof-form'), proofFields=byId('proof-fields');
+const appointmentPanel=byId('appointment'), appointmentForm=byId('appointment-form');
+const appointmentFields=byId('appointment-fields'), appointmentStatus=byId('appointment-status'), appointmentView=byId('appointment-view');
 let quoteEpoch=0, quoteBusy=false, quoteReview, pairedSettlement;
 let review;
 const resetReview=()=>{review=undefined;submitStep.hidden=true;};
+function clearAppointment(){
+  appointmentStatus.textContent='';appointmentView.hidden=true;appointmentView.textContent='';
+}
 function clearQuoteReview(){
   quoteEpoch++;quoteReview=undefined;quoteStatus.textContent='';
   quoteView.hidden=true;quoteView.textContent='';proofControls.hidden=true;proofForm.reset();
+  appointmentPanel.hidden=true;appointmentForm.reset();clearAppointment();
 }
 function clearInvoiceCopy(){
   privateCredential=undefined;downloadCredential.hidden=true;
@@ -59,6 +65,7 @@ function updateControls(){
   invoiceControls.disabled=pairingControls.disabled||!pairedId||invoiceBusy;
   quoteControls.disabled=invoiceControls.disabled||!privateCredential||quoteBusy;
   proofFields.disabled=quoteControls.disabled||!quoteReview||quoteReview.attached;
+  appointmentFields.disabled=quoteControls.disabled||!quoteReview?.attached;
   roles.disabled=roles.hidden=accountView?.mode!=='byo';
 }
 
@@ -232,7 +239,7 @@ downloadCredential.addEventListener('click',()=>{
   if(!invoicePanel.hidden&&privateCredential)downloadResult('credential.json',{credential:privateCredential});
 });
 
-async function withQuoteContext(run){
+async function withQuoteContext(run,statusView=quoteStatus){
   if(quoteControls.disabled)return;
   const epoch=quoteEpoch, pair=pairedId, {account}=accountView;
   const current=()=>epoch===quoteEpoch&&pair===pairedId;
@@ -243,7 +250,7 @@ async function withQuoteContext(run){
     if(!current())return;
     authorization=auth;
     await run({auth,pair,current});
-  }catch(error){if(current())quoteStatus.textContent=error.message||'Quote action unavailable.';}
+  }catch(error){if(current())statusView.textContent=error.message||'Action unavailable.';}
   finally{quoteBusy=false;updateControls();}
 }
 quoteForm.addEventListener('input',()=>{clearQuoteReview();updateControls();});
@@ -286,8 +293,28 @@ proofForm.addEventListener('submit',event=>{
     if(!current())return;
     if(result.dealId!==saved.dealId||result.quoteDigest!==saved.result.quoteDigest)throw Error('Could not verify the attachment response.');
     saved.attached=true;proofForm.reset();
+    appointmentPanel.hidden=false;
     quoteStatus.textContent=`Proof verified. Deal ID: ${saved.dealId}. No payment has been sent.`;
   });
+});
+appointmentForm.addEventListener('input',clearAppointment);
+appointmentForm.addEventListener('submit',event=>{
+  event.preventDefault();
+  if(appointmentFields.disabled)return;
+  clearAppointment();appointmentStatus.textContent='Checking current ENS authority…';
+  const agentName=byId('agent-name').value.trim();
+  void withQuoteContext(async({auth,current})=>{
+    const result=await participant.appointment(auth,agentName);
+    if(!current())return;
+    const {state,agent,signer,step,endpoint,blockNumber}=result;
+    appointmentStatus.textContent=state==='appointed'?'Appointment verified at the displayed block.':
+      state==='wallet_review'?'Review the unsigned appointment step. No transaction was sent.':
+      'Verify exporter onboarding again before appointing an agent.';
+    if(state==='appointed'||state==='wallet_review'){
+      appointmentView.textContent=JSON.stringify({agent,signer,step,endpoint,blockNumber},null,2);
+      appointmentView.hidden=false;
+    }
+  },appointmentStatus);
 });
 
 if(!wallet){

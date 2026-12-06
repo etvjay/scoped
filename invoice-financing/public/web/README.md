@@ -89,5 +89,11 @@ uploads the credential or runs a server-side prover. A verified
 attachment gives you a deal ID, not a payment receipt or public listing.
 The quote review is in memory; do not reload the page before attachment.
 
-Next: connect funding, authority and close status. See the
+After attaching a proof, enter the agent's ENS name and select **Review
+or recheck appointment**. The panel displays the one unsigned step, or
+the current signer, endpoint, and verified block. It does not submit
+appointment transactions or open the endpoint. Recheck after any
+separately reviewed write; a failed recheck clears the previous result.
+
+Next: connect funding and close status. See the
 [release plan](../../../docs/superpowers/plans/2026-12-06-public-invoice-financing.md).

@@ -109,5 +109,18 @@
       </form>
     </div>
   </section>
+  <section id="appointment" aria-labelledby="appointment-title" hidden>
+    <h2 id="appointment-title">7. Check the named agent's appointment</h2>
+    <form id="appointment-form">
+      <fieldset id="appointment-fields">
+        <legend>ENS agent name</legend>
+        <label>Agent name <input id="agent-name" maxlength="253" autocomplete="off" required></label>
+        <button id="review-appointment" type="submit">Review or recheck appointment</button>
+      </fieldset>
+    </form>
+    <p id="appointment-status" role="status"></p>
+    <pre id="appointment-view" hidden></pre>
+    <p class="note">Review only. Submit any required delegate or pointer step separately, then check again. The page never opens the agent endpoint.</p>
+  </section>
 </main>
 </html>

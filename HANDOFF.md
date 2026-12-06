@@ -18,8 +18,10 @@ and the download payload on a fixture. The page also reviews a pinned
 quote, exports `quote.json` and attaches only the local CLI's public proof
 and the lender signature. Chromium rejected a witness-bearing file before
 sending it; the separate participant API integration test runs the actual
-local CLI prover. Browser pairing writes, sandbox funding, appointment
-and close are not wired into the page.
+local CLI prover. The named-agent panel reviews an unsigned appointment
+step or shows the verified ENS appointment at a pinned block; Chromium
+also exercised a failed recheck that cleared the earlier result. Browser
+pairing writes, sandbox funding and close are not wired into the page.
 No live transaction was sent.
 The Railway MCP was not changed; it still returns `Quote expired` for
 `sep-byo-12282750`. Neither mined rehearsal deal may be reused as an

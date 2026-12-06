@@ -15,7 +15,7 @@ async function main(){
   let settled=false, paired=false;
   const pairingId='0x'+'89'.repeat(32);
   const settlement='0x'+'33'.repeat(20),quoteDigest='0x'+'aa'.repeat(32);
-  let reviewedTerms,attached=0;
+  let reviewedTerms,attached=0,appointmentChecks=0;
   const verify=async ({request,signature})=>assert.equal(
     await recoverTypedDataAddress({...onboardingData(request),signature}),account.address);
   const server=createOnboardingServer({
@@ -61,6 +61,19 @@ async function main(){
       assert.deepEqual(Object.keys(roles.proof).sort(),['a','b','c','signals']);
       res.writeHead(200,{'Content-Type':'application/json'});
       return res.end(JSON.stringify({result:{dealId:roles.dealId,quoteDigest}}));
+    }
+    if(req.url==='/participant/appointment'){
+      assert.deepEqual(roles,{agentName:'independent-agent.eth'});
+      appointmentChecks++;
+      const identity={agent:roles.agentName,signer:account.address};
+      if(appointmentChecks===3){
+        res.writeHead(422,{'Content-Type':'application/json'});
+        return res.end(JSON.stringify({error:'Participant action could not be verified'}));
+      }
+      res.writeHead(200,{'Content-Type':'application/json'});
+      return res.end(JSON.stringify({result:appointmentChecks===1?
+        {state:'wallet_review',...identity,step:{stage:'set_agent_pointer'}}:
+        {state:'appointed',...identity,endpoint:'https://example.com/mcp',blockNumber:'42'}}));
     }
     if(mode==='sandbox'){
       assert.deepEqual(roles,{});
@@ -209,10 +222,20 @@ async function main(){
     await evalJs('window.setProof(false)');
     await wait(`document.querySelector('#quote-status').textContent.includes('Proof verified')`);
     assert.equal(attached,1);
+    await wait(`document.querySelector('#appointment')?.hidden===false`);
+    await evalJs(`document.querySelector('#agent-name').value='independent-agent.eth';document.querySelector('#review-appointment').click()`);
+    await wait(`document.querySelector('#appointment-view').textContent.includes('set_agent_pointer')`);
+    await evalJs(`document.querySelector('#review-appointment').click()`);
+    await wait(`document.querySelector('#appointment-status').textContent.includes('Appointment verified')`);
+    assert.equal(await evalJs(`document.querySelector('#appointment-view').textContent.includes('https://example.com/mcp') &&
+      !document.querySelector('#appointment-view a') && !walletCalls.includes('eth_sendTransaction')`),true);
+    await evalJs(`document.querySelector('#review-appointment').click()`);
+    await wait(`document.querySelector('#appointment-status').textContent.includes('could not be verified')`);
+    assert.equal(await evalJs(`document.querySelector('#appointment-view').hidden`),true);
     await evalJs(`document.querySelector('[value=sandbox]').click()`);
     assert.equal(await evalJs(`document.querySelector('#pairing-step').hidden`),true);
     assert.equal(await evalJs(`document.querySelector('#invoice').hidden && !document.querySelector('#invoice-copy').textContent`),true);
-    console.log('Chromium: original-hash recovery, sandbox fallback, private invoice print and credential export, quote download, and proof-only attachment.');
+    console.log('Chromium: original-hash recovery, sandbox fallback, private invoice print and credential export, proof-only attachment, and named appointment recheck.');
   }finally{ws?.close();browser.kill();server.close();}
 }
 

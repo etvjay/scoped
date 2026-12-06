@@ -81,6 +81,10 @@ export function createParticipantFlow({post=postJson}={}){
         !validHash(lenderSignature.r)||!validHash(lenderSignature.s))throw Error('Expected the reviewed quote and lender signature.');
       const terms=checkTerms(quote.typed?.message,authorization?.request?.exporter);
       return post('/participant/attach',{...dealInput(authorization,pairingId),terms,dealId,lenderSignature,proof});
+    },
+    async appointment(authorization,agentName){
+      if(typeof agentName!=='string'||!agentName||agentName.length>253)throw Error('Enter the agent ENS name.');
+      return post('/participant/appointment',{authorization,agentName});
     }
   };
 }
