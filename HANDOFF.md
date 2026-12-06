@@ -1,5 +1,25 @@
 # Handoff: Public Sepolia invoice financing — Stage B in progress
 
+**GitHub and Bloxchain feedback (2026-12-06 UTC):** Pushed the sanitized
+source to [the release branch](https://github.com/etvjay/scoped/tree/scoped/self-serve-release)
+and verified the remote at [the release commit](https://github.com/etvjay/scoped/commit/4770afbc11de976b8a9fe16e8943a2770394982e).
+No PR, merge, redeployment, or chain write. The protected Preview proxy,
+rewrites, proxy test, and generated `ui/dist/` remain local.
+`npm test` passed 2/2 and `npm run test:workspace` passed its smoke tests,
+seven Python tests, and structural ledger validation (81 checks,
+29 deployments; no chain recheck).
+
+Drafted answers for the [Bloxchain Builder Feedback form](https://forms.gle/DKkTisEkeEeh7nay7).
+Use Scoped and the [public repo](https://github.com/etvjay/scoped), Ethereum
+Testnet (Sepolia), SDK 2.0.2 and contracts 2.0.0. The recorded run used one
+governed lender account with separate roles, an allowlisted close, and an
+on-chain denial before the replacement's payout. The recovery timelock
+was configured, not a close review window. The main friction was a mint
+simulation that used about 77 million gas and behaved differently across
+RPC providers at the same block. Suggested rating: 3/5. The owner still
+needs to enter their X handle, choose whether to opt into follow-up, and
+submit the form. **Not submitted.**
+
 **Public read-only release (2026-12-06T22:10:17Z):** The [public site](https://invoice-financing-demo.vercel.app/)
 now includes the updated landing, [read-only workspace](https://invoice-financing-demo.vercel.app/workspace.html),
 [interactive replay](https://invoice-financing-demo.vercel.app/demo.html), and
