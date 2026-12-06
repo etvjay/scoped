@@ -85,12 +85,11 @@ is the clearest demonstration that governance holds when the wrong agent
 tries.
 
 **Friction and suggestions.**
-1. The governed mint's proof verification runs around 77 M gas. PublicNode
-   reverts an explicit 100,000,000-gas `eth_call` while Tenderly succeeds
-   at the same block, so simulation requires a second RPC plus canonical
-   block checks. Please document the expected gas envelope and the fact
-   that some public RPCs reject the explicit-limit call — this was the
-   single hardest provisioning step to verify.
+1. The governed mint's proof verification simulates at roughly 77 M gas,
+   far above a typical contract call. Documentation with the expected gas
+   envelope and an RPC known to accept the mint simulation would have
+   saved us most of that time. Longer term, a cheaper verification path
+   would make governed mints practical on more RPC providers.
 2. The 0.002 ETH fee ceiling we could defend for the mint is ~185x the
    Sepolia base fee but close to RPC gas-price assumptions. A published
    recommended maxFeePerGas for official mints would make review budgets

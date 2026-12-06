@@ -14,9 +14,11 @@ Use Scoped and the [public repo](https://github.com/etvjay/scoped), Ethereum
 Testnet (Sepolia), SDK 2.0.2 and contracts 2.0.0. The recorded run used one
 governed lender account with separate roles, an allowlisted close, and an
 on-chain denial before the replacement's payout. The recovery timelock
-was configured, not a close review window. The main friction was a mint
-simulation that used about 77 million gas and behaved differently across
-RPC providers at the same block. Suggested rating: 3/5. The owner still
+was configured, not a close review window. The main friction was
+simulating the governed mint: its proof verification runs about
+77 million gas, well above a typical call, so documented gas expectations
+and a known-compatible RPC would have saved the most time. Suggested
+rating: 3/5. The owner still
 needs to enter their X handle, choose whether to opt into follow-up, and
 submit the form. **Not submitted.**
 
