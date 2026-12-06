@@ -25,7 +25,25 @@
       <label><input type="radio" name="mode" value="byo"> Bring your own test WETH</label>
     </fieldset>
     <p id="funding-status" role="status">No mode selected.</p>
-    <p class="note">Onboarding preview. This page does not yet create invoices, reserve funds, or close a deal.</p>
+  </section>
+  <section aria-labelledby="onboarding-title">
+    <h2 id="onboarding-title">3. Set up your exporter name</h2>
+    <form id="onboarding">
+      <fieldset id="onboarding-controls" disabled>
+        <legend>Exporter name and transaction review</legend>
+        <label>Exporter label <input id="exporter-label" maxlength="63" autocomplete="off" required></label>
+        <button id="review" type="submit">Review next step</button>
+        <details>
+          <summary>Resume a submitted step</summary>
+          <label>Preview ID <input id="resume-id" inputmode="numeric" autocomplete="off"></label>
+          <label>Original transaction hash <input id="resume-hash" maxlength="66" autocomplete="off"></label>
+          <button id="resume" type="button">Check original transaction</button>
+        </details>
+      </fieldset>
+    </form>
+    <p id="onboarding-status" role="status">Choose a funding mode to continue.</p>
+    <pre id="onboarding-step" hidden></pre>
+    <p class="note">Review only. This page does not send wallet transactions, create invoices, reserve funds, or close a deal.</p>
   </section>
 </main>
 </html>

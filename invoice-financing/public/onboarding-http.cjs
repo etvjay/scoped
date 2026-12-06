@@ -1,4 +1,6 @@
 const {createServer}=require('node:http');
+const {readFile}=require('node:fs/promises');
+const {join}=require('node:path');
 const {getAddress,isAddress,isHash,zeroAddress}=require('viem');
 const {createSepoliaReader}=require('./chain.cjs');
 const {ROOT}=require('./namespace.cjs');
@@ -8,11 +10,24 @@ const {createApprovedRegistrar}=require('./registrar-worker.cjs');
 const fields=(obj,keys)=>obj&&typeof obj==='object'&&!Array.isArray(obj)&&
   Object.keys(obj).length===keys.length&&keys.every(key=>Object.hasOwn(obj,key));
 
-function createOnboardingServer(workflow){
+const assets=new Map([['/',['index.html','text/html']],['/style.css',['style.css','text/css']],
+  ...['app','wallet','onboarding'].map(name=>[`/${name}.mjs`,[`${name}.mjs`,'text/javascript']])]);
+function createOnboardingServer(workflow,{serveWeb=false}={}){
   return createServer({requestTimeout:20000,headersTimeout:10000},async(req,res)=>{
     function send(status,payload){
       res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});
       res.end(JSON.stringify(payload,(_,x)=>typeof x==='bigint'?String(x):x));
+    }
+    const asset=serveWeb&&req.method==='GET'&&assets.get(req.url);
+    if(asset){
+      const [name,type]=asset;
+      try{
+        const content=await readFile(join(__dirname,'web',name));
+        res.writeHead(200,{'Content-Type':type+'; charset=utf-8','Cache-Control':'no-store',
+          'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',
+          'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"});
+        return res.end(content);
+      }catch{return send(503,{error:'Browser preview unavailable'});}
     }
     const receipt=req.url==='/onboarding/receipt';
     if(req.method!=='POST'||(!receipt&&req.url!=='/onboarding/next'))return send(404,{error:'Not found'});
@@ -75,7 +90,8 @@ async function main(){
   }catch(error){store.close();throw error;}
   const server=createOnboardingServer(createOnboardingWorkflow({client,store,expiresAt,
     registrar:INVOICE_REGISTRAR_ADDRESS,executeRegistrar,
-    limits:{maxFeePerGas:100000000n,maxPriorityFeePerGas:1000000n,maxCost:200000000000000n}}));
+    limits:{maxFeePerGas:100000000n,maxPriorityFeePerGas:1000000n,maxCost:200000000000000n}}),
+    {serveWeb:process.env.INVOICE_ONBOARDING_WEB==='1'});
   server.once('close',()=>store.close());
   server.once('error',()=>{store.close();console.error('Unable to listen on the onboarding port');process.exitCode=1;});
   server.listen(port,'127.0.0.1',()=>console.log(`${executeRegistrar?'Approval-gated':'Unsigned'} exporter onboarding listening on 127.0.0.1:${port}`));

@@ -4,8 +4,10 @@
 contains a fail-closed public-catalog preview check and the first browser
 milestone: wallet connection, Sepolia network switch, and both funding
 choices. The [browser preview](invoice-financing/public/web/README.md)
-ran in Chromium with a fixture wallet and no transaction capability.
-It does not provision, issue an invoice, reserve funds, or close a deal.
+also signs exporter onboarding requests, reviews unsigned steps, and
+checks the original transaction hash using the loopback API. Chromium
+verified this with a fixture wallet and no wallet transaction capability.
+It does not finish provisioning, issue invoices, reserve funds, or close deals.
 The Railway MCP was not changed; it still returns `Quote expired` for
 `sep-byo-12282750`. Neither mined rehearsal deal may be reused as an
 open offer. A fresh catalog entry and independent live close remain open.

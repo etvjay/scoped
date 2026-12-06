@@ -9,5 +9,8 @@ button { border: 1px solid #a2ffdf; background: #a2ffdf; color: #102318; border-
 button:disabled { opacity: .55; }
 :focus-visible { outline: 3px solid #f9cb83; outline-offset: 3px; }
 label { display: block; margin: .25rem 0; }
+input:not([type="radio"]) { font: inherit; max-width: 100%; box-sizing: border-box; }
+details { margin-top: .75rem; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85rem; }
 .eyebrow { letter-spacing: .14em; color: #a2ffdf; font-weight: 700; font-size: .78rem; }
 .note { color: #c1cce1; font-size: .9rem; }
