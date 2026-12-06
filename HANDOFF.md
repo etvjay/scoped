@@ -1,5 +1,15 @@
 # Handoff: Public Sepolia invoice financing — Stage B in progress
 
+**Self-serve release branch (2026-12-06):** `scoped/self-serve-release`
+contains a fail-closed public-catalog preview check and the first browser
+milestone: wallet connection, Sepolia network switch, and both funding
+choices. The [browser preview](invoice-financing/public/web/README.md)
+ran in Chromium with a fixture wallet and no transaction capability.
+It does not provision, issue an invoice, reserve funds, or close a deal.
+The Railway MCP was not changed; it still returns `Quote expired` for
+`sep-byo-12282750`. Neither mined rehearsal deal may be reused as an
+open offer. A fresh catalog entry and independent live close remain open.
+
 **Fresh sandbox payout and rotation verified (2026-12-06 17:45 UTC):**
 [Agent B's Sepolia close](https://sepolia.etherscan.io/tx/0x2ed291d36164cf5c387fbf3632b35596a62bb4bc5673adb75ac57eb9b5c376ad),
 block `12283682`, paid 1 test USDC on the same quote and proof that

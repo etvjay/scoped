@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scoped | Sepolia invoice financing</title>
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.mjs"></script>
+<main>
+  <p class="eyebrow">SCOPED / SEPOLIA TESTNET</p>
+  <h1>Replace the agent.<br>Keep the deal.</h1>
+  <p>Explore synthetic invoice financing with a scoped agent. No real payment is due and no real credit is offered.</p>
+  <a href="https://sepolia.etherscan.io/tx/0x2ed291d36164cf5c387fbf3632b35596a62bb4bc5673adb75ac57eb9b5c376ad">View the verified example without a wallet</a>
+  <section aria-labelledby="wallet-title">
+    <h2 id="wallet-title">1. Connect a wallet</h2>
+    <button id="connect" type="button">Connect wallet</button>
+    <button id="switch" type="button" hidden>Switch to Sepolia</button>
+    <p id="wallet-status" role="status">Connect a browser wallet to continue.</p>
+  </section>
+  <section aria-labelledby="funding-title">
+    <h2 id="funding-title">2. Choose funding</h2>
+    <p>Both modes require Sepolia test ETH for user transactions. Choosing a mode does not send a transaction.</p>
+    <fieldset id="modes" disabled>
+      <legend>Funding mode</legend>
+      <label><input type="radio" name="mode" value="sandbox"> Sandbox, limited pre-funded test WETH</label>
+      <label><input type="radio" name="mode" value="byo"> Bring your own test WETH</label>
+    </fieldset>
+    <p id="funding-status" role="status">No mode selected.</p>
+    <p class="note">Onboarding preview. This page does not yet create invoices, reserve funds, or close a deal.</p>
+  </section>
+</main>
+</html>
