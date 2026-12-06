@@ -1,6 +1,6 @@
 import {createWalletFlow} from './wallet.mjs';
 import {createOnboardingFlow} from './onboarding.mjs';
-import {createSubmission} from './submission.mjs';
+import {createSettlementSubmission,createSubmission} from './submission.mjs';
 import {createParticipantFlow,invoiceReview} from './participant.mjs';
 
 const provider=window.ethereum, wallet=provider&&createWalletFlow(provider);
@@ -13,10 +13,14 @@ const onboarding=provider&&createOnboardingFlow({wallet:provider});
 const controls=byId('onboarding-controls'), status=byId('onboarding-status'), stepView=byId('onboarding-step');
 const labelInput=byId('exporter-label'), form=byId('onboarding');
 const submitStep=byId('submit-step');
-const submission=provider&&navigator.locks&&createSubmission({wallet:provider,storage:localStorage,locks:navigator.locks});
+const walletJournal=provider&&navigator.locks&&{wallet:provider,storage:localStorage,locks:navigator.locks};
+const submission=walletJournal&&createSubmission(walletJournal);
+const settlementSubmission=walletJournal&&createSettlementSubmission(walletJournal);
 const participant=createParticipantFlow(), pairingPanel=byId('pairing'), pairingForm=byId('pairing-form');
 const pairingControls=byId('pairing-controls'), roles=byId('byo-roles');
 const pairingStatus=byId('pairing-status'), pairingStep=byId('pairing-step'), settlementHash=byId('settlement-hash');
+const submitSettlement=byId('submit-settlement');
+let settlementReview;
 let pairingSession=0, pairingBusy=false, registered=false;
 const invoicePanel=byId('invoice'), invoiceForm=byId('invoice-form'), invoiceControls=byId('invoice-controls');
 const invoiceStatus=byId('invoice-status'), invoiceCopy=byId('invoice-copy'), printInvoice=byId('print-invoice');
@@ -55,6 +59,7 @@ function resetInvoice(){
 }
 function resetPairing(){
   pairingSession++;
+  settlementReview=undefined;submitSettlement.hidden=true;
   pairingStep.hidden=true;pairingStep.textContent='';settlementHash.value='';
   pairingStatus.textContent='';
   resetInvoice();
@@ -181,11 +186,20 @@ async function reviewPairing(action){
   if(pairingControls.disabled)return;
   const id=++pairingSession, {mode,account}=accountView, label=labelInput.value.trim();
   const selected=Object.fromEntries([...roles.querySelectorAll('input')].map(input=>[input.name,input.value.trim()]));
-  const original=settlementHash.value.trim();
+  const original=settlementHash.value.trim().toLowerCase();
   pairingBusy=true;updateControls();
+  settlementReview=undefined;submitSettlement.hidden=true;
   resetInvoice();
   pairingStep.hidden=true;pairingStep.textContent='';pairingStatus.textContent='Checking pairing…';
   try{
+    const pending=settlementSubmission?.pending({account});
+    if(pending&&action==='pair'){
+      settlementHash.closest('details').open=true;
+      if(pending.hash)settlementHash.value=pending.hash;
+      pairingStatus.textContent='Check the original settlement transaction before sending another.';
+      return;
+    }
+    if(pending?.hash&&pending.hash!==original)throw Error('Use the original settlement transaction hash.');
     const auth=Number(authorization?.request.deadline)>Date.now()/1000+10
       ?authorization:await onboarding.authorize(account,label);
     if(id!==pairingSession)return;
@@ -202,13 +216,32 @@ async function reviewPairing(action){
       pairingStep.textContent=JSON.stringify({pairingId,step,hash,settlement},null,2);pairingStep.hidden=false;
     }
     if(hash)settlementHash.value=hash;
+    if(state==='paired'&&pending?.pairingId===pairingId&&hash===original){
+      settlementSubmission.confirm({account,pairingId},hash);
+    }
     if(state==='paired'&&pairingId){pairedId=pairingId;pairedSettlement=settlement;invoicePanel.hidden=false;}
+    if(settlementSubmission&&state==='wallet_review'&&step?.stage==='deploy_settlement'&&step.from?.toLowerCase()===account.toLowerCase()){
+      settlementReview={context:{account,pairingId},step};submitSettlement.hidden=false;
+    }
   }catch(error){
     if(id!==pairingSession)return;
     pairingStatus.textContent=mode==='sandbox'&&error.message==='Sandbox pairing is disabled'
       ?'Sandbox is unavailable. Choose Bring your own to continue.':error.message||'Pairing is unavailable.';
   }finally{pairingBusy=false;updateControls();}
 }
+submitSettlement.addEventListener('click',async()=>{
+  if(pairingControls.disabled||!settlementReview)return;
+  const id=pairingSession,{context,step}=settlementReview;
+  settlementReview=undefined;submitSettlement.hidden=true;pairingBusy=true;updateControls();
+  try{
+    const hash=await settlementSubmission.send(context,step);
+    if(id!==pairingSession)return;
+    settlementHash.closest('details').open=true;
+    settlementHash.value=hash;
+    pairingStatus.textContent='Check the original settlement transaction. Do not resend.';
+  }catch(error){if(id===pairingSession)pairingStatus.textContent=error.message;}
+  finally{pairingBusy=false;updateControls();}
+});
 pairingForm.addEventListener('submit',event=>{event.preventDefault();void reviewPairing('pair');});
 byId('check-settlement').addEventListener('click',()=>{if(pairingForm.reportValidity())void reviewPairing('settlement');});
 roles.addEventListener('input',resetPairing);

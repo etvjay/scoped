@@ -27,9 +27,14 @@ recover the original close outcome by deal ID. Chromium distinguished
 stale authority, a denied close and a payout on fixtures, including a
 reload. Funding review displays bounded unsigned BYO steps or sandbox
 budget and original-hash status. A persisted SQLite fixture verified
-exhaustion and ambiguous funding recovery. Browser pairing writes,
-funding transactions and close submission are not wired into the page.
+exhaustion and ambiguous funding recovery. The exporter can now submit
+the exact reviewed zero-value settlement deployment from the browser.
+Chromium exercised the explicit send, pending receipt, and recovery
+after reload with no duplicate submission. Governed mint, funding
+transactions, ENS appointment writes and close submission still run
+through separate operator or signer flows.
 No live transaction was sent.
+See the [local browser and fork verification](evidence/public-invoice-self-serve-browser.md).
 The Railway MCP was not changed; it still returns `Quote expired` for
 `sep-byo-12282750`. Neither mined rehearsal deal may be reused as an
 open offer. A fresh catalog entry and independent live close remain open.

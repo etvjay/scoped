@@ -59,6 +59,7 @@
           <label>Recovery wallet <input name="recovery" maxlength="42" autocomplete="off" required></label>
         </fieldset>
         <button id="review-pairing" type="submit">Review pairing</button>
+        <button id="submit-settlement" type="button" hidden>Send reviewed settlement deployment</button>
         <details>
           <summary>Check a settlement deployment</summary>
           <label>Original settlement transaction hash <input id="settlement-hash" maxlength="66" autocomplete="off"></label>
@@ -68,7 +69,7 @@
     </form>
     <p id="pairing-status" role="status"></p>
     <pre id="pairing-step" hidden></pre>
-    <p class="note">Pairing review does not send transactions or reserve funds. Check the signer in the review; the lender owner may not be the exporter.</p>
+    <p class="note">Review alone does not send transactions or reserve funds. A settlement deployment needs a separate wallet confirmation. Governed mint remains a separate action for the lender owner.</p>
   </section>
   <section id="invoice" aria-labelledby="invoice-title" hidden>
     <h2 id="invoice-title">5. Issue a synthetic invoice</h2>

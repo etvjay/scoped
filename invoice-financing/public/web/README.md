@@ -60,11 +60,15 @@ transactions.
 For pairing review, also set `INVOICE_ONBOARDING_PARTICIPANT=1` and the
 [participant API configuration](../README.md#loopback-participant-api).
 Both APIs use the same onboarding store. After the exporter name is
-registered, review pairing with the four BYO role addresses. This view
-does not submit governed mint or settlement transactions. If you
-submitted a reviewed settlement separately, enter its original hash to
-check it without resending. The launcher has no sandbox custody; use the
-BYO option if sandbox is unavailable.
+registered, review pairing with the four BYO role addresses. Governed
+mint is a separate lender-owner action. For a reviewed settlement
+deployment, the exporter can explicitly submit only the exact zero-value
+creation transaction. Check its original hash after sending; reenter the
+same roles after reloading. The browser will not send again until the
+same pairing and hash are verified. If the wallet does not return the
+hash, recover it from wallet activity. An unresolved or reverted
+deployment needs operator review rather than an automatic resend. The
+launcher has no sandbox custody; use BYO if sandbox is unavailable.
 
 The Chromium fixture (December 6, 2026, Chromium 158) also observed
 sandbox-disabled fallback, unsigned BYO review, and a pending settlement
@@ -109,5 +113,6 @@ one is journaled. If capacity is exhausted, choose BYO for a new pairing;
 an existing sandbox deal cannot change its pairing or funding mode.
 Use the separate reviewed operator or lender wallet flow for writes.
 
-Next: connect funding transactions and wallet reviews. See the
+Next: connect the remaining funding, governed mint and appointment
+wallet steps. See the
 [release plan](../../../docs/superpowers/plans/2026-12-06-public-invoice-financing.md).

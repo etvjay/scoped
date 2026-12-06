@@ -12,8 +12,10 @@ async function main(){
   const executable=process.env.CHROMIUM_BIN;
   if(!executable)throw Error('Set CHROMIUM_BIN to a Chromium executable');
   const account=privateKeyToAccount(generatePrivateKey()),hash='0x'+'56'.repeat(32),calls=[];
+  const byo={lenderOwner:account.address,lenderAgent:'0x'+'11'.repeat(20),broadcaster:'0x'+'22'.repeat(20),recovery:'0x'+'33'.repeat(20)};
   let settled=false, paired=false;
   const pairingId='0x'+'89'.repeat(32);
+  const deploymentHash='0x'+'67'.repeat(32);
   const settlement='0x'+'33'.repeat(20),quoteDigest='0x'+'aa'.repeat(32);
   let reviewedTerms,attached=0,appointmentChecks=0;
   let attachedId,previewChecks=0,resultChecks=0;
@@ -104,16 +106,19 @@ async function main(){
       return res.end(JSON.stringify({error:'Sandbox pairing is disabled'}));
     }
     assert.equal(mode,'byo');
-    assert.deepEqual(Object.keys(roles).sort(),['broadcaster','lenderAgent','lenderOwner','recovery']);
-    assert.ok(Object.values(roles).every(value=>value===account.address));
+    assert.deepEqual(roles,byo);
     res.writeHead(200,{'Content-Type':'application/json'});
     if(req.url==='/participant/settlement'){
-      assert.equal(original,hash);
-      return res.end(JSON.stringify({result:{state:paired?'paired':'pending',hash,pairingId,
+      assert.equal(original,deploymentHash);
+      return res.end(JSON.stringify({result:{state:paired?'paired':'pending',hash:deploymentHash,pairingId,
         ...(paired&&{settlement})}}));
     }
     assert.equal(req.url,'/participant/pair');
-    return res.end(JSON.stringify({result:{state:'wallet_review',step:{stage:'deploy_tenant_settlement',from:account.address}}}));
+    return res.end(JSON.stringify({result:{state:'wallet_review',pairingId,step:{
+      stage:'deploy_settlement',chainId:11155111,from:account.address,data:'0x6080604052348015',
+      value:'0',nonce:7,gas:'2000000',maxFeePerGas:'100000000',maxPriorityFeePerGas:'1000000',maxCost:'200000000000000',
+      expected:{namespace:{exporterOwner:account.address},config:{payout:account.address}}
+    }}}));
   }});
   server.listen(0,'127.0.0.1');await once(server,'listening');
   const browser=spawn(executable,['--no-sandbox','--remote-debugging-port=0','about:blank'],{stdio:['ignore','ignore','pipe']});
@@ -164,7 +169,7 @@ async function main(){
         if(method==='eth_getTransactionCount')return '0x7';
         if(['eth_accounts','eth_requestAccounts'].includes(method))return [${JSON.stringify(account.address)}];
         if(method==='eth_signTypedData_v4')return new Promise(resolve=>{window.typed=JSON.parse(params[1]);window.finish=resolve;});
-        if(method==='eth_sendTransaction'){window.transaction=params[0];return ${JSON.stringify(hash)};}
+        if(method==='eth_sendTransaction'){window.transaction=params[0];return params[0].to?${JSON.stringify(hash)}:${JSON.stringify(deploymentHash)};}
         throw Error(method);
       }};
     })()`});
@@ -202,12 +207,22 @@ async function main(){
     await evalJs(`document.querySelector('[value=sandbox]').click();document.querySelector('#review-pairing').click()`);
     await wait(`document.querySelector('#pairing-status').textContent.includes('Bring your own')`);
     await evalJs(`document.querySelector('[value=byo]').click();
-      for(const input of document.querySelectorAll('#byo-roles input'))input.value=${JSON.stringify(account.address)};
+      for(const input of document.querySelectorAll('#byo-roles input'))input.value=(${JSON.stringify(byo)})[input.name];
       document.querySelector('#review-pairing').click()`);
-    await wait(`document.querySelector('#pairing-step').textContent.includes('deploy_tenant_settlement')`);
-    await evalJs(`document.querySelector('#settlement-hash').value=${JSON.stringify(hash)};document.querySelector('#check-settlement').click()`);
-    await wait(`document.querySelector('#pairing-status').textContent.includes('pending')`);
+    await wait(`document.querySelector('#pairing-step').textContent.includes('deploy_settlement')`);
+    await wait(`document.querySelector('#submit-settlement')?.hidden===false`);
     assert.equal(await evalJs(`walletCalls.includes('eth_sendTransaction')`),false);
+    await evalJs(`document.querySelector('#submit-settlement').click()`);
+    await wait(`document.querySelector('#settlement-hash').value===${JSON.stringify(deploymentHash)}`);
+    assert.equal(await evalJs(`!('to' in window.transaction) && window.transaction.value==='0x0'`),true);
+    await evalJs(`document.querySelector('#check-settlement').click()`);
+    await wait(`document.querySelector('#pairing-status').textContent.includes('pending')`);
+    await enter('byo');
+    await wait(`!document.querySelector('#pairing').hidden`);
+    await evalJs(`for(const input of document.querySelectorAll('#byo-roles input'))input.value=(${JSON.stringify(byo)})[input.name];
+      document.querySelector('#review-pairing').click()`);
+    await wait(`document.querySelector('#settlement-hash').value===${JSON.stringify(deploymentHash)}`);
+    assert.equal(await evalJs(`document.querySelector('#submit-settlement').hidden && !walletCalls.includes('eth_sendTransaction')`),true);
     paired=true;
     await evalJs(`document.querySelector('#check-settlement').click()`);
     await wait(`document.querySelector('#invoice')?.hidden===false`);
@@ -283,7 +298,7 @@ async function main(){
     await evalJs(`document.querySelector('[value=sandbox]').click()`);
     assert.equal(await evalJs(`document.querySelector('#pairing-step').hidden`),true);
     assert.equal(await evalJs(`document.querySelector('#invoice').hidden && !document.querySelector('#invoice-copy').textContent`),true);
-    console.log('Chromium: wrong-network gate, original-hash recovery, sandbox capacity and BYO funding reviews, private invoice print and export, proof-only attachment, appointment recheck, stale authority, denied and paid close fixtures, and deal-ID recovery after reload.');
+    console.log('Chromium: wrong-network gate, explicit proxy and settlement sends with original-hash reload recovery, sandbox capacity and BYO funding reviews, private invoice print and export, proof-only attachment, appointment recheck, stale authority, denied and paid close fixtures, and deal-ID recovery.');
   }finally{ws?.close();browser.kill();server.close();}
 }
 
