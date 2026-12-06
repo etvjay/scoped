@@ -1,6 +1,17 @@
 {
   "checks": [
     {
+      "id": "public-invoice-fresh-settlements-mined",
+      "claim": "Both fresh TenantClose settlement contracts deployed on Sepolia with the reviewed pairing bindings.",
+      "procedure": "Review the bundled plan (stage-b-settlement.json), announce signer, network, nonce, effect and max cost, then broadcast once per original digest and verify receipts, deployed code and contract reads on PublicNode and Tenderly.",
+      "revision": "5ccdbd5; Node 24.19.0 and viem 2.58.10.",
+      "checked_at": "2026-12-06T19:26:00.000Z",
+      "expected": "Success receipts from the fresh exporters at nonce 2, deployed code identical on two providers, and business()/currentDelegate() responding identically.",
+      "observed": "BYO settlement 0x0a3bbc5d8cb56b5dcd7589008fcad499d5f43f46 mined at block 12284102 (0xa1c8ac9933be20c89f7f1dc7e8d816af72358f2bafac583357366ad60a6860ec, digest 0xf5e40465d8a3ed46c2df9130e488ffe457a9e0272a19ef2aa99a9d35cc8fc2f2). Sandbox settlement 0xfbe9057b843b71ca6875d4fb1b7ff421b78cf1dc mined at block 12284104 (0x9c22ba02888e47dd479b210f2e6fad3c65ec89384ee94714661fea066abb7154, digest 0xf34e304dfcee5a80580baaf0364308867c7eb5c2ea728e2bfbe469fa0c58ce27). Both: 8432-byte code matching the built artifact except the constructor-immutable region (first diff offset 273, consistent across providers), currentDelegate() zero pre-appointment.",
+      "status": "passed",
+      "artifact": "evidence/public-invoice-fresh-bundle.md"
+    },
+    {
       "id": "public-invoice-fresh-registrations-mined",
       "claim": "The dedicated registrar registered both fresh release labels on the ENSv2 app registry: byo-6ab9cb07e9f9 to the BYO exporter and sandbox-a9ccea9ec950 to the sandbox exporter.",
       "procedure": "Review and broadcast with release-stage-b.cjs register via the PublicNode sim/send path after the first Tenderly 429 attempt had already mined; recover the mined hash from Blockscout, then verify receipt and findOwner/findExpiry effect on two independent RPCs before any dependent step.",
@@ -1087,6 +1098,26 @@
       "proof": "https://sepolia.etherscan.io/tx/0x08e6e91ce8d52b70a9ade5c25914e373268ac48d2cdf3b099e068c85ecd3ef19",
       "check_id": "public-invoice-fresh-registrations-mined",
       "note": "Registrar register(sandbox-a9ccea9ec950) on the ENSv2 app registry; effect verified via findOwner on two RPCs."
+    },
+    {
+      "id": "public-invoice-fresh-byo-settlement",
+      "network": "Ethereum Sepolia",
+      "chain_id": "11155111",
+      "address": "0x0a3bbc5d8cb56b5dcd7589008fcad499d5f43f46",
+      "transaction_id": "0xa1c8ac9933be20c89f7f1dc7e8d816af72358f2bafac583357366ad60a6860ec",
+      "block": "12284102",
+      "proof": "https://sepolia.etherscan.io/tx/0xa1c8ac9933be20c89f7f1dc7e8d816af72358f2bafac583357366ad60a6860ec",
+      "check_id": "public-invoice-fresh-settlements-mined"
+    },
+    {
+      "id": "public-invoice-fresh-sandbox-settlement",
+      "network": "Ethereum Sepolia",
+      "chain_id": "11155111",
+      "address": "0xfbe9057b843b71ca6875d4fb1b7ff421b78cf1dc",
+      "transaction_id": "0x9c22ba02888e47dd479b210f2e6fad3c65ec89384ee94714661fea066abb7154",
+      "block": "12284104",
+      "proof": "https://sepolia.etherscan.io/tx/0x9c22ba02888e47dd479b210f2e6fad3c65ec89384ee94714661fea066abb7154",
+      "check_id": "public-invoice-fresh-settlements-mined"
     }
   ]
 }

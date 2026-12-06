@@ -23,6 +23,10 @@ const POLICY_INNER_GAS={configure_guard:12000000n,configure_roles:14000000n,appr
 // Reference outer gas, used only if a live estimate is refused by the provider.
 const POLICY_REF_OUTER_GAS={configure_guard:9992710n,configure_roles:13305565n,approve_funding:1626259n};
 const POLICY_MAX_FEE=1200000000n,POLICY_PRIORITY=1000000n;
+// Operator overrides for fresh profiles whose funded wallets cannot cover
+// the reference 1 gwei tip at 11M gas; announced before broadcast.
+const policyMaxFee=()=>process.env.RELEASE_POLICY_MAX_FEE?BigInt(process.env.RELEASE_POLICY_MAX_FEE):POLICY_MAX_FEE;
+const policyPriority=()=>process.env.RELEASE_POLICY_TIP?BigInt(process.env.RELEASE_POLICY_TIP):POLICY_PRIORITY;
 const DEPOSIT_ABI=v.parseAbi(['function deposit() payable']);
 
 function parseEnvFile(path){
@@ -242,10 +246,19 @@ async function cmdPlan({client,releaseDir,group}){
       if(!/^0x[0-9a-fA-F]{40}$/.test(x??''))throw Error('Set governed addresses');
     const treasury=process.env.RELEASE_SBX_TREASURY;
     if(!/^0x[0-9a-fA-F]{40}$/.test(treasury??''))throw Error('Set RELEASE_SBX_TREASURY');
-    const steps=[...planOwnFunding({chainId:11155111,lenderOwner:byo.exporter,governed:byoGoverned,
-      amount:100000000000000n}),
+    // Own funding comes from the pairing's lender wallet, matching the
+    // browser flow and planOwnFunding's lenderOwner parameter. The wrap
+    // and transfer are planned separately: the transfer estimate reverts
+    // against a pre-wrap state where the lender holds no WETH.
+    const stage=process.env.RELEASE_FUNDING_STAGE??'wrap';
+    const [byoWrap,byoTransfer]=planOwnFunding({chainId:11155111,lenderOwner:byo.lenderOwner,
+      governed:byoGoverned,amount:100000000000000n});
+    let steps;
+    if(stage==='wrap')steps=[{...byoWrap,stage:'byo_wrap'},
       {stage:'treasury_wrap',from:treasury,to:WETH,value:300000000000000n,
         data:v.encodeFunctionData({abi:DEPOSIT_ABI,functionName:'deposit'})}];
+    else if(stage==='transfer')steps=[{...byoTransfer,stage:'byo_transfer'}];
+    else throw Error('Bad RELEASE_FUNDING_STAGE '+stage);
     return bundledGroup({client,releaseDir,group,steps,feeBudget});
   }
   throw Error('Unknown group '+group);
@@ -284,11 +297,16 @@ async function cmdPolicy({client,releaseDir,mode}){
     const gas=(estimate??POLICY_REF_OUTER_GAS[op.stage]*115n/100n)*115n/100n;
     const nonce=await client.getTransactionCount({address:outer.from,blockTag:'pending'});
     const step={stage:op.stage,chainId:11155111,from:outer.from,to:outer.to,data:outer.data,value:0n,
-      nonce:Number(nonce),gas,maxFeePerGas:POLICY_MAX_FEE,maxPriorityFeePerGas:POLICY_PRIORITY,
-      maxCost:gas*POLICY_MAX_FEE};
+      nonce:Number(nonce),gas,maxFeePerGas:policyMaxFee(),maxPriorityFeePerGas:policyPriority(),
+      maxCost:gas*policyMaxFee()};
     step.digest=registrationDigest(step);
+    // Sepolia now reverts plain transfers to empty accounts, so a freshly
+    // created broadcaster cannot be topped up for gas. The governed op only
+    // checks the owner's inner signature, so the outer sender may be any
+    // funded operator wallet; RELEASE_POLICY_SENDER=owner selects it.
+    const sender=process.env.RELEASE_POLICY_SENDER==='owner'?ownerKey:broadcasterKey;
     const sent=await sendStagedBundle({client,steps:[step],
-      keysEnv:{[broadcasterKey.name]:broadcasterKey.key},
+      keysEnv:{[sender.name]:sender.key},
       out:releaseDir+'/stage-b-policy-'+mode+'-receipts.json'});
     results.push({stage:op.stage,...sent[0]});
   }
