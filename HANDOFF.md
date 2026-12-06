@@ -1,5 +1,13 @@
 # Handoff: Public Sepolia invoice financing — Stage B in progress
 
+**Sandbox acceptance simulations verified (2026-12-06 17:37 UTC):**
+On the original funded deal, the normal close preparation rejected A's
+saved signature. The exact on-chain-path simulation returned Bloxchain
+status 6 and the settlement's `Denied()` result with no payout or quote
+consumption. A separate simulation with B returned status 5 and paid
+1 test USDC. Neither was broadcast. See the
+[review envelope](evidence/public-invoice-sandbox-rotation-staging.md#stale-acceptance-and-replacement-close-simulations).
+
 **Agent A → B appointment and discovery verified (2026-12-06 17:30 UTC):**
 [Sepolia pointer update](https://sepolia.etherscan.io/tx/0x0153d14982f0652f9ab850e70c6c7ebafbaae5ed9ec68f453d06baa914630416),
 block `12283611`. PublicNode and Tenderly both resolved Agent B as the

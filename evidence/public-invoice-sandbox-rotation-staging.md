@@ -223,3 +223,29 @@ matched the canonical receipt and verified the pointer, registry owner,
 settlement delegate, and discovery signer on PublicNode and Tenderly.
 Discovery resolved `agent-b.invoice-financing-sandbox.eth` on both.
 Actual fee: 86,017,257,306 wei. No close or stale acceptance was broadcast.
+
+## Stale acceptance and replacement close simulations
+
+At 17:37:34 UTC, the private `close-preview.cjs` helper, run with Node
+24.19.0 and viem 2.58.10, verified the funded reservation, exact settlement
+allowance, proof, and B's current authority. The normal close preparation
+rejected the saved A signature as `Unexpected signer`. Separate
+`eth_simulateV1` calls at Sepolia block `12283643` used the same quote and
+proof. B's control returned internal status 5 and the exact 1 test USDC
+payout. A's attempt had a successful outer call but internal status 6,
+ID 5, and returned the hash of `Denied()`. Its simulated post-state kept
+0.0001 test WETH in the governed account, left exporter USDC unchanged,
+and did not consume the quote or invoice tag.
+
+The exact A envelope is stored privately as `stale-close-step.json`.
+It used 4,630,559 gas in simulation. The simulated B control uses the
+same current nonce; its live envelope must be prepared again after the
+negative test is mined. Neither transaction was broadcast.
+
+| Field | Reviewed stale-acceptance test |
+| --- | --- |
+| Network | Ethereum Sepolia, chain 11155111 |
+| Broadcaster / nonce | `0x00a0289143D91442f0793EFECBc873C8Cf417b2F` / 4 |
+| Governed target | `0xA30Babf7B3c733b480b955C2Ad05104684653f9f` |
+| Value and fee ceiling | Zero ETH value; 6,128,327 gas, 0.1 gwei max fee, 0.001 gwei tip, up to 0.0006128327 test ETH |
+| Exact signed transaction hash (not broadcast) | `0x3d0d118d83cc72a7ea01b9417f165f4beeb447c7c85cd4ec25b7489bcb33c3d7` |

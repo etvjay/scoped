@@ -1,6 +1,17 @@
 {
   "checks": [
     {
+      "id": "public-invoice-sandbox-acceptance-simulations",
+      "claim": "The original funded quote rejects A's revoked acceptance and pays out with B in independent simulations.",
+      "procedure": "Run the private close-preview.cjs helper with the reviewed sandbox inputs. Verify the scoped inner outcome and post-state via eth_simulateV1, without broadcasting.",
+      "revision": "f4cc9a5 with private close-preview helper; Node 24.19.0 and viem 2.58.10.",
+      "checked_at": "2026-12-06T17:37:34.908Z",
+      "expected": "A rejected normally and denied by settlement in simulation without payout or consumption; B passes and pays 1 test USDC in a separate simulation.",
+      "observed": "At Sepolia block 12283643, A returned Unexpected signer in preparation and simulated status 6/Denied() with unchanged balances and quote/tag. B returned simulated status 5 and 1 test USDC. Neither was broadcast.",
+      "status": "simulated",
+      "artifact": "evidence/public-invoice-sandbox-rotation-staging.md"
+    },
+    {
       "id": "public-invoice-sandbox-agent-b-pointer-mined",
       "claim": "The sandbox ENS pointer now resolves the appointed Agent B.",
       "procedure": "After exact approval run the private revoke helper in send pointer-b mode, then verify pointer-b against PublicNode and Tenderly.",
