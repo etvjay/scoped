@@ -1,6 +1,6 @@
 import {createWalletFlow} from './wallet.mjs';
 import {createOnboardingFlow} from './onboarding.mjs';
-import {createFundingSubmission,createMintSubmission,createSettlementSubmission,createSubmission} from './submission.mjs';
+import {createAppointmentSubmission,createFundingSubmission,createMintSubmission,createSettlementSubmission,createSubmission} from './submission.mjs';
 import {createParticipantFlow,invoiceReview} from './participant.mjs';
 
 const provider=window.ethereum, wallet=provider&&createWalletFlow(provider);
@@ -18,6 +18,7 @@ const submission=walletJournal&&createSubmission(walletJournal);
 const settlementSubmission=walletJournal&&createSettlementSubmission(walletJournal);
 const mintSubmission=walletJournal&&createMintSubmission(walletJournal);
 const fundingSubmission=walletJournal&&createFundingSubmission(walletJournal);
+const appointmentSubmission=walletJournal&&createAppointmentSubmission(walletJournal);
 const participant=createParticipantFlow(), pairingPanel=byId('pairing'), pairingForm=byId('pairing-form');
 const pairingControls=byId('pairing-controls'), roles=byId('byo-roles');
 const pairingStatus=byId('pairing-status'), pairingStep=byId('pairing-step'), settlementHash=byId('settlement-hash');
@@ -37,6 +38,8 @@ const quoteStatus=byId('quote-status'), quoteView=byId('quote-view'), proofContr
 const proofForm=byId('proof-form'), proofFields=byId('proof-fields');
 const appointmentPanel=byId('appointment'), appointmentForm=byId('appointment-form');
 const appointmentFields=byId('appointment-fields'), appointmentStatus=byId('appointment-status'), appointmentView=byId('appointment-view');
+const submitAppointment=byId('submit-appointment');
+let appointmentReview,appointmentBusy=false;
 const closePanel=byId('close'), closeForm=byId('close-form'), closeFields=byId('close-fields');
 const closeDealId=byId('close-deal-id'), closeStatus=byId('close-status'), closeView=byId('close-view');
 let closeBusy=false;
@@ -45,6 +48,20 @@ let review;
 const resetReview=()=>{review=undefined;submitStep.hidden=true;};
 function clearAppointment(){
   appointmentStatus.textContent='';appointmentView.hidden=true;appointmentView.textContent='';
+  appointmentReview=undefined;submitAppointment.hidden=true;
+}
+function confirmPassedAppointment(result){
+  if(!appointmentSubmission)return;
+  for(let i=0;i<localStorage.length;i++){
+    const key=localStorage.key(i);
+    if(!key?.startsWith('scoped:sepolia:appointment-pending:'))continue;
+    const row=JSON.parse(localStorage.getItem(key));
+    if(row?.hash&&row.agentName!==undefined&&
+      (result.state==='appointed'||result.step?.stage!==row.stage)){
+      appointmentSubmission.confirm({account:key.slice('scoped:sepolia:appointment-pending:'.length),
+        agentName:row.agentName,stage:row.stage},row.hash);
+    }
+  }
 }
 function clearClose(){
   closeStatus.textContent='';closeView.hidden=true;closeView.textContent='';
@@ -90,6 +107,8 @@ function updateControls(){
   quoteControls.disabled=invoiceControls.disabled||!privateCredential||quoteBusy;
   proofFields.disabled=quoteControls.disabled||!quoteReview||quoteReview.attached;
   appointmentFields.disabled=quoteControls.disabled||!quoteReview?.attached;
+  submitAppointment.hidden=!appointmentReview||appointmentBusy||
+    !!appointmentSubmission?.pending(appointmentReview.context);
   closeFields.disabled=controls.disabled||!registered||closeBusy;
   roles.disabled=roles.hidden=accountView?.mode!=='byo';
   const current=accountView?.state==='ready'?accountView.account.toLowerCase():null;
@@ -418,7 +437,7 @@ appointmentForm.addEventListener('submit',event=>{
   event.preventDefault();
   if(appointmentFields.disabled)return;
   clearAppointment();appointmentStatus.textContent='Checking current ENS authority…';
-  const agentName=byId('agent-name').value.trim();
+  const agentName=byId('agent-name').value.trim(),{account}=accountView;
   void withQuoteContext(async({auth,current})=>{
     const result=await participant.appointment(auth,agentName);
     if(!current())return;
@@ -430,7 +449,24 @@ appointmentForm.addEventListener('submit',event=>{
       appointmentView.textContent=JSON.stringify({agent,signer,step,endpoint,blockNumber},null,2);
       appointmentView.hidden=false;
     }
+    confirmPassedAppointment(result);
+    if(state==='wallet_review'&&step?.from?.toLowerCase()===account.toLowerCase()){
+      appointmentReview={context:{account,agentName,to:step.to},step};
+      appointmentStatus.textContent='Review the exact unsigned appointment step. After sending, check the appointment again; do not resend.';
+    }
   },appointmentStatus);
+});
+submitAppointment.addEventListener('click',async()=>{
+  if(submitAppointment.hidden||appointmentBusy||!appointmentReview)return;
+  const request=appointmentReview,{context,step}=request;
+  appointmentBusy=true;updateControls();
+  try{
+    const hash=await appointmentSubmission.send(context,step);
+    if(request!==appointmentReview)return;
+    appointmentStatus.textContent='Submitted. Check the appointment again to verify the mined step; do not resend.';
+    appointmentView.textContent=JSON.stringify({submittedHash:hash,step},null,2);appointmentView.hidden=false;
+  }catch(error){if(request===appointmentReview)appointmentStatus.textContent=error.message;}
+  finally{appointmentBusy=false;updateControls();}
 });
 
 const closeMessages={

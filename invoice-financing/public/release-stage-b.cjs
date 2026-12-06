@@ -136,10 +136,10 @@ async function cmdRegister({client,releaseDir,labels}){
   const registrarAccount=privateKeyToAccount(registrarKey);
   const profile=JSON.parse(readFileSync(releaseDir+'/profile.json','utf8'));
   const expiresAt=Math.floor(Date.now()/1000)+90*86400;
-  const agentMap=Object.fromEntries(agentEnvs());
+  const agentMap=()=>Object.fromEntries(agentEnvs());
   const raws=[];
   for(const label of labels){
-    const target=profile.paths.find(x=>x.exporterLabel===label)||{exporter:agentMap[label]};
+    const target=profile.paths.find(x=>x.exporterLabel===label)||{exporter:agentMap()[label]};
     if(!target?.exporter)throw Error('No profile entry for label '+label);
     const ns=await namespaced(client,{registrar:registrarAccount.address,
       exporter:target.exporter,exporterLabel:label,expiresAt,

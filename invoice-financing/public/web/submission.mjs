@@ -8,6 +8,30 @@ const mintLink=exporter=>`scoped:sepolia:mint-signer:${exporter.toLowerCase()}`;
 const WETH='0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14';
 const maxWeth=100000000000000n;
 
+const utf8=value=>[...new TextEncoder().encode(value)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const APPOINTMENT_SELECTORS={set_agent_pointer:'0xc7279f88',unregister_delegate:'0xa02b161e',
+  register_delegate:'0x85f3e643'};
+
+function validAppointment({account,agentName,to},step){
+  if(typeof agentName!=='string'||!agentName||agentName.length>253||!address.test(step.to)||/^0x0{40}$/i.test(step.to)||!same(step.to,to)||
+    typeof step.value!=='string'||step.value!=='0')return false;
+  const data=step.data??'';
+  if(step.stage==='set_agent_pointer'){
+    if(!data.startsWith(APPOINTMENT_SELECTORS.set_agent_pointer))return false;
+    return data.toLowerCase().includes(utf8(agentName))&&data.includes(utf8('invoice-financing.agent'));
+  }
+  if(step.stage==='unregister_delegate'){
+    if(!data.startsWith(APPOINTMENT_SELECTORS.unregister_delegate)||!/^0xa02b161e[0-9a-f]{64}$/i.test(data))return false;
+    return BigInt('0x'+data.slice(10))>0n;
+  }
+  if(step.stage!=='register_delegate'||!data.startsWith(APPOINTMENT_SELECTORS.register_delegate)||
+    !/^0x85f3e643[0-9a-f]{512}$/i.test(data))return false;
+  const w=data.slice(10).match(/.{64}/g);
+  return /^0{62}c0$/.test(w[0])&&address.test('0x'+w[1].slice(24))&&!/^0x0{40}$/i.test('0x'+w[1].slice(24))&&
+    /^0{64}$/.test(w[2])&&/^0{64}$/.test(w[3])&&/^0{64}$/.test(w[4])&&BigInt('0x'+w[5])>0n&&
+    BigInt('0x'+w[6])===11n&&w[7].startsWith('72656365697661626c6573');
+}
+
 function validFunding({dealId,stage},step){
   if(typeof dealId!=='string'||!/^[a-zA-Z0-9_-]{1,128}$/.test(dealId)||step.stage!==stage||
     !same(step.to,WETH)||typeof step.value!=='string'||!/^(0|[1-9][0-9]{0,19})$/.test(step.value))return false;
@@ -32,9 +56,10 @@ function validMint({account,exporter,pairingId},step){
 }
 
 function createWriteJournal({wallet,storage,locks},kind){
-  const settlement=kind==='settlement',mint=kind==='mint',funding=kind==='funding';
+  const settlement=kind==='settlement',mint=kind==='mint',funding=kind==='funding',appointment=kind==='appointment';
   const identity=settlement||mint?'pairingId':funding?'fundingKey':'previewId';
-  const transaction=settlement?'settlement deployment':mint?'governed mint':funding?'WETH funding step':'exporter proxy transaction';
+  const transaction=settlement?'settlement deployment':mint?'governed mint':funding?'WETH funding step':
+    appointment?'appointment step':'exporter proxy transaction';
   const key=({account},scope=kind)=>`scoped:sepolia:${scope}-pending:${account.toLowerCase()}`;
   const pending=context=>JSON.parse(storage.getItem(key(context))??'null');
   function pendingFor(exporter){
@@ -48,6 +73,7 @@ function createWriteJournal({wallet,storage,locks},kind){
     const {account}=context,id=funding?context.dealId+':'+context.stage:context[identity];
     if(typeof account!=='string'||!address.test(account))throw Error('Connect the exporter wallet first.');
     const validStep=mint?validMint(context,step):funding?validFunding(context,step):
+      appointment?validAppointment(context,step):
       settlement?txHash.test(id)&&step.stage==='deploy_settlement'&&step.to===undefined&&
       step.expected?.namespace?.exporterOwner?.toLowerCase()===account.toLowerCase()&&
       step.expected?.config?.payout?.toLowerCase()===account.toLowerCase()&&step.data?.length<=98306:
@@ -62,12 +88,13 @@ function createWriteJournal({wallet,storage,locks},kind){
     }
     if(BigInt(step.gas)<=0n||BigInt(step.maxFeePerGas)<=0n||BigInt(step.maxPriorityFeePerGas)>BigInt(step.maxFeePerGas)||
       BigInt(step.gas)*BigInt(step.maxFeePerGas)+BigInt(step.value)!==BigInt(step.maxCost)||
-      BigInt(step.maxCost)>(settlement?10000000000000000n:mint?2000000000000000n:funding?300000000000000n:200000000000000n)){
+      BigInt(step.maxCost)>(settlement?10000000000000000n:mint?2000000000000000n:
+        funding?300000000000000n:appointment?500000000000000n:200000000000000n)){
       throw Error('Invalid reviewed fee ceiling.');
     }
     const execute=async()=>{
       const checkPending=()=>{
-        if(['exporter','settlement','mint','funding'].some(scope=>storage.getItem(key(context,scope)))||
+        if(['exporter','settlement','mint','funding','appointment'].some(scope=>storage.getItem(key(context,scope)))||
           (mint&&pendingFor(context.exporter))){
           throw Error('Check the original transaction before sending another.');
         }
@@ -83,7 +110,8 @@ function createWriteJournal({wallet,storage,locks},kind){
         if(BigInt(nonce)!==BigInt(step.nonce))throw Error('The reviewed wallet nonce changed.');
       }
       await checkWallet();checkPending();
-      const row={[identity]:id,hash:null,...(mint&&{exporter:context.exporter})};
+      const row={[identity]:id,hash:null,...(mint&&{exporter:context.exporter}),
+        ...(appointment&&{agentName:context.agentName,stage:step.stage})};
       if(mint)storage.setItem(mintLink(context.exporter),account);
       storage.setItem(key(context),JSON.stringify(row));
       try{
@@ -110,7 +138,7 @@ function createWriteJournal({wallet,storage,locks},kind){
   return {pending,...(mint&&{pendingFor}),send,confirm(context,hash){
     const row=pending(context),id=funding?context.dealId+':'+context.stage:context[identity];
     if(row?.[identity]===id&&txHash.test(hash)&&(!row.hash||row.hash===hash.toLowerCase())&&
-      (!mint||same(row.exporter,context.exporter))){
+      (!mint||same(row.exporter,context.exporter))&&(!appointment||(same(row.agentName,context.agentName)&&row.stage===context.stage))){
       storage.removeItem(key(context));
       if(mint)storage.removeItem(mintLink(context.exporter));
     }
@@ -121,3 +149,4 @@ export const createSubmission=options=>createWriteJournal(options,'exporter');
 export const createSettlementSubmission=options=>createWriteJournal(options,'settlement');
 export const createMintSubmission=options=>createWriteJournal(options,'mint');
 export const createFundingSubmission=options=>createWriteJournal(options,'funding');
+export const createAppointmentSubmission=options=>createWriteJournal(options,'appointment');

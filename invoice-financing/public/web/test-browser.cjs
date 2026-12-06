@@ -8,6 +8,7 @@ const {recoverTypedDataAddress}=require('viem');
 const {onboardingData}=require('../onboarding.cjs');
 const {createOnboardingServer}=require('../onboarding-http.cjs');
 const {planGovernedMint}=require('../governed-provision.cjs');
+const {planDiscoveryRecords}=require('../discovery-plan.cjs');
 
 async function main(){
   const executable=process.env.CHROMIUM_BIN;
@@ -22,6 +23,12 @@ async function main(){
   const deploymentHash='0x'+'67'.repeat(32);
   const settlement='0x'+'33'.repeat(20),quoteDigest='0x'+'aa'.repeat(32);
   let reviewedTerms,attached=0,appointmentChecks=0;
+  const appointmentResolver='0x'+'66'.repeat(20),appointmentHash='0x'+'bc'.repeat(32);
+  const [appointmentStep]=planDiscoveryRecords({chainId:11155111,owner:account.address,
+    signer:account.address,resolver:appointmentResolver,name:'fixture.invoice-financing-sandbox.eth',
+    type:'exporter',agentName:'independent-agent.eth'});
+  const reviewedAppointment={...appointmentStep,value:'0',nonce:7,gas:'150000',
+    maxFeePerGas:'2000000000',maxPriorityFeePerGas:'1000000',maxCost:'300000000000000'};
   let attachedId,previewChecks=0,resultChecks=0,fundingSent=false;
   const sandboxDealId='sep-sandbox-fixture';
   const governedFixture='0x'+'55'.repeat(20),MAX_INPUT_FIXTURE=100000000000000n,fundingHash='0x'+'9a'.repeat(32);
@@ -108,7 +115,7 @@ async function main(){
       }
       res.writeHead(200,{'Content-Type':'application/json'});
       return res.end(JSON.stringify({result:appointmentChecks===1?
-        {state:'wallet_review',...identity,step:{stage:'set_agent_pointer'}}:
+        {state:'wallet_review',...identity,step:reviewedAppointment}:
         {state:'appointed',...identity,endpoint:'https://example.com/mcp',blockNumber:'42'}}));
     }
     if(mode==='sandbox'){
@@ -194,6 +201,7 @@ async function main(){
           window.transaction=params[0];
           if(params[0].data.startsWith('0x38c1cb58'))return ${JSON.stringify(mintHash)};
           if(params[0].data.startsWith('0xa9059cbb'))return ${JSON.stringify(fundingHash)};
+          if(params[0].data.startsWith('0xc7279f88'))return ${JSON.stringify(appointmentHash)};
           return params[0].to?${JSON.stringify(hash)}:${JSON.stringify(deploymentHash)};
         }
         throw Error(method);
@@ -324,10 +332,18 @@ async function main(){
     await wait(`document.querySelector('#appointment')?.hidden===false`);
     await evalJs(`document.querySelector('#agent-name').value='independent-agent.eth';document.querySelector('#review-appointment').click()`);
     await wait(`document.querySelector('#appointment-view').textContent.includes('set_agent_pointer')`);
+    assert.equal(await evalJs(`document.querySelector('#submit-appointment')?.hidden`),false);
+    await evalJs(`document.querySelector('#submit-appointment').click()`);
+    await wait(`document.querySelector('#appointment-status').textContent.includes('Submitted')`);
+    assert.equal(await evalJs(`window.transaction.to===${JSON.stringify(appointmentResolver)} &&
+      window.transaction.data.startsWith('0xc7279f88') && window.transaction.value==='0x0' &&
+      window.transaction.from===${JSON.stringify(account.address)}`),true);
     await evalJs(`document.querySelector('#review-appointment').click()`);
     await wait(`document.querySelector('#appointment-status').textContent.includes('Appointment verified')`);
     assert.equal(await evalJs(`document.querySelector('#appointment-view').textContent.includes('https://example.com/mcp') &&
-      !document.querySelector('#appointment-view a') && !walletCalls.includes('eth_sendTransaction')`),true);
+      !document.querySelector('#appointment-view a') &&
+      walletCalls.filter(m=>m==='eth_sendTransaction').length===1`),true);
+    assert.equal(await evalJs(`localStorage.getItem('scoped:sepolia:appointment-pending:'+${JSON.stringify(account.address)})===null`),true);
     await evalJs(`document.querySelector('#review-appointment').click()`);
     await wait(`document.querySelector('#appointment-status').textContent.includes('could not be verified')`);
     assert.equal(await evalJs(`document.querySelector('#appointment-view').hidden`),true);
@@ -336,7 +352,7 @@ async function main(){
     await wait(`document.querySelector('#close-status').textContent.includes('Sandbox capacity exhausted')`);
     await evalJs(`document.querySelector('#close-deal-id').value=${JSON.stringify(attachedId)};document.querySelector('#review-funding').click()`);
     await wait(`document.querySelector('#close-view').textContent.includes('transfer_required')`);
-    assert.equal(await evalJs(`walletCalls.includes('eth_sendTransaction')`),false);
+    assert.equal(await evalJs(`walletCalls.filter(m=>m==='eth_sendTransaction').length`),1);
     assert.equal(await evalJs(`document.querySelector('#submit-funding')?.hidden`),true);
     await evalJs(`switchFixtureWallet(${JSON.stringify(byo.lenderOwner)})`);
     await wait(`document.querySelector('#submit-funding')?.hidden===false`);
@@ -364,7 +380,7 @@ async function main(){
     await evalJs(`document.querySelector('#close-deal-id').value=${JSON.stringify(attachedId)};document.querySelector('#check-close').click()`);
     await wait(`document.querySelector('#close-status').textContent.includes('Payout verified')`);
     assert.match(await evalJs(`document.querySelector('#close-view').textContent`),/payout": "1000000"/);
-    assert.equal(await evalJs(`walletCalls.includes('eth_sendTransaction')`),false);
+    assert.equal(await evalJs(`walletCalls.filter(m=>m==='eth_sendTransaction').length`),0);
     await evalJs(`document.querySelector('[value=sandbox]').click()`);
     assert.equal(await evalJs(`document.querySelector('#pairing-step').hidden`),true);
     assert.equal(await evalJs(`document.querySelector('#invoice').hidden && !document.querySelector('#invoice-copy').textContent`),true);
