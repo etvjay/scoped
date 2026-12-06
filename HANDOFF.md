@@ -1,5 +1,25 @@
 # Handoff: Public Sepolia invoice financing — Stage B in progress
 
+**Remaining work, ordered (2026-12-06):** The public read-only release is
+complete and live. What is left, in order:
+
+1. **Sponsor forms.** The Bloxchain answers are finalized (this file and
+   FEEDBACK.md); the owner adds their X handle and submits. The Uniswap
+   form content is in FEEDBACK.md but not yet formatted for its form.
+   Neither form is submitted.
+2. **Merge.** The release branch is pushed but not merged, and local main
+   is 5 commits ahead of origin/main. Run the final whole-branch review,
+   then decide merge or PR.
+3. **Wallet release, gate A (engineering).** Fresh Playwright runs of both
+   funding modes (BYO and Sandbox) on the same local Anvil fork through
+   the actual approval-gated operator: rotate agent A, old acceptance
+   denied on-chain, agent B pays the exporter with the same quote and
+   proof; verify balances, budget consumption, and duplicate-close denial.
+4. **Wallet release, gate B (approval).** Exact hosted transaction
+   approval (signer, calldata, cost ceilings), edge abuse controls, then
+   promote the live app over the read-only site. No promotion before
+   gate A passes and each transaction is explicitly approved.
+
 **GitHub and Bloxchain feedback (2026-12-06 UTC):** Pushed the sanitized
 source to [the release branch](https://github.com/etvjay/scoped/tree/scoped/self-serve-release)
 and verified the remote at [the release commit](https://github.com/etvjay/scoped/commit/4770afbc11de976b8a9fe16e8943a2770394982e).
