@@ -1,6 +1,17 @@
 {
   "checks": [
     {
+      "id": "public-invoice-sandbox-agent-b-payout-mined",
+      "claim": "Agent B closed the same sandbox quote and proof that rejected Agent A, and the budget reconciled to spent.",
+      "procedure": "After exact approval run the private close-preview.cjs helper in send-b mode, then verify-b against both providers and reconcile the original funding reservation.",
+      "revision": "b39f441 with private close-preview helper; Node 24.19.0 and viem 2.58.10.",
+      "checked_at": "2026-12-06T17:45:49.970Z",
+      "expected": "Confirmed exact receipt and internal success, v3 swap and 1 test USDC payout, consumed quote/tag, zero settlement allowance and spent budget.",
+      "observed": "PublicNode and Tenderly matched 0x2ed291d36164cf5c387fbf3632b35596a62bb4bc5673adb75ac57eb9b5c376ad at block 12283682. ID 6/status 5 paid 1 test USDC after swapping 0.0001 test WETH for 4.668018 test USDC. Quote/tag consumed, zero settlement allowance and governed WETH. Journal confirmed and budget spent.",
+      "status": "passed",
+      "artifact": "evidence/public-invoice-sandbox-rotation-staging.md"
+    },
+    {
       "id": "public-invoice-sandbox-stale-acceptance-mined",
       "claim": "The funded sandbox quote rejected Agent A's stale acceptance on-chain without consuming the quote or paying out.",
       "procedure": "After exact approval use the private close-preview.cjs helper in send-denial mode, then verify-denial against two providers and preview-b without broadcasting.",

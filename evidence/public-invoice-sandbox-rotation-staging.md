@@ -277,3 +277,20 @@ Simulation at block `12283662` returned internal ID 6/status 5 and paid
 | Exporter payout | 1 test USDC to `0xc0A1d7C7972749b7a0375A4297B85DAe102F4711`, using 0.0001 test WETH |
 | Value and fee ceiling | Zero ETH value; 6,370,589 gas, 0.1 gwei max fee, 0.001 gwei tip, up to 0.0006370589 test ETH |
 | Exact signed hash, not broadcast | `0x2ed291d36164cf5c387fbf3632b35596a62bb4bc5673adb75ac57eb9b5c376ad` |
+
+## Agent B payout mined and sandbox budget reconciled
+
+After exact approval, `close-preview.cjs send-b` verified and simulated
+the stored envelope at block `12283676`, journaled it, and submitted it
+once at 17:45:00 UTC. The [Agent B close](https://sepolia.etherscan.io/tx/0x2ed291d36164cf5c387fbf3632b35596a62bb4bc5673adb75ac57eb9b5c376ad)
+mined on Sepolia at block `12283682`, block hash
+`0xdc851c49bc51fb2729f46a5006b78fefbda374b2257a5c51d8acadbbfd0265ad`.
+At 17:45:49 UTC, `node /tmp/scoped-sandbox-stage.uUTOB3Kj/close-preview.cjs verify-b`
+verified the exact canonical receipt on PublicNode and Tenderly. Internal
+ID 6/status 5 paid 1 test USDC to the exporter on the same quote and
+proof used in the denied attempt. The v3 pool swapped 0.0001 test WETH
+for 4.668018 test USDC. The quote and invoice tag were consumed; the
+governed WETH balance and settlement allowance were both zero. The fee
+was 5,732,206,214,245 wei. The journal reconciled to `confirmed` and the
+persistent budget reconciled to `spent` for 0.0001 test WETH. The deal
+was not published or reused.

@@ -1,11 +1,20 @@
 # Handoff: Public Sepolia invoice financing — Stage B in progress
 
+**Fresh sandbox payout and rotation verified (2026-12-06 17:45 UTC):**
+[Agent B's Sepolia close](https://sepolia.etherscan.io/tx/0x2ed291d36164cf5c387fbf3632b35596a62bb4bc5673adb75ac57eb9b5c376ad),
+block `12283682`, paid 1 test USDC on the same quote and proof that
+rejected Agent A. Two providers verified internal ID 6/status 5, the v3
+swap, quote/tag consumption, and zero settlement allowance and governed
+WETH balance. The close journal is `confirmed` and the budget is
+`spent`. Do not reuse this deal. The independent public-quickstart
+rehearsal, current public catalog, and self-serve browser flow remain open.
+
 **Fresh stale acceptance denied on-chain (2026-12-06 17:41 UTC):**
 [Sepolia receipt](https://sepolia.etherscan.io/tx/0x3d0d118d83cc72a7ea01b9417f165f4beeb447c7c85cd4ec25b7489bcb33c3d7),
 block `12283662`. Two RPC providers verified internal status 6 and
 `Denied()`, no payout, and unused quote/tag. The journal is `denied`;
-the budget is still `funded`. B's new nonce-5 close passed simulation
-and [awaits exact approval](evidence/public-invoice-sandbox-rotation-staging.md#mined-denial-and-agent-b-close-review).
+the budget was still `funded` at this stage. B's new nonce-5 close
+passed simulation and was later approved and mined as noted above.
 
 **Sandbox acceptance simulations verified (2026-12-06 17:37 UTC):**
 On the original funded deal, the normal close preparation rejected A's
