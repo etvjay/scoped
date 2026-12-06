@@ -1,6 +1,17 @@
 {
   "checks": [
     {
+      "id": "public-invoice-sandbox-stale-acceptance-mined",
+      "claim": "The funded sandbox quote rejected Agent A's stale acceptance on-chain without consuming the quote or paying out.",
+      "procedure": "After exact approval use the private close-preview.cjs helper in send-denial mode, then verify-denial against two providers and preview-b without broadcasting.",
+      "revision": "a309e9e with private close-preview helper; Node 24.19.0 and viem 2.58.10.",
+      "checked_at": "2026-12-06T17:41:14.714Z",
+      "expected": "Canonical outer success, scoped internal denial and no balance or quote/tag change.",
+      "observed": "PublicNode and Tenderly matched 0x3d0d118d83cc72a7ea01b9417f165f4beeb447c7c85cd4ec25b7489bcb33c3d7 at block 12283662, ID 5/status 6/Denied(), no payout or consumption. The close journal is denied. Replacement ID 6 and 1 test USDC were observed only in simulation.",
+      "status": "passed",
+      "artifact": "evidence/public-invoice-sandbox-rotation-staging.md"
+    },
+    {
       "id": "public-invoice-sandbox-acceptance-simulations",
       "claim": "The original funded quote rejects A's revoked acceptance and pays out with B in independent simulations.",
       "procedure": "Run the private close-preview.cjs helper with the reviewed sandbox inputs. Verify the scoped inner outcome and post-state via eth_simulateV1, without broadcasting.",

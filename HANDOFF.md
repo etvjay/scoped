@@ -1,5 +1,12 @@
 # Handoff: Public Sepolia invoice financing — Stage B in progress
 
+**Fresh stale acceptance denied on-chain (2026-12-06 17:41 UTC):**
+[Sepolia receipt](https://sepolia.etherscan.io/tx/0x3d0d118d83cc72a7ea01b9417f165f4beeb447c7c85cd4ec25b7489bcb33c3d7),
+block `12283662`. Two RPC providers verified internal status 6 and
+`Denied()`, no payout, and unused quote/tag. The journal is `denied`;
+the budget is still `funded`. B's new nonce-5 close passed simulation
+and [awaits exact approval](evidence/public-invoice-sandbox-rotation-staging.md#mined-denial-and-agent-b-close-review).
+
 **Sandbox acceptance simulations verified (2026-12-06 17:37 UTC):**
 On the original funded deal, the normal close preparation rejected A's
 saved signature. The exact on-chain-path simulation returned Bloxchain

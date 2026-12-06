@@ -249,3 +249,31 @@ negative test is mined. Neither transaction was broadcast.
 | Governed target | `0xA30Babf7B3c733b480b955C2Ad05104684653f9f` |
 | Value and fee ceiling | Zero ETH value; 6,128,327 gas, 0.1 gwei max fee, 0.001 gwei tip, up to 0.0006128327 test ETH |
 | Exact signed transaction hash (not broadcast) | `0x3d0d118d83cc72a7ea01b9417f165f4beeb447c7c85cd4ec25b7489bcb33c3d7` |
+
+## Mined denial and Agent B close review
+
+After exact approval, `close-preview.cjs send-denial` re-simulated the
+stored envelope at block `12283657` and journaled it before broadcasting.
+The [denial test](https://sepolia.etherscan.io/tx/0x3d0d118d83cc72a7ea01b9417f165f4beeb447c7c85cd4ec25b7489bcb33c3d7)
+mined at block `12283662`, block hash
+`0xc04f55aca04361d90ab39eb8b07f2955e2032df0f3440245efbc01ac0c334685`.
+At 17:41:14 UTC, `close-preview.cjs verify-denial` confirmed on
+PublicNode and Tenderly that the outer call succeeded, but Bloxchain
+internal ID 5 was denied (status 6, hash of `Denied()`). The quote and
+tag remained unused, exporter USDC was unchanged, and the governed
+account retained 0.0001 test WETH. The fee was 5,462,151,829,692 wei.
+The local close journal reconciled to `denied`.
+
+At 17:41:37 UTC, `close-preview.cjs preview-b` authorized B against the
+same quote and proof and staged a new envelope in the close journal.
+Simulation at block `12283662` returned internal ID 6/status 5 and paid
+1 test USDC. No payout was broadcast.
+
+| Field | Reviewed Agent B close |
+| --- | --- |
+| Network | Ethereum Sepolia, chain 11155111 |
+| Broadcaster / nonce | `0x00a0289143D91442f0793EFECBc873C8Cf417b2F` / 5 |
+| Governed target | `0xA30Babf7B3c733b480b955C2Ad05104684653f9f` |
+| Exporter payout | 1 test USDC to `0xc0A1d7C7972749b7a0375A4297B85DAe102F4711`, using 0.0001 test WETH |
+| Value and fee ceiling | Zero ETH value; 6,370,589 gas, 0.1 gwei max fee, 0.001 gwei tip, up to 0.0006370589 test ETH |
+| Exact signed hash, not broadcast | `0x2ed291d36164cf5c387fbf3632b35596a62bb4bc5673adb75ac57eb9b5c376ad` |
