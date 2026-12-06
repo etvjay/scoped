@@ -11,7 +11,7 @@ const fields=(obj,keys)=>obj&&typeof obj==='object'&&!Array.isArray(obj)&&
   Object.keys(obj).length===keys.length&&keys.every(key=>Object.hasOwn(obj,key));
 
 const assets=new Map([['/',['index.html','text/html']],['/style.css',['style.css','text/css']],
-  ...['app','wallet','onboarding'].map(name=>[`/${name}.mjs`,[`${name}.mjs`,'text/javascript']])]);
+  ...['app','wallet','onboarding','submission'].map(name=>[`/${name}.mjs`,[`${name}.mjs`,'text/javascript']])]);
 function createOnboardingServer(workflow,{serveWeb=false}={}){
   return createServer({requestTimeout:20000,headersTimeout:10000},async(req,res)=>{
     function send(status,payload){

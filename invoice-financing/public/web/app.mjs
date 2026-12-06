@@ -1,5 +1,6 @@
 import {createWalletFlow} from './wallet.mjs';
 import {createOnboardingFlow} from './onboarding.mjs';
+import {createSubmission} from './submission.mjs';
 
 const provider=window.ethereum, wallet=provider&&createWalletFlow(provider);
 const byId=id=>document.getElementById(id);
@@ -10,8 +11,12 @@ let accountView, onboardingBusy=false, session=0, authorization;
 const onboarding=provider&&createOnboardingFlow({wallet:provider});
 const controls=byId('onboarding-controls'), status=byId('onboarding-status'), stepView=byId('onboarding-step');
 const labelInput=byId('exporter-label'), form=byId('onboarding');
+const submitStep=byId('submit-step');
+const submission=provider&&navigator.locks&&createSubmission({wallet:provider,storage:localStorage,locks:navigator.locks});
+let review;
+const resetReview=()=>{review=undefined;submitStep.hidden=true;};
 const clearOnboarding=()=>{
-  session++;authorization=undefined;stepView.hidden=true;stepView.textContent='';
+  session++;authorization=undefined;resetReview();stepView.hidden=true;stepView.textContent='';
   byId('resume-id').value='';byId('resume-hash').value='';
   status.textContent='Choose a funding mode to continue.';
 };
@@ -34,6 +39,7 @@ function render({state,account,mode}){
 
 async function update(action,button){
   const id=++active;
+  clearOnboarding();
   modes.disabled=true;
   controls.disabled=true;
   if(button)button.disabled=true;
@@ -51,13 +57,28 @@ async function reviewOnboarding(resume){
   if(controls.disabled)return;
   const id=session, label=labelInput.value.trim(), account=accountView.account;
   onboardingBusy=true;updateControls();status.textContent='Checking onboarding…';
+  resetReview();
   stepView.hidden=true;stepView.textContent='';
   try{
     const auth=authorization?.request.label===label&&Number(authorization.request.deadline)>Date.now()/1000+10
       ?authorization:await onboarding.authorize(account,label);
     if(id!==session)return;
     authorization=auth;
-    const result=resume?await onboarding.record(auth,byId('resume-id').value.trim(),byId('resume-hash').value.trim()):await onboarding.next(auth);
+    const pending=submission?.pending({account});
+    const resumeId=byId('resume-id'), resumeHash=byId('resume-hash');
+    if(pending&&!resume){
+      byId('resume-id').closest('details').open=true;
+      resumeId.value=String(pending.previewId);
+      if(pending.hash)resumeHash.value=pending.hash;
+      status.textContent='Check the original transaction before sending another.';
+      return;
+    }
+    if(pending&&resume&&(String(pending.previewId)!==resumeId.value.trim()||
+      (pending.hash&&pending.hash!==resumeHash.value.trim().toLowerCase()))){
+      throw Error('Use the original preview ID and transaction hash.');
+    }
+    const submittedHash=resume?resumeHash.value.trim().toLowerCase():null;
+    const result=resume?await onboarding.record(auth,resumeId.value.trim(),submittedHash):await onboarding.next(auth);
     if(id!==session)return;
     const {state,step,hash,previewId,digest}=result;
     status.textContent=state==='registered'?'Exporter name registered.':
@@ -71,9 +92,29 @@ async function reviewOnboarding(resume){
     }
     if(Number.isSafeInteger(previewId))byId('resume-id').value=String(previewId);
     if(typeof hash==='string')byId('resume-hash').value=hash;
+    if(resume&&state==='success'&&pending&&hash===submittedHash){
+      submission.confirm({account,previewId:pending.previewId},hash);
+    }
+    if(submission&&!pending&&state==='wallet_review'&&['deploy_exporter_registry','deploy_exporter_resolver'].includes(step?.stage)){
+      review={context:{account,label,previewId},step};submitStep.hidden=false;
+    }
   }catch(error){if(id===session)status.textContent=error.message||'Onboarding is unavailable.';}
   finally{onboardingBusy=false;updateControls();}
 }
+submitStep.addEventListener('click',async()=>{
+  if(controls.disabled||!review)return;
+  const id=session,{context,step}=review;
+  resetReview();onboardingBusy=true;updateControls();
+  try{
+    const hash=await submission.send(context,step);
+    if(id===session){
+      byId('resume-id').closest('details').open=true;
+      byId('resume-id').value=String(context.previewId);byId('resume-hash').value=hash;
+      status.textContent='Use Check original transaction to verify the result. Do not resend.';
+    }
+  }catch(error){if(id===session)status.textContent=error.message;}
+  finally{onboardingBusy=false;updateControls();}
+});
 form.addEventListener('submit',event=>{event.preventDefault();void reviewOnboarding(false);});
 byId('resume').addEventListener('click',()=>{if(form.reportValidity())void reviewOnboarding(true);});
 labelInput.addEventListener('input',()=>{clearOnboarding();});

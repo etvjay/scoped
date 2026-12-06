@@ -16,8 +16,9 @@ test('loopback onboarding checks signed JSON and only reconciles the original re
   const request={exporter:wallet.address,label:'test-exporter',nonce:'0x'+'12'.repeat(32),deadline:1200n};
   const signature=await wallet.signTypedData(onboardingData(request));
   const step={stage:'deploy_exporter_registry',from:wallet.address,nonce:7,gas:100n};
+  let mined=false;
   const workflow=createOnboardingWorkflow({store,now:()=>1000n,review:async s=>s,
-    plan:async()=>({steps:[step]}),recover:async()=>({status:'unknown'})});
+    plan:async()=>({steps:[step]}),recover:async()=>({status:mined?'success':'unknown'})});
   const server=createOnboardingServer(workflow);
   server.listen(0,'127.0.0.1');
   await once(server,'listening');
@@ -39,4 +40,9 @@ test('loopback onboarding checks signed JSON and only reconciles the original re
   assert.equal((await post('/onboarding/receipt',{...body,previewId:previewId+1,hash}))[0],409);
   assert.deepEqual(await post('/onboarding/receipt',{...body,previewId,hash}),[200,{result:{state:'unknown',hash}}]);
   assert.deepEqual(await post('/onboarding/next',body),[200,{result:{state:'unknown',hash}}]);
+  mined=true;
+  const requestReceipt={...body,previewId,hash};
+  assert.deepEqual(await post('/onboarding/receipt',requestReceipt),[200,{result:{state:'success',hash}}]);
+  assert.deepEqual(await post('/onboarding/receipt',requestReceipt),[200,{result:{state:'success',hash}}]);
+  assert.equal((await post('/onboarding/receipt',{...requestReceipt,hash:'0x'+'35'.repeat(32)}))[0],409);
 });

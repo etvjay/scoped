@@ -4,9 +4,11 @@
 contains a fail-closed public-catalog preview check and the first browser
 milestone: wallet connection, Sepolia network switch, and both funding
 choices. The [browser preview](invoice-financing/public/web/README.md)
-also signs exporter onboarding requests, reviews unsigned steps, and
-checks the original transaction hash using the loopback API. Chromium
-verified this with a fixture wallet and no wallet transaction capability.
+also signs exporter onboarding requests and offers explicit wallet
+submission for exact exporter proxy steps. Chromium exercised a fixture
+submission, pending receipt, and reload recovery using the original hash.
+The loopback service can recheck completed receipts if the reply was lost.
+No live transaction was sent.
 It does not finish provisioning, issue invoices, reserve funds, or close deals.
 The Railway MCP was not changed; it still returns `Quote expired` for
 `sep-byo-12282750`. Neither mined rehearsal deal may be reused as an

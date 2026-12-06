@@ -34,6 +34,9 @@ function openOnboardingStore(file){
     CREATE TABLE IF NOT EXISTS registrar_submissions (
       signer TEXT NOT NULL, nonce INTEGER NOT NULL, hash TEXT UNIQUE NOT NULL,
       PRIMARY KEY(signer,nonce)
+    );
+    CREATE TABLE IF NOT EXISTS exporter_completed_steps (
+      id INTEGER PRIMARY KEY, label TEXT NOT NULL, step BLOB NOT NULL, hash TEXT UNIQUE NOT NULL
     );`);}
   catch(error){db.close();throw error;}
   const read=db.prepare('SELECT exporter,label,digest FROM exporter_claims WHERE label=?');
@@ -58,6 +61,8 @@ function openOnboardingStore(file){
   const insertStep=db.prepare('INSERT INTO exporter_steps(label,step) VALUES(?,?) ON CONFLICT(label) DO NOTHING');
   const attachHash=db.prepare('UPDATE exporter_steps SET hash=? WHERE label=? AND id=? AND hash IS NULL');
   const removeStep=db.prepare('DELETE FROM exporter_steps WHERE label=? AND id=? AND hash=?');
+  const archiveStep=db.prepare('INSERT OR IGNORE INTO exporter_completed_steps SELECT id,label,step,hash FROM exporter_steps WHERE label=? AND id=? AND hash=?');
+  const selectCompleted=db.prepare('SELECT id,step,hash FROM exporter_completed_steps WHERE label=? AND id=?');
   function pending(label){
     const row=readStep.get(label);
     return row?{...row,step:deserialize(row.step)}:null;
@@ -86,7 +91,20 @@ function openOnboardingStore(file){
     }catch(error){db.exec('ROLLBACK');throw error;}
   }
   return {claim,get,pending,saveStep,recordHash,beginRegistrar,
-    finishStep:(label,id,hash)=>removeStep.run(label,id,hash).changes===1,close:()=>db.close()};
+    completed(label,id){
+      const row=selectCompleted.get(label,id);
+      return row?{...row,step:deserialize(row.step)}:null;
+    },
+    finishStep(label,id,hash){
+      db.exec('BEGIN IMMEDIATE');
+      try{
+        const archived=archiveStep.run(label,id,hash).changes===1;
+        if(archived)removeStep.run(label,id,hash);
+        db.exec('COMMIT');
+        return archived;
+      }catch(error){db.exec('ROLLBACK');throw error;}
+    },
+    close:()=>db.close()};
 }
 
 // Store, clock, registrar and chain client are backend configuration, not request input.
@@ -137,7 +155,13 @@ function createOnboardingWorkflow({client,store,registrar,now,expiresAt,limits,e
       if(!v.isHash(hash))throw Error('Expected original transaction hash');
       const input=await authorize({request,signature}),label=input.exporterLabel;
       const item=store.pending(label);
-      if(!item||item.id!==previewId)throw Error('No matching reviewed onboarding step');
+      if(!item||item.id!==previewId){
+        const completed=store.completed(label,previewId);
+        if(!completed||completed.hash!==hash.toLowerCase())throw Error('No matching reviewed onboarding step');
+        if(executeRegistrar&&completed.step.stage==='register_exporter')throw Error('Registrar receipts are managed by the backend');
+        const result=await recover({input,step:completed.step,hash:completed.hash});
+        return {state:result.status,hash:completed.hash};
+      }
       if(executeRegistrar&&item.step.stage==='register_exporter')throw Error('Registrar receipts are managed by the backend');
       return reconcile(input,store.recordHash(label,item.id,hash.toLowerCase()));
     }

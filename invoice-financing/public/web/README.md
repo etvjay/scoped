@@ -4,8 +4,10 @@ This page is the first browser milestone, not a complete financing flow.
 It uses an injected EIP-1193 wallet, gates both funding choices on Sepolia,
 and clears the selection when the wallet account or network changes.
 The onboarding panel requests a short-lived wallet signature to review
-an exporter name or check an original transaction hash. It does not send
-wallet transactions, reserve sandbox funds, or persist the signature.
+an exporter name or check an original transaction hash. The explicit
+send button requests only the reviewed exporter proxy transaction from
+the connected wallet. The page never sends a registrar transaction,
+reserves sandbox funds, or persists the signature.
 The verified historical receipt is wallet-free.
 
 From the repository root, serve only the preview directory:
@@ -25,10 +27,14 @@ service](../README.md#local-exporter-onboarding-api) and start it with
 `INVOICE_ONBOARDING_WEB=1 node invoice-financing/public/onboarding-http.cjs`.
 Open `http://127.0.0.1:8788/` and choose a funding mode. Enter an exporter
 label and sign the onboarding request to review the exact unsigned step.
-Keep its preview ID. If a transaction is submitted separately, use that
-preview ID and the original transaction hash to check its status. Do not
-resend a pending or unknown transaction. Leave the registrar signer
-unconfigured for a review-only run.
+Keep its preview ID. If you choose to send the reviewed proxy transaction,
+confirm the matching transaction in your wallet. A local journal blocks
+another submission until the original hash is verified. It persists the
+preview ID and returned hash, not the signed authorization. After a reload,
+reconnect and review to restore the original hash; if the wallet returned
+no hash, recover it from wallet activity. A browser without Web Locks can
+still review and check an original hash, but cannot submit from this page.
+Leave the registrar signer unconfigured for a review-only run.
 
 `node --test invoice-financing/public/web-wallet.test.cjs` covers the
 network gate, interrupted connection, and a wallet emitting `chainChanged`
@@ -45,7 +51,13 @@ and hash. No live wallet, registrar write, or transaction was used.
 Recheck the API and wire contract with
 `node --test invoice-financing/public/web-onboarding.test.cjs invoice-financing/public/onboarding-http.test.cjs`.
 
-Next: add explicit wallet submission, connect pairing and funding
+The fixture also verifies explicit wallet submission, pending recovery
+across reload, and no repeat submission. Run
+`CHROMIUM_BIN=/absolute/path/to/chromium node invoice-financing/public/web/test-browser.cjs`
+in an isolated development environment. The fixture executes no live
+transactions.
+
+Next: connect pairing and funding
 (including sandbox exhaustion and BYO fallback), issue and print
 the synthetic invoice, generate the proof locally, and connect authority
 and close status. See the [release plan](../../../docs/superpowers/plans/2026-12-06-public-invoice-financing.md).
