@@ -1,6 +1,17 @@
 {
   "checks": [
     {
+      "id": "public-invoice-fresh-registrations-mined",
+      "claim": "The dedicated registrar registered both fresh release labels on the ENSv2 app registry: byo-6ab9cb07e9f9 to the BYO exporter and sandbox-a9ccea9ec950 to the sandbox exporter.",
+      "procedure": "Review and broadcast with release-stage-b.cjs register via the PublicNode sim/send path after the first Tenderly 429 attempt had already mined; recover the mined hash from Blockscout, then verify receipt and findOwner/findExpiry effect on two independent RPCs before any dependent step.",
+      "revision": "9dec9c0 (lazy agent env lookup so register runs without agent shell envs); Node 24.19.0 and viem 2.58.10.",
+      "checked_at": "2026-12-06T18:24:00.000Z",
+      "expected": "Both register transactions mined from 0x35027Ab996bbc273704a89bECa70AFa1EbC03785 to 0x31Afe028210b32cc40E3cd77E252bd345d0b1864 with zero value, and each label owned by its profile exporter with expiry set.",
+      "observed": "BYO register 0x5745e448f6def980516ac54447f368c35108daf29b85149f897446b396443d0c mined at block 12284040 (nonce 4, recovered from Blockscout after attempt-2 Tenderly 429); findOwner(byo-6ab9cb07e9f9)=0x71069028a65c33555B35b639522B5eC9DBb1D729 and expiry 1804359953 on PublicNode and 1rpc. Sandbox register 0x08e6e91ce8d52b70a9ade5c25914e373268ac48d2cdf3b099e068c85ecd3ef19 mined at block 12284079; findOwner(sandbox-a9ccea9ec950)=0x7238306805e19b6102bE2a06D7387Af218F7BB11 and expiry 1804360504 on PublicNode and Tenderly. Attempt 3 (both labels, stale sandbox nonce 5) was refused by the worker nonce pin and not retried blind.",
+      "status": "passed",
+      "artifact": "evidence/public-invoice-fresh-bundle.md"
+    },
+    {
       "id": "public-invoice-sandbox-agent-b-payout-mined",
       "claim": "Agent B closed the same sandbox quote and proof that rejected Agent A, and the budget reconciled to spent.",
       "procedure": "After exact approval run the private close-preview.cjs helper in send-b mode, then verify-b against both providers and reconcile the original funding reservation.",
@@ -1054,6 +1065,28 @@
       "block": "12283992",
       "proof": "https://sepolia.etherscan.io/tx/0x0559cf443ccb015c2598d34b146d8da7cc449f66f4c392eb7eb4ca87339955ca",
       "check_id": "public-invoice-fresh-provisioning"
+    },
+    {
+      "id": "public-invoice-fresh-byo-registration",
+      "network": "Ethereum Sepolia",
+      "chain_id": "11155111",
+      "address": "0x31Afe028210b32cc40E3cd77E252bd345d0b1864",
+      "transaction_id": "0x5745e448f6def980516ac54447f368c35108daf29b85149f897446b396443d0c",
+      "block": "12284040",
+      "proof": "https://sepolia.etherscan.io/tx/0x5745e448f6def980516ac54447f368c35108daf29b85149f897446b396443d0c",
+      "check_id": "public-invoice-fresh-registrations-mined",
+      "note": "Registrar register(byo-6ab9cb07e9f9) on the ENSv2 app registry; effect verified via findOwner on two RPCs."
+    },
+    {
+      "id": "public-invoice-fresh-sandbox-registration",
+      "network": "Ethereum Sepolia",
+      "chain_id": "11155111",
+      "address": "0x31Afe028210b32cc40E3cd77E252bd345d0b1864",
+      "transaction_id": "0x08e6e91ce8d52b70a9ade5c25914e373268ac48d2cdf3b099e068c85ecd3ef19",
+      "block": "12284079",
+      "proof": "https://sepolia.etherscan.io/tx/0x08e6e91ce8d52b70a9ade5c25914e373268ac48d2cdf3b099e068c85ecd3ef19",
+      "check_id": "public-invoice-fresh-registrations-mined",
+      "note": "Registrar register(sandbox-a9ccea9ec950) on the ENSv2 app registry; effect verified via findOwner on two RPCs."
     }
   ]
 }

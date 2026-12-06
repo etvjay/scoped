@@ -68,6 +68,31 @@ hold the expected implementation slot, governed accounts carry the
 reviewed owner, broadcaster, recovery and 86400 s timelock, and the
 registered pairing IDs match the deterministic predictions. Resolver
 effects were re-verified with a paced read-only transport after Tenderly
-rate-limited one verification burst. No registration, settlement, policy,
-allowance, funding, appointment or close has run for these fresh profiles
-yet.
+rate-limited one verification burst. No settlement, policy, allowance,
+funding, appointment or close has run for these fresh profiles yet.
+
+## Registered December 6, 2026
+
+The dedicated registrar `0x35027Ab996bbc273704a89bECa70AFa1EbC03785` registered
+both fresh labels on the ENSv2 app registry
+`0x31Afe028210b32cc40E3cd77E252bd345d0b1864` with zero value, fee caps
+2 gwei max / 1 gwei tip, and the reviewed estimate-times-1.2 gas envelope.
+The first broadcast attempt planned both labels, but Tenderly rate-limited
+the BYO simulation after the nonce had already advanced: the BYO register
+had mined from that attempt, so the worker's nonce pin correctly refused
+the stale sandbox step. The mined BYO hash was recovered from Blockscout
+and its on-chain effect verified before the sandbox retry, which the
+worker re-planned at nonce 5 and broadcast separately.
+
+| Label | Owner (exporter) | Block | Transaction |
+| --- | --- | ---: | --- |
+| `byo-6ab9cb07e9f9` | `0x71069028a65c33555B35b639522B5eC9DBb1D729` | 12284040 | `0x5745e448f6def980516ac54447f368c35108daf29b85149f897446b396443d0c` |
+| `sandbox-a9ccea9ec950` | `0x7238306805e19b6102bE2a06D7387Af218F7BB11` | 12284079 | `0x08e6e91ce8d52b70a9ade5c25914e373268ac48d2cdf3b099e068c85ecd3ef19` |
+
+Both effects were verified on two independent RPCs with
+`findOwner(label)` / `findExpiry(label)` on the app registry: BYO owner
+and expiry 1804359953 matched on PublicNode and 1rpc; sandbox owner and
+expiry 1804360504 matched on PublicNode and Tenderly. Registrations run
+under the approved bundle authorization; ledger rows
+`public-invoice-fresh-registrations-mined` and the two fresh registration
+deployment rows record the same hashes.

@@ -39,11 +39,19 @@ pinned authority block, while historical quote/proof reads remain
 available. The quickstart documents exact-hash operator approval.
 The fresh read-only participant probe passed on PublicNode. A pinned
 cross-provider mint simulation has now passed at the exact 100M gas
-limit, and all six fresh initial provisioning writes have now mined and verified on both providers (see evidence/public-invoice-fresh-bundle.md and the ledger public-invoice-fresh-provisioning rows): BYO registry 0x37Fd523b2d39a8118e9DB0030d7E2e1507d1043D, resolver 0xfDAdC42B83CbA23A186472951dE4078d63c7Cb73, governed 0x6a117FA47030b447CFcCE5Fe10118f8D25235310; sandbox registry 0xa5fa5B90286C91bB3FA12fd673C4930ef01e247E, resolver 0xCe9a4d75208e21d8c4b100ad9Cd740Dd31FE5948, governed 0x73343A6816D33DFdF833Dd74d8263a3D61e5FF43. The four fresh signers were funded from the reviewed manifest before the writes. The browser also sends the reviewed governed mint from the lender owner and exact bounded WETH wrap/transfer steps from the lender wallet, each once per original hash with reload recovery. The four
-initial signers are unfunded, so no stage was broadcast. See the
-[fresh unsigned staging evidence](evidence/public-invoice-fresh-bundle.md)
-for the 0.014160776 Sepolia ETH initial maximum and remaining gates.
-No live transaction was sent.
+limit, and all six fresh initial provisioning writes have now mined and verified on both providers (see evidence/public-invoice-fresh-bundle.md and the ledger public-invoice-fresh-provisioning rows): BYO registry 0x37Fd523b2d39a8118e9DB0030d7E2e1507d1043D, resolver 0xfDAdC42B83CbA23A186472951dE4078d63c7Cb73, governed 0x6a117FA47030b447CFcCE5Fe10118f8D25235310; sandbox registry 0xa5fa5B90286C91bB3FA12fd673C4930ef01e247E, resolver 0xCe9a4d75208e21d8c4b100ad9Cd740Dd31FE5948, governed 0x73343A6816D33DFdF833Dd74d8263a3D61e5FF43. The four fresh signers were funded from the reviewed manifest before the writes. The browser also sends the reviewed governed mint from the lender owner and exact bounded WETH wrap/transfer steps from the lender wallet, each once per original hash with reload recovery. The browser also sends the reviewed governed mint from the lender owner,
+exact bounded WETH wrap/transfer steps from the lender wallet, and the
+reviewed ENS appointment (set_agent_pointer, with delegate rotation when
+the owner changes), each once per original hash with reload recovery.
+Both fresh labels are now registered by the dedicated registrar: BYO
+0x5745e448f6def980516ac54447f368c35108daf29b85149f897446b396443d0c at
+block 12284040 and sandbox
+0x08e6e91ce8d52b70a9ade5c25914e373268ac48d2cdf3b099e068c85ecd3ef19 at
+block 12284079, each verified on two RPCs (see
+evidence/public-invoice-fresh-bundle.md and ledger
+public-invoice-fresh-registrations-mined). Remaining for the fresh
+profiles: settlement deployments, quotes, lender policy, allowance,
+funding, appointments and the fresh independent live close.
 See the [local browser and fork verification](evidence/public-invoice-self-serve-browser.md).
 The Railway MCP was not changed; it still returns `Quote expired` for
 `sep-byo-12282750`. Neither mined rehearsal deal may be reused as an
